@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@/lib/paths';
+import { getPublicImageDims } from '@/lib/image-meta';
 
 export interface GalleryItem {
   src: string;
@@ -15,6 +16,13 @@ interface Props {
 }
 
 const { title, columns = 2, items } = Astro.props;
+const resolvedItems = await Promise.all(
+  items.map(async (item) => ({
+    ...item,
+    resolvedSrc: withBase(item.src),
+    dims: await getPublicImageDims(item.src),
+  })),
+);
 ---
 
 <section class="my-10 not-prose" aria-label={title || 'Galería visual'}>
@@ -28,14 +36,19 @@ const { title, columns = 2, items } = Astro.props;
       columns === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2',
     ]}
   >
-    {items.map((item) => (
+    {resolvedItems.map((item) => (
       <figure class="m-0">
         <img
-          src={withBase(item.src)}
+          src={item.resolvedSrc}
           alt={item.alt}
+          width={item.dims?.width}
+          height={item.dims?.height}
           loading="lazy"
           decoding="async"
-          class="w-full aspect-[4/3] object-cover rounded-xl bg-paper-soft"
+          data-orbis-zoom="true"
+          data-orbis-caption={item.caption || item.alt}
+          data-orbis-credit={item.credit || ''}
+          class="w-full aspect-[4/3] object-cover rounded-xl bg-paper-soft cursor-zoom-in"
         />
         {(item.caption || item.credit) && (
           <figcaption class="mt-2.5 font-sans text-xs leading-relaxed text-ink-muted">

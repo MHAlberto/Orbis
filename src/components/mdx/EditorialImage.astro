@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@/lib/paths';
+import { getPublicImageDims } from '@/lib/image-meta';
 
 interface Props {
   src: string;
@@ -12,6 +13,8 @@ interface Props {
 
 const { src, alt, caption, credit, variant = 'full' } = Astro.props;
 const resolvedSrc = withBase(src);
+const dims = await getPublicImageDims(src);
+const zoomable = variant !== 'emblem';
 ---
 
 <figure
@@ -24,13 +27,18 @@ const resolvedSrc = withBase(src);
   <img
     src={resolvedSrc}
     alt={alt}
+    width={dims?.width}
+    height={dims?.height}
     loading="lazy"
     decoding="async"
+    data-orbis-zoom={zoomable ? 'true' : undefined}
+    data-orbis-caption={caption || alt}
+    data-orbis-credit={credit || ''}
     class:list={[
       'block mx-auto',
       variant === 'emblem'
         ? 'h-36 w-auto object-contain'
-        : 'w-full h-auto rounded-xl bg-paper-soft object-cover',
+        : 'w-full h-auto rounded-xl bg-paper-soft object-cover cursor-zoom-in',
     ]}
   />
   {(caption || credit) && (

@@ -1,0 +1,110 @@
+---
+import { withBase } from '@/lib/paths';
+
+interface Props {
+  title?: string;
+  beforeSrc: string;
+  beforeLabel: string;
+  afterSrc: string;
+  afterLabel: string;
+  caption?: string;
+  source?: string;
+  initialPosition?: number;
+}
+
+const {
+  title,
+  beforeSrc,
+  beforeLabel,
+  afterSrc,
+  afterLabel,
+  caption,
+  source,
+  initialPosition = 50,
+} = Astro.props;
+
+const uid = `cmp-${Math.random().toString(36).slice(2, 9)}`;
+const beforeUrl = withBase(beforeSrc);
+const afterUrl = withBase(afterSrc);
+---
+
+<figure class="my-10 not-prose" data-orbis-compare={uid}>
+  {title && <h3 class="font-serif text-lg font-semibold text-ink mb-3">{title}</h3>}
+
+  <div class="relative rounded-xl overflow-hidden bg-paper-soft select-none aspect-[16/10]">
+    <img
+      src={afterUrl}
+      alt={afterLabel}
+      loading="lazy"
+      decoding="async"
+      class="absolute inset-0 w-full h-full object-cover"
+    />
+
+    <div
+      data-compare-clip
+      class="absolute inset-0 overflow-hidden"
+      style={`clip-path: inset(0 ${100 - initialPosition}% 0 0);`}
+    >
+      <img
+        src={beforeUrl}
+        alt={beforeLabel}
+        loading="lazy"
+        decoding="async"
+        class="w-full h-full object-cover"
+      />
+    </div>
+
+    <div
+      data-compare-divider
+      aria-hidden="true"
+      class="absolute top-0 bottom-0 w-0.5 bg-white shadow-md pointer-events-none"
+      style={`left: ${initialPosition}%;`}
+    >
+      <span class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-ink shadow-md flex items-center justify-center text-xs font-sans font-semibold">
+        ↔
+      </span>
+    </div>
+
+    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-ink/75 text-white font-sans text-[11px] font-medium pointer-events-none">
+      {beforeLabel}
+    </span>
+    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-ink/75 text-white font-sans text-[11px] font-medium pointer-events-none">
+      {afterLabel}
+    </span>
+
+    <input
+      type="range"
+      min="0"
+      max="100"
+      value={initialPosition}
+      aria-label={`Comparar ${beforeLabel} y ${afterLabel}`}
+      data-compare-range
+      class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize m-0"
+    />
+  </div>
+
+  {(caption || source) && (
+    <figcaption class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
+      {caption && <p class="text-ink/90">{caption}</p>}
+      {source && <p class="mt-0.5 text-[11px] text-ink-subtle">{source}</p>}
+    </figcaption>
+  )}
+</figure>
+
+<script is:inline define:vars={{ uid }}>
+  (() => {
+    const root = document.querySelector(`[data-orbis-compare="${uid}"]`);
+    if (!root) return;
+    const range = root.querySelector('[data-compare-range]');
+    const clip = root.querySelector('[data-compare-clip]');
+    const divider = root.querySelector('[data-compare-divider]');
+    if (!range || !clip || !divider) return;
+
+    const update = () => {
+      const val = Number(range.value);
+      clip.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+      divider.style.left = `${val}%`;
+    };
+    range.addEventListener('input', update);
+  })();
+</script>

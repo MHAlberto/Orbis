@@ -1,0 +1,35 @@
+---
+interface Props {
+  /** Número o código corto de nota (p. ej. 1, 2, a) */
+  num: string | number;
+  /** Texto de la nota o referencia académica */
+  note: string;
+  /** Enlace opcional a fuente primaria o archivo */
+  href?: string;
+}
+
+const { num, note, href } = Astro.props;
+---
+
+<details class="inline not-prose align-baseline group">
+  <summary
+    class="inline list-none cursor-pointer font-sans text-[11px] font-semibold text-accent hover:text-ink align-super px-0.5 select-none"
+    title={`Nota ${num}`}
+  >
+    [{num}]
+  </summary>
+  <span class="block my-2.5 px-3.5 py-2 rounded-xl bg-paper-soft font-sans text-xs text-ink-muted leading-relaxed">
+    <strong class="text-accent font-semibold mr-1.5">Nota {num}.</strong>
+    {note}
+    {href && (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ml-1.5 text-accent underline underline-offset-2 hover:text-ink"
+      >
+        Fuente ↗
+      </a>
+    )}
+  </span>
+</details>

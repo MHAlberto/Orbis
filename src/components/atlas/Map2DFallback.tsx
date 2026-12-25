@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { geoEquirectangular, geoGraticule, geoPath } from 'd3-geo';
+import { geoEquirectangular, geoGraticule, geoInterpolate, geoPath } from 'd3-geo';
 import type {
   ArticleSummary,
+  ConnectionArc,
   CountryGeoFeature,
   GeographicFeature,
+  HydrologyDataset,
+  MeasurePoint,
   SelectedPlace,
 } from '@/types/atlas';
 import {
@@ -21,6 +24,11 @@ interface Map2DFallbackProps {
   viewMode: 'political' | 'physical';
   showBorders: boolean;
   showLabels: boolean;
+  showHydrology: boolean;
+  hydrology: HydrologyDataset | null;
+  arcs: ConnectionArc[];
+  activeTheme: string;
+  measurePoints: MeasurePoint[];
   selectedPlace: SelectedPlace | null;
   baseUrl: string;
   onSelectPlace: (place: SelectedPlace) => void;
@@ -44,6 +52,11 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
   viewMode,
   showBorders,
   showLabels,
+  showHydrology,
+  hydrology,
+  arcs,
+  activeTheme,
+  measurePoints,
   selectedPlace,
   baseUrl,
   onSelectPlace,
@@ -87,6 +100,26 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
   const transformRef = useRef(transform);
   transformRef.current = transform;
+  const rafRef = useRef<number | null>(null);
+  const pendingTransformRef = useRef<{ x: number; y: number; k: number } | null>(null);
+
+  const scheduleTransform = useCallback((next: { x: number; y: number; k: number }) => {
+    pendingTransformRef.current = next;
+    if (rafRef.current !== null) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      if (pendingTransformRef.current) {
+        setTransform(pendingTransformRef.current);
+        pendingTransformRef.current = null;
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   // Medir contenedor real para que en móvil vertical el mapa ocupe toda la pantalla y permita arrastrar de polo a polo
   useEffect(() => {
@@ -174,6 +207,45 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       ),
     [articles],
   );
+
+  const themeIsoSet = useMemo(() => {
+    if (!activeTheme) return null;
+    return new Set(
+      articles
+        .filter((a) => a.iso3 && a.historicalThemes.includes(activeTheme))
+        .map((a) => a.iso3!.toUpperCase()),
+    );
+  }, [articles, activeTheme]);
+
+  const hydroPaths2D = useMemo(() => {
+    if (!showHydrology || !hydrology) return { rivers: [] as string[], lakes: [] as string[] };
+    const rivers = hydrology.rivers
+      .map((r) => pathGen({ type: 'Feature', properties: {}, geometry: r.geometry } as never) || '')
+      .filter(Boolean);
+    const lakes = hydrology.lakes
+      .map((l) => pathGen({ type: 'Feature', properties: {}, geometry: l.geometry } as never) || '')
+      .filter(Boolean);
+    return { rivers, lakes };
+  }, [showHydrology, hydrology, pathGen]);
+
+  const arcPaths2D = useMemo(() => {
+    return arcs
+      .map((arc) => {
+        const interp = geoInterpolate([arc.startLng, arc.startLat], [arc.endLng, arc.endLat]);
+        const coords: [number, number][] = [];
+        for (let i = 0; i <= 28; i++) {
+          coords.push(interp(i / 28));
+        }
+        const d =
+          pathGen({
+            type: 'Feature',
+            properties: {},
+            geometry: { type: 'LineString', coordinates: coords },
+          } as never) || '';
+        return { ...arc, d };
+      })
+      .filter((a) => Boolean(a.d));
+  }, [arcs, pathGen]);
 
   const countryPaths = useMemo(
     () =>
@@ -460,7 +532,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
         capturePointerSafely(e.pointerId);
         setDragging(true);
       }
-      setTransform(clamp(g.startTx + dx, g.startTy + dy, g.startK));
+      scheduleTransform(clamp(g.startTx + dx, g.startTy + dy, g.startK));
     } else if (g.mode === 'pinch') {
       const pts = Array.from(pointersRef.current.values());
       const rect = svgRef.current?.getBoundingClientRect();
@@ -474,7 +546,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       const ratio = nextK / g.startK;
       const nextX = curMidX - (g.midScreenX - g.startTx) * ratio;
       const nextY = curMidY - (g.midScreenY - g.startTy) * ratio;
-      setTransform(clamp(nextX, nextY, nextK));
+      scheduleTransform(clamp(nextX, nextY, nextK));
     }
   };
 
@@ -530,7 +602,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
         <g transform={`translate(${transform.x}, ${transform.y}) scale(${transform.k})`}>
           {viewMode === 'physical' ? (
             <image
-              href={withBase('/textures/earth-physical.jpg', baseUrl)}
+              href={withBase('/textures/earth-physical.webp', baseUrl)}
               x={0}
               y={0}
               width={MAP_WIDTH}
@@ -552,6 +624,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
           {countryPaths.map(({ feature, d }) => {
             const iso3 = feature.properties.iso3?.toUpperCase();
             const isSelected = Boolean(selectedIso3 && iso3 === selectedIso3);
+            const isThemeMatch = Boolean(themeIsoSet && iso3 && themeIsoSet.has(iso3));
             const isPublished = Boolean(iso3 && publishedIsoSet.has(iso3));
             const isProgress = Boolean(iso3 && progressIsoSet.has(iso3));
 
@@ -559,30 +632,37 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
             if (viewMode === 'physical') {
               fill = isSelected
                 ? 'rgba(29, 59, 88, 0.52)'
-                : isPublished
-                  ? 'rgba(45, 90, 60, 0.38)'
-                  : isProgress
-                    ? 'rgba(138, 101, 35, 0.3)'
-                    : 'rgba(255, 255, 255, 0.01)';
+                : isThemeMatch
+                  ? 'rgba(29, 59, 88, 0.44)'
+                  : !themeIsoSet && isPublished
+                    ? 'rgba(45, 90, 60, 0.38)'
+                    : !themeIsoSet && isProgress
+                      ? 'rgba(138, 101, 35, 0.3)'
+                      : 'rgba(255, 255, 255, 0.01)';
             } else {
               if (isSelected) fill = '#274d70';
-              else if (isPublished) fill = '#c2dcc5';
-              else if (isProgress) fill = '#efe3c4';
+              else if (isThemeMatch) fill = '#8eb8d9';
+              else if (!themeIsoSet && isPublished) fill = '#c2dcc5';
+              else if (!themeIsoSet && isProgress) fill = '#efe3c4';
             }
 
             const stroke = isSelected
               ? viewMode === 'physical'
                 ? '#ffffff'
                 : '#13283c'
-              : isPublished
+              : isThemeMatch
                 ? viewMode === 'physical'
-                  ? '#d8f0dc'
-                  : '#1f6b43'
-                : showBorders
+                  ? '#e3f1fc'
+                  : '#1d3b58'
+                : !themeIsoSet && isPublished
                   ? viewMode === 'physical'
-                    ? 'rgba(255, 255, 255, 0.48)'
-                    : '#948f83'
-                  : 'none';
+                    ? '#d8f0dc'
+                    : '#1f6b43'
+                  : showBorders
+                    ? viewMode === 'physical'
+                      ? 'rgba(255, 255, 255, 0.48)'
+                      : '#948f83'
+                    : 'none';
 
             return (
               <path
@@ -591,6 +671,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                 fill={fill}
                 stroke={stroke}
                 strokeWidth={(isSelected ? 1.4 : 0.7) / transform.k}
+                aria-label={feature.properties.name}
                 className="cursor-pointer hover:brightness-95"
                 onMouseEnter={() =>
                   setHoverName({
@@ -603,16 +684,100 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                   e.stopPropagation();
                   onSelectPlace(countryToSelectedPlace(feature.properties, articles));
                 }}
-              />
+              >
+                <title>{feature.properties.name}</title>
+              </path>
+            );
+          })}
+
+          {/* Capa opcional de hidrografía (lagos y ríos de Natural Earth) */}
+          {showHydrology && (
+            <g className="pointer-events-none">
+              {hydroPaths2D.lakes.map((d, i) => (
+                <path
+                  key={`lake-${i}`}
+                  d={d}
+                  fill={viewMode === 'physical' ? 'rgba(147, 205, 250, 0.45)' : '#c7dff2'}
+                  stroke={viewMode === 'physical' ? 'rgba(191, 226, 255, 0.7)' : '#7ba6cb'}
+                  strokeWidth={0.5 / transform.k}
+                />
+              ))}
+              {hydroPaths2D.rivers.map((d, i) => (
+                <path
+                  key={`river-${i}`}
+                  d={d}
+                  fill="none"
+                  stroke={viewMode === 'physical' ? 'rgba(147, 205, 250, 0.8)' : '#5d90bd'}
+                  strokeWidth={0.7 / transform.k}
+                  strokeLinecap="round"
+                />
+              ))}
+            </g>
+          )}
+
+          {/* Arcos geodésicos de conexiones históricas y regla de distancia */}
+          {arcPaths2D.length > 0 && (
+            <g className="pointer-events-none">
+              {arcPaths2D.map((arc) => (
+                <path
+                  key={arc.id}
+                  d={arc.d}
+                  fill="none"
+                  stroke={
+                    arc.kind === 'measure'
+                      ? viewMode === 'physical'
+                        ? '#fbbf24'
+                        : '#b45309'
+                      : viewMode === 'physical'
+                        ? '#a7f3d0'
+                        : '#1d3b58'
+                  }
+                  strokeWidth={(arc.kind === 'measure' ? 2.1 : 1.35) / transform.k}
+                  strokeDasharray={
+                    arc.kind === 'measure'
+                      ? `${5 / transform.k} ${3 / transform.k}`
+                      : `${3.5 / transform.k} ${2.5 / transform.k}`
+                  }
+                  opacity={arc.kind === 'measure' ? 0.95 : 0.75}
+                />
+              ))}
+            </g>
+          )}
+
+          {/* Marcadores de medición ortodrómica (A y B) */}
+          {measurePoints.map((mp, idx) => {
+            const pt = projection([mp.lng, mp.lat]);
+            if (!pt) return null;
+            return (
+              <g
+                key={`measure-${idx}`}
+                transform={`translate(${pt[0]}, ${pt[1]})`}
+                className="pointer-events-none"
+              >
+                <circle
+                  r={5.5 / transform.k}
+                  fill="#b45309"
+                  stroke="#ffffff"
+                  strokeWidth={1.6 / transform.k}
+                />
+              </g>
             );
           })}
 
           {articles
-            .filter((a) => a.status === 'Publicado' || a.status === 'En investigación')
+            .filter((a) =>
+              activeTheme
+                ? a.historicalThemes.includes(activeTheme)
+                : a.status === 'Publicado' || a.status === 'En investigación',
+            )
             .map((a) => {
               const pt = projection([a.lng, a.lat]);
               if (!pt) return null;
-              const color = a.status === 'Publicado' ? '#1f6b43' : '#9a6714';
+              const color = activeTheme
+                ? '#1d3b58'
+                : a.status === 'Publicado'
+                  ? '#1f6b43'
+                  : '#9a6714';
               const matchingCountry = a.iso3
                 ? countries.find((c) => c.properties.iso3?.toUpperCase() === a.iso3?.toUpperCase())
                 : undefined;
@@ -727,7 +892,13 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       {hoverName && (
         <div className="pointer-events-none hidden sm:inline-flex fixed bottom-6 left-1/2 -translate-x-1/2 z-20 items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/92 backdrop-blur-md shadow-md text-xs text-ink">
           {hoverName.iso2 && (
-            <span className={`fi fi-${hoverName.iso2.toLowerCase()} orbis-flag text-xs`} />
+            <img
+              src={withBase(`/flags/${hoverName.iso2.toLowerCase()}.svg`, baseUrl)}
+              alt=""
+              width={18}
+              height={13}
+              className="orbis-flag h-3.5 w-auto"
+            />
           )}
           <span className="font-medium">{hoverName.name}</span>
         </div>

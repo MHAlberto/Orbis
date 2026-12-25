@@ -52,6 +52,7 @@ export async function getAllArticleSummaries(): Promise<ArticleSummary[]> {
         lat: entry.data.coordinates.lat,
         lng: entry.data.coordinates.lng,
         historicalThemes: entry.data.historicalThemes,
+        relatedPlaces: entry.data.relatedPlaces,
         updatedAt: entry.data.updatedAt,
         areaKm2: entry.data.areaKm2,
         population: entry.data.population,

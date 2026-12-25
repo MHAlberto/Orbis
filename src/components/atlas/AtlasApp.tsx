@@ -1,15 +1,32 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Globe2, Layers, Map as MapIcon, Minus, Plus, RotateCcw, Tag } from 'lucide-react';
+import {
+  BookOpen,
+  GitBranch,
+  Globe2,
+  Layers,
+  Map as MapIcon,
+  Minus,
+  Plus,
+  RotateCcw,
+  Ruler,
+  Tag,
+  Waves,
+  X,
+} from 'lucide-react';
 import type {
   ArticleSummary,
+  ConnectionArc,
   CountryGeoCollection,
   CountryGeoFeature,
+  HydrologyDataset,
+  MeasurePoint,
   SelectedPlace,
 } from '@/types/atlas';
 import { GEOGRAPHIC_FEATURES } from '@/data/geographic-features';
 import {
   countryToSelectedPlace,
   featureToSelectedPlace,
+  haversineKm,
   normalizeQuery,
 } from '@/lib/atlas-utils';
 import { isWebGLAvailable } from '@/lib/webgl';
@@ -59,18 +76,51 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
   const [viewMode, setViewMode] = useState<'political' | 'physical'>('political');
   const [showBorders, setShowBorders] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
+  const [showHydrology, setShowHydrology] = useState(false);
+  const [hydrology, setHydrology] = useState<HydrologyDataset | null>(null);
+  const [showConnections, setShowConnections] = useState(true);
+  const [activeTheme, setActiveTheme] = useState('');
+  const [measureMode, setMeasureMode] = useState(false);
+  const [measurePoints, setMeasurePoints] = useState<MeasurePoint[]>([]);
 
   const [countries, setCountries] = useState<CountryGeoFeature[]>([]);
   const [selectedPlace, setSelectedPlace] = useState<SelectedPlace | null>(null);
+  const [urlInitialized, setUrlInitialized] = useState(false);
 
   const controllerRef = useRef<GlobeController | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const initialPlaceAppliedRef = useRef(false);
+  const hydroRequestedRef = useRef(false);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const modo = params.get('modo');
+    const vista = params.get('vista');
+    const tema = params.get('tema');
+    if (vista === 'fisica') setViewMode('physical');
+    else if (vista === 'politica') setViewMode('political');
+    if (tema) setActiveTheme(tema);
+
     if (!isWebGLAvailable()) {
       setWebglUnsupported(true);
       setRenderMode('2d');
+    } else if (modo === '2d') {
+      setRenderMode('2d');
     }
+    setUrlInitialized(true);
   }, []);
+
+  // Carga diferida de ríos y lagos (136 KB) solo al activar la capa de Hidrografía
+  useEffect(() => {
+    if (!showHydrology || hydrology || hydroRequestedRef.current) return;
+    hydroRequestedRef.current = true;
+    fetch(withBase('/data/hydrology-atlas.geojson', baseUrl))
+      .then((r) => r.json() as Promise<HydrologyDataset>)
+      .then((data) => setHydrology(data))
+      .catch(() => {
+        hydroRequestedRef.current = false;
+      });
+  }, [showHydrology, hydrology, baseUrl]);
 
   // Carga única de la capa optimizada (242 entidades y todas las islas de Natural Earth 50m, 402 KB)
   useEffect(() => {
@@ -116,12 +166,13 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }, [countries, articles]);
 
-  // Selección automática si llega ?lugar=<slug> en la URL
+  // Selección automática si llega ?lugar=<slug> en la URL (solo una vez al cargar catálogo)
   useEffect(() => {
+    if (initialPlaceAppliedRef.current || searchablePlaces.length === 0) return;
     const params = new URLSearchParams(window.location.search);
     const lugar = params.get('lugar');
+    initialPlaceAppliedRef.current = true;
     if (!lugar) return;
-    if (searchablePlaces.length === 0) return;
 
     const targetNorm = normalizeQuery(lugar);
     const found = searchablePlaces.find(
@@ -132,10 +183,168 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     }
   }, [searchablePlaces]);
 
-  const handleSelectPlace = useCallback((place: SelectedPlace) => {
-    setSelectedPlace(place);
-    controllerRef.current?.focusPlace(place);
-  }, []);
+  // Sincronizar lugar, modo y vista en la URL para enlaces compartibles e historial limpio
+  useEffect(() => {
+    if (!urlInitialized) return;
+    const params = new URLSearchParams(window.location.search);
+    if (selectedPlace) params.set('lugar', selectedPlace.slug);
+    else params.delete('lugar');
+
+    if (renderMode === '2d' && !webglUnsupported) params.set('modo', '2d');
+    else params.delete('modo');
+
+    if (viewMode === 'physical') params.set('vista', 'fisica');
+    else params.delete('vista');
+
+    if (activeTheme) params.set('tema', activeTheme);
+    else params.delete('tema');
+
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
+    window.history.replaceState(null, '', nextUrl);
+  }, [urlInitialized, selectedPlace, renderMode, viewMode, activeTheme, webglUnsupported]);
+
+  // Atajos de teclado globales (Esc, /, Ctrl+K, +, -, 0)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inInput =
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (measureMode) {
+          setMeasureMode(false);
+          setMeasurePoints([]);
+        } else {
+          setSelectedPlace(null);
+        }
+        return;
+      }
+
+      if (inInput) return;
+
+      if (e.key === '/') {
+        e.preventDefault();
+        e.stopPropagation();
+        window.requestAnimationFrame(() => {
+          searchInputRef.current?.focus();
+        });
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        controllerRef.current?.zoomIn();
+      } else if (e.key === '-') {
+        e.preventDefault();
+        controllerRef.current?.zoomOut();
+      } else if (e.key === '0') {
+        e.preventDefault();
+        setSelectedPlace(null);
+        controllerRef.current?.resetView();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [measureMode]);
+
+  const handleSelectPlace = useCallback(
+    (place: SelectedPlace) => {
+      if (measureMode) {
+        setMeasurePoints((prev) => {
+          const nextPt: MeasurePoint = { name: place.name, lat: place.lat, lng: place.lng };
+          if (prev.length >= 2) return [nextPt];
+          return [...prev, nextPt];
+        });
+        return;
+      }
+      setSelectedPlace(place);
+      controllerRef.current?.focusPlace(place);
+    },
+    [measureMode],
+  );
+
+  const availableThemes = useMemo(() => {
+    const set = new Set<string>();
+    for (const a of articles) {
+      for (const t of a.historicalThemes) set.add(t);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
+  }, [articles]);
+
+  // Arcos de conexiones históricas (relatedPlaces) + arco de regla de distancia
+  const arcs = useMemo<ConnectionArc[]>(() => {
+    const list: ConnectionArc[] = [];
+
+    if (showConnections) {
+      const placeIndex = new Map<string, { lat: number; lng: number; name: string }>();
+      for (const p of searchablePlaces) {
+        placeIndex.set(`${p.category}:${p.slug}`, { lat: p.lat, lng: p.lng, name: p.name });
+        if (!placeIndex.has(p.slug)) {
+          placeIndex.set(p.slug, { lat: p.lat, lng: p.lng, name: p.name });
+        }
+      }
+
+      const sourceArticles = selectedPlace
+        ? articles.filter(
+            (a) =>
+              (a.slug === selectedPlace.slug && a.category === selectedPlace.category) ||
+              (selectedPlace.iso3 && a.iso3?.toUpperCase() === selectedPlace.iso3.toUpperCase()),
+          )
+        : articles.filter((a) => a.status === 'Publicado');
+
+      for (const art of sourceArticles) {
+        for (const rel of art.relatedPlaces ?? []) {
+          const target =
+            placeIndex.get(`${rel.category}:${rel.slug}`) ?? placeIndex.get(rel.slug);
+          if (!target) continue;
+          list.push({
+            id: `rel-${art.slug}-${rel.slug}`,
+            startLat: art.lat,
+            startLng: art.lng,
+            endLat: target.lat,
+            endLng: target.lng,
+            label: `${art.title} ↔ ${rel.name}`,
+            kind: 'related',
+          });
+        }
+      }
+    }
+
+    if (measurePoints.length === 2) {
+      list.push({
+        id: 'measure-arc',
+        startLat: measurePoints[0].lat,
+        startLng: measurePoints[0].lng,
+        endLat: measurePoints[1].lat,
+        endLng: measurePoints[1].lng,
+        label: `${measurePoints[0].name} ↔ ${measurePoints[1].name}`,
+        kind: 'measure',
+      });
+    }
+
+    return list;
+  }, [showConnections, selectedPlace, articles, searchablePlaces, measurePoints]);
+
+  const measuredDistance = useMemo(() => {
+    if (measurePoints.length !== 2) return null;
+    const km = haversineKm(
+      measurePoints[0].lat,
+      measurePoints[0].lng,
+      measurePoints[1].lat,
+      measurePoints[1].lng,
+    );
+    return {
+      km: Math.round(km),
+      nm: Math.round(km / 1.852),
+    };
+  }, [measurePoints]);
 
   const handleWebGLError = useCallback(() => {
     setWebglUnsupported(true);
@@ -162,6 +371,10 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
             viewMode={viewMode}
             showBorders={showBorders}
             showLabels={showLabels}
+            showHydrology={showHydrology}
+            hydrology={hydrology}
+            arcs={arcs}
+            activeTheme={activeTheme}
             selectedPlace={selectedPlace}
             baseUrl={baseUrl}
             onSelectPlace={handleSelectPlace}
@@ -178,6 +391,11 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
           viewMode={viewMode}
           showBorders={showBorders}
           showLabels={showLabels}
+          showHydrology={showHydrology}
+          hydrology={hydrology}
+          arcs={arcs}
+          activeTheme={activeTheme}
+          measurePoints={measurePoints}
           selectedPlace={selectedPlace}
           baseUrl={baseUrl}
           onSelectPlace={handleSelectPlace}
@@ -201,7 +419,12 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
         </div>
 
         <div className="pointer-events-auto">
-          <SearchBar places={searchablePlaces} onSelect={handleSelectPlace} />
+          <SearchBar
+            places={searchablePlaces}
+            baseUrl={baseUrl}
+            onSelect={handleSelectPlace}
+            inputRef={searchInputRef}
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
@@ -293,6 +516,54 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
             <Tag className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Etiquetas</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setShowHydrology((v) => !v)}
+            aria-pressed={showHydrology}
+            title="Mostrar u ocultar ríos y lagos principales"
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs bg-white/90 backdrop-blur-md shadow-sm transition-colors ${
+              showHydrology ? 'text-accent font-medium ring-1 ring-accent/25' : 'text-ink-subtle hover:text-ink'
+            }`}
+          >
+            <Waves className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Hidrografía</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowConnections((v) => !v)}
+            aria-pressed={showConnections}
+            title="Mostrar arcos de conexiones históricas entre lugares"
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs bg-white/90 backdrop-blur-md shadow-sm transition-colors ${
+              showConnections ? 'text-ink font-medium' : 'text-ink-subtle hover:text-ink'
+            }`}
+          >
+            <GitBranch className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Conexiones</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMeasureMode((v) => {
+                const next = !v;
+                if (!next) setMeasurePoints([]);
+                else setSelectedPlace(null);
+                return next;
+              });
+            }}
+            aria-pressed={measureMode}
+            title="Medir distancia ortodrómica entre dos lugares"
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs backdrop-blur-md shadow-sm transition-colors ${
+              measureMode
+                ? 'bg-amber-700 text-white font-medium'
+                : 'bg-white/90 text-ink-subtle hover:text-ink'
+            }`}
+          >
+            <Ruler className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Distancia</span>
+          </button>
         </div>
 
         {webglUnsupported && (
@@ -302,8 +573,44 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
         )}
       </div>
 
-      {/* Leyenda flotante genérica (sin fijación a ningún país) */}
-      <div className="hidden md:flex absolute bottom-4 left-4 z-20 items-center gap-4 bg-white/88 backdrop-blur-md rounded-full px-4 py-1.5 text-[11px] text-ink-muted shadow-sm">
+      {/* Panel flotante de medición de distancia ortodrómica */}
+      {measureMode && (
+        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2 rounded-full bg-white/96 backdrop-blur-md shadow-lg text-xs text-ink max-w-[92vw]">
+          <Ruler className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+          {measurePoints.length === 0 ? (
+            <span className="text-ink-muted">Selecciona el primer lugar en el mapa</span>
+          ) : measurePoints.length === 1 ? (
+            <span className="truncate">
+              <strong className="font-semibold">{measurePoints[0].name}</strong> → selecciona el destino
+            </span>
+          ) : (
+            <span className="truncate">
+              <strong className="font-semibold">{measurePoints[0].name}</strong> ↔{' '}
+              <strong className="font-semibold">{measurePoints[1].name}</strong>:{' '}
+              <span className="font-semibold text-amber-800">
+                {measuredDistance?.km.toLocaleString('es-ES')} km
+              </span>{' '}
+              <span className="text-ink-subtle">
+                ({measuredDistance?.nm.toLocaleString('es-ES')} mn)
+              </span>
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (measurePoints.length > 0) setMeasurePoints([]);
+              else setMeasureMode(false);
+            }}
+            aria-label="Limpiar o cerrar regla de distancia"
+            className="p-0.5 text-ink-subtle hover:text-ink"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Leyenda flotante genérica + filtro de tema histórico */}
+      <div className="hidden md:flex absolute bottom-4 left-4 z-20 items-center gap-3.5 bg-white/88 backdrop-blur-md rounded-full px-4 py-1.5 text-[11px] text-ink-muted shadow-sm">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-published inline-block" />
           Publicado ({publishedCount})
@@ -312,6 +619,21 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
           <span className="w-2.5 h-2.5 rounded-full bg-progress inline-block" />
           En investigación ({inProgressCount})
         </span>
+        {availableThemes.length > 0 && (
+          <select
+            aria-label="Resaltar tema histórico en el mapa"
+            value={activeTheme}
+            onChange={(e) => setActiveTheme(e.target.value)}
+            className="bg-paper-soft hover:bg-paper-warm text-[11px] text-ink rounded-full px-2.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-accent/30 cursor-pointer"
+          >
+            <option value="">Tema histórico: Todos</option>
+            {availableThemes.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        )}
         <a
           href={withBase('/biblioteca/', baseUrl)}
           className="text-accent hover:underline underline-offset-2 font-medium"

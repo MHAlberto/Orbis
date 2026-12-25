@@ -15,6 +15,7 @@ import { geoArea } from 'd3-geo';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'public', 'data');
+const SOURCE_GEO_DIR = path.join(ROOT, 'src', 'data', 'geo');
 const TEXTURES_DIR = path.join(ROOT, 'public', 'textures');
 
 const SOURCES = {
@@ -663,48 +664,28 @@ function cleanGeoJSON(raw, decimals) {
 async function main() {
   const localOnly = process.argv.includes('--local');
   await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.mkdir(SOURCE_GEO_DIR, { recursive: true });
   await fs.mkdir(TEXTURES_DIR, { recursive: true });
 
-  const out110 = path.join(DATA_DIR, 'countries-110m.geojson');
-  const out50 = path.join(DATA_DIR, 'countries-50m.geojson');
+  const out50 = path.join(SOURCE_GEO_DIR, 'countries-50m.geojson');
   const outAtlas = path.join(DATA_DIR, 'countries-atlas.geojson');
 
   let clean50;
   if (localOnly) {
     clean50 = JSON.parse(await fs.readFile(out50, 'utf8'));
   } else {
-    const [raw110, raw50] = await Promise.all([
-      downloadJson(SOURCES.countries110m),
-      downloadJson(SOURCES.countries50m),
-    ]);
-
-    const clean110 = cleanGeoJSON(raw110, 2);
+    const raw50 = await downloadJson(SOURCES.countries50m);
     clean50 = cleanGeoJSON(raw50, 3);
-
-    await fs.writeFile(out110, JSON.stringify(clean110));
     await fs.writeFile(out50, JSON.stringify(clean50));
-
-    const size110 = Math.round((await fs.stat(out110)).size / 1024);
     const size50 = Math.round((await fs.stat(out50)).size / 1024);
-    console.log(`Guardado countries-110m.geojson (${clean110.features.length} entidades, ${size110} KB)`);
-    console.log(`Guardado countries-50m.geojson (${clean50.features.length} entidades, ${size50} KB)`);
+    console.log(`Guardado src/data/geo/countries-50m.geojson (${clean50.features.length} entidades, ${size50} KB)`);
   }
 
   // Generar capa unificada optimizada (todas las 242 entidades e islas de 50m con simplificación Douglas-Peucker)
   const atlasGeo = buildAtlasGeoJSON(clean50);
   await fs.writeFile(outAtlas, JSON.stringify(atlasGeo));
   const sizeAtlas = Math.round((await fs.stat(outAtlas)).size / 1024);
-  console.log(`Guardado countries-atlas.geojson (${atlasGeo.features.length} entidades, ${sizeAtlas} KB)`);
-
-  // Generar índice ligero de países (sin geometrías) para búsqueda instantánea y catálogo
-  const countriesIndex = clean50.features
-    .filter((f) => f.properties.iso3 !== 'ATA')
-    .map((f) => f.properties)
-    .sort((a, b) => a.name.localeCompare(b.name, 'es'));
-
-  const outIndex = path.join(DATA_DIR, 'countries-index.json');
-  await fs.writeFile(outIndex, JSON.stringify(countriesIndex, null, 2));
-  console.log(`Guardado countries-index.json (${countriesIndex.length} países/territorios)`);
+  console.log(`Guardado public/data/countries-atlas.geojson (${atlasGeo.features.length} entidades, ${sizeAtlas} KB)`);
 
   if (!localOnly) {
     await Promise.all([

@@ -13,5 +13,22 @@ const baseUrl = import.meta.env.BASE_URL;
   fullHeight={true}
   preloadGeoJson={true}
 >
-  <AtlasApp client:only="react" articles={articles} baseUrl={baseUrl} />
+  <AtlasApp client:only="react" articles={articles} baseUrl={baseUrl}>
+    <div
+      slot="fallback"
+      class="relative w-full h-full bg-white flex items-center justify-center overflow-hidden"
+    >
+      <div class="absolute top-4 left-4 flex items-center gap-3">
+        <span class="font-serif text-xl font-semibold tracking-tight text-ink bg-white/90 px-3.5 py-1.5 rounded-full shadow-xs">
+          Orbis
+        </span>
+      </div>
+      <div class="text-center">
+        <div class="w-36 h-36 mx-auto rounded-full bg-gradient-to-br from-[#edf3f8] to-[#dbe7f2] shadow-inner flex items-center justify-center">
+          <div class="w-7 h-7 rounded-full border-2 border-white border-t-accent animate-spin" />
+        </div>
+        <p class="font-serif text-sm text-ink-muted mt-4">Cargando atlas interactivo…</p>
+      </div>
+    </div>
+  </AtlasApp>
 </BaseLayout>

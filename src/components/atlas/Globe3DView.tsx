@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   ArticleSummary,
+  ConnectionArc,
   CountryGeoFeature,
   GeographicFeature,
+  HydrologyDataset,
   SelectedPlace,
 } from '@/types/atlas';
 import {
@@ -39,6 +41,10 @@ interface Globe3DViewProps {
   viewMode: 'political' | 'physical';
   showBorders: boolean;
   showLabels: boolean;
+  showHydrology: boolean;
+  hydrology: HydrologyDataset | null;
+  arcs: ConnectionArc[];
+  activeTheme: string;
   selectedPlace: SelectedPlace | null;
   baseUrl: string;
   onSelectPlace: (place: SelectedPlace) => void;
@@ -63,6 +69,10 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
   viewMode,
   showBorders,
   showLabels,
+  showHydrology,
+  hydrology,
+  arcs,
+  activeTheme,
   selectedPlace,
   baseUrl,
   onSelectPlace,
@@ -90,6 +100,12 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     band: getZoomBand(INITIAL_POV.altitude),
   });
 
+  const prefersReducedMotion = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    [],
+  );
   const articlesRef = useRef(articles);
   articlesRef.current = articles;
   const onSelectRef = useRef(onSelectPlace);
@@ -259,19 +275,22 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
 
         globeRef.current = globe;
 
+        const animMs = prefersReducedMotion ? 0 : 380;
+        const focusMs = prefersReducedMotion ? 0 : 780;
+
         controllerRef.current = {
           zoomIn: () => {
             const pov = globe.pointOfView();
             const nextAlt = Math.max(0.18, (pov.altitude ?? 2) * 0.7);
-            globe.pointOfView({ ...pov, altitude: nextAlt }, 380);
+            globe.pointOfView({ ...pov, altitude: nextAlt }, animMs);
           },
           zoomOut: () => {
             const pov = globe.pointOfView();
             const nextAlt = Math.min(3.4, (pov.altitude ?? 2) * 1.4);
-            globe.pointOfView({ ...pov, altitude: nextAlt }, 380);
+            globe.pointOfView({ ...pov, altitude: nextAlt }, animMs);
           },
           resetView: () => {
-            globe.pointOfView(INITIAL_POV, 720);
+            globe.pointOfView(INITIAL_POV, prefersReducedMotion ? 0 : 720);
           },
           focusPlace: (place: SelectedPlace) => {
             globe.pointOfView(
@@ -280,7 +299,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
                 lng: place.lng,
                 altitude: getFocusAltitude(place),
               },
-              780,
+              focusMs,
             );
           },
         };
@@ -338,8 +357,8 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
 
     if (viewMode === 'physical') {
       globe
-        .globeImageUrl(withBase('/textures/earth-physical.jpg', baseUrl))
-        .bumpImageUrl(withBase('/textures/earth-topology.png', baseUrl));
+        .globeImageUrl(withBase('/textures/earth-physical.webp', baseUrl))
+        .bumpImageUrl(withBase('/textures/earth-topology.webp', baseUrl));
     } else {
       globe.globeImageUrl(politicalTexRef.current).bumpImageUrl(null);
     }
@@ -363,6 +382,15 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       .polygonsData(validCountries);
   }, [ready, validCountries]);
 
+  const themeIsoSet = useMemo(() => {
+    if (!activeTheme) return null;
+    return new Set(
+      articles
+        .filter((a) => a.iso3 && a.historicalThemes.includes(activeTheme))
+        .map((a) => a.iso3!.toUpperCase()),
+    );
+  }, [articles, activeTheme]);
+
   // 2) Actualizar SOLO colores y bordes (sin tocar polygonAltitude para no re-triangular mallas WebGL)
   useEffect(() => {
     const globe = globeRef.current;
@@ -375,19 +403,22 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         const f = d as CountryGeoFeature;
         const iso3 = f.properties.iso3?.toUpperCase();
         const isSelected = Boolean(selectedIso3 && iso3 === selectedIso3);
+        const isThemeMatch = Boolean(themeIsoSet && iso3 && themeIsoSet.has(iso3));
         const isPublished = Boolean(iso3 && publishedIsoSet.has(iso3));
         const isProgress = Boolean(iso3 && progressIsoSet.has(iso3));
 
         if (viewMode === 'physical') {
           if (isSelected) return 'rgba(29, 59, 88, 0.56)';
-          if (isPublished) return 'rgba(45, 90, 60, 0.42)';
-          if (isProgress) return 'rgba(138, 101, 35, 0.34)';
+          if (isThemeMatch) return 'rgba(29, 59, 88, 0.48)';
+          if (!themeIsoSet && isPublished) return 'rgba(45, 90, 60, 0.42)';
+          if (!themeIsoSet && isProgress) return 'rgba(138, 101, 35, 0.34)';
           return 'rgba(255, 255, 255, 0.01)';
         }
 
         if (isSelected) return '#274d70';
-        if (isPublished) return '#c2dcc5';
-        if (isProgress) return '#efe3c4';
+        if (isThemeMatch) return '#8eb8d9';
+        if (!themeIsoSet && isPublished) return '#c2dcc5';
+        if (!themeIsoSet && isProgress) return '#efe3c4';
         return getPoliticalCountryFill(iso3 || f.properties.id);
       })
       .polygonStrokeColor((d: object) => {
@@ -396,7 +427,10 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         if (selectedIso3 && iso3 === selectedIso3) {
           return viewMode === 'physical' ? '#ffffff' : '#13283c';
         }
-        if (iso3 && publishedIsoSet.has(iso3)) {
+        if (themeIsoSet && iso3 && themeIsoSet.has(iso3)) {
+          return viewMode === 'physical' ? '#e3f1fc' : '#1d3b58';
+        }
+        if (!themeIsoSet && iso3 && publishedIsoSet.has(iso3)) {
           return viewMode === 'physical' ? '#d8f0dc' : '#2d5a3c';
         }
         if (!showBorders) return 'rgba(0, 0, 0, 0)';
@@ -410,19 +444,91 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     selectedPlace,
     publishedIsoSet,
     progressIsoSet,
+    themeIsoSet,
   ]);
 
-  // Anillos mínimos para artículos publicados / en investigación
+  // Capa opcional de hidrografía (ríos y contornos de lagos de Natural Earth)
+  const hydroPaths = useMemo(() => {
+    if (!showHydrology || !hydrology) return [];
+    const lines: number[][][] = [];
+    for (const r of hydrology.rivers) {
+      if (r.geometry.type === 'LineString') {
+        lines.push(r.geometry.coordinates as number[][]);
+      } else if (r.geometry.type === 'MultiLineString') {
+        for (const seg of r.geometry.coordinates as number[][][]) lines.push(seg);
+      }
+    }
+    for (const l of hydrology.lakes) {
+      if (l.geometry.type === 'Polygon') {
+        const poly = l.geometry.coordinates as number[][][];
+        if (poly[0]) lines.push(poly[0]);
+      } else if (l.geometry.type === 'MultiPolygon') {
+        for (const poly of l.geometry.coordinates as number[][][][]) {
+          if (poly[0]) lines.push(poly[0]);
+        }
+      }
+    }
+    return lines;
+  }, [showHydrology, hydrology]);
+
+  useEffect(() => {
+    const globe = globeRef.current;
+    if (!ready || !globe) return;
+
+    globe
+      .pathsData(hydroPaths)
+      .pathPoints((d: object) => d as number[][])
+      .pathPointLat((p: number[]) => p[1])
+      .pathPointLng((p: number[]) => p[0])
+      .pathPointAlt(0.0055)
+      .pathStroke(0.5)
+      .pathColor(() =>
+        viewMode === 'physical' ? 'rgba(147, 205, 250, 0.78)' : 'rgba(62, 121, 170, 0.72)',
+      )
+      .pathTransitionDuration(0);
+  }, [ready, hydroPaths, viewMode]);
+
+  // Arcos de conexiones históricas (relatedPlaces) y medición de distancia ortodrómica
+  useEffect(() => {
+    const globe = globeRef.current;
+    if (!ready || !globe) return;
+
+    globe
+      .arcsData(arcs)
+      .arcStartLat((d: object) => (d as ConnectionArc).startLat)
+      .arcStartLng((d: object) => (d as ConnectionArc).startLng)
+      .arcEndLat((d: object) => (d as ConnectionArc).endLat)
+      .arcEndLng((d: object) => (d as ConnectionArc).endLng)
+      .arcColor((d: object) => {
+        const arc = d as ConnectionArc;
+        if (arc.kind === 'measure') {
+          return viewMode === 'physical' ? ['#fbbf24', '#f59e0b'] : ['#b45309', '#d97706'];
+        }
+        return viewMode === 'physical'
+          ? ['rgba(167, 243, 208, 0.9)', 'rgba(147, 197, 253, 0.9)']
+          : ['rgba(31, 107, 67, 0.85)', 'rgba(29, 59, 88, 0.85)'];
+      })
+      .arcStroke((d: object) => ((d as ConnectionArc).kind === 'measure' ? 0.75 : 0.45))
+      .arcDashLength((d: object) => ((d as ConnectionArc).kind === 'measure' ? 0.35 : 0.6))
+      .arcDashGap((d: object) => ((d as ConnectionArc).kind === 'measure' ? 0.12 : 0.25))
+      .arcDashAnimateTime(prefersReducedMotion ? 0 : 2800)
+      .arcsTransitionDuration(0);
+  }, [ready, arcs, viewMode, prefersReducedMotion]);
+
+  // Anillos mínimos para artículos publicados / en investigación (filtrados por tema si hay uno activo)
   const researchRings = useMemo(() => {
     return articles
-      .filter((a) => a.status === 'Publicado' || a.status === 'En investigación')
+      .filter((a) => {
+        if (activeTheme) return a.historicalThemes.includes(activeTheme);
+        return a.status === 'Publicado' || a.status === 'En investigación';
+      })
       .map((a) => ({
         lat: a.lat,
         lng: a.lng,
-        status: a.status,
-        maxR: a.status === 'Publicado' ? 3.0 : 2.0,
+        status: activeTheme ? 'Tema' : a.status,
+        maxR: a.status === 'Publicado' ? 3.0 : 2.2,
       }));
-  }, [articles]);
+  }, [articles, activeTheme]);
 
   useEffect(() => {
     const globe = globeRef.current;
@@ -432,14 +538,17 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       .ringsData(researchRings)
       .ringColor((d: object) => {
         const item = d as { status: string };
+        if (item.status === 'Tema') {
+          return (t: number) => `rgba(29, 59, 88, ${Math.max(0, 0.8 - t * 0.8)})`;
+        }
         return item.status === 'En investigación'
           ? (t: number) => `rgba(122, 90, 30, ${Math.max(0, 0.55 - t * 0.55)})`
           : (t: number) => `rgba(45, 90, 60, ${Math.max(0, 0.7 - t * 0.7)})`;
       })
       .ringMaxRadius('maxR')
-      .ringPropagationSpeed(0.9)
+      .ringPropagationSpeed(prefersReducedMotion ? 0 : 0.9)
       .ringRepeatPeriod(2800);
-  }, [ready, researchRings]);
+  }, [ready, researchRings, prefersReducedMotion]);
 
   // Etiquetas progresivas acotadas (máx 30 visibles) para 60fps estables
   const visibleLabels = useMemo<LabelDatum[]>(() => {
@@ -620,7 +729,13 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       {hoverPill && (
         <div className="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/92 backdrop-blur-md shadow-md text-xs text-ink">
           {hoverPill.iso2 && (
-            <span className={`fi fi-${hoverPill.iso2.toLowerCase()} orbis-flag text-xs`} />
+            <img
+              src={withBase(`/flags/${hoverPill.iso2.toLowerCase()}.svg`, baseUrl)}
+              alt=""
+              width={18}
+              height={13}
+              className="orbis-flag h-3.5 w-auto"
+            />
           )}
           <span className="font-medium">{hoverPill.name}</span>
           {hoverPill.isPublished && (

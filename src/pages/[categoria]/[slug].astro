@@ -60,9 +60,25 @@ const statusPill = {
 
 const globeLink = withBase(`/?lugar=${encodeURIComponent(slug)}`);
 const libraryLink = withBase('/biblioteca/');
+
+const firstImgMatch = (entry.body ?? '').match(/\/images\/[a-z0-9/_-]+\.(?:webp|jpg|png)/i);
+const ogImage = firstImgMatch ? firstImgMatch[0] : undefined;
+const citeYear = data.updatedAt?.match(/\b(?:19|20)\d{2}\b/)?.[0] ?? '2026';
+const canonicalArticleUrl = Astro.site
+  ? new URL(withBase(`/${category}/${slug}/`), Astro.site).toString()
+  : `https://mhalberto.github.io/Orbis/${category}/${slug}/`;
+const citeTitle = data.subtitle ? `${data.title}: ${data.subtitle}` : data.title;
+const citeApa = `Orbis. (${citeYear}). ${citeTitle}. Atlas geográfico e histórico Orbis. ${canonicalArticleUrl}`;
+const citeChicago = `Orbis. «${citeTitle}». Atlas geográfico e histórico Orbis. Actualizado ${data.updatedAt ?? citeYear}. ${canonicalArticleUrl}.`;
+const citeBibtex = `@online{orbis_${slug.replace(/[^a-z0-9]/gi, '_')}_${citeYear},\n  author = {{Orbis}},\n  title = {${citeTitle}},\n  year = {${citeYear}},\n  url = {${canonicalArticleUrl}},\n  note = {Atlas geográfico e histórico interactivo Orbis}\n}`;
 ---
 
-<BaseLayout title={`${data.title} — Orbis`} description={data.summary}>
+<BaseLayout
+  title={`${data.title} — Orbis`}
+  description={data.summary}
+  ogType="article"
+  ogImage={ogImage}
+>
   {/* Barra ultrafina de progreso de lectura (2px, sin navbar) */}
   <div
     id="orbis-reading-progress"
@@ -71,9 +87,9 @@ const libraryLink = withBase('/biblioteca/');
     style="width: 0%;"
   />
 
-  <article class="max-w-6xl mx-auto px-5 sm:px-8 pt-8 pb-20">
+  <article class="max-w-6xl mx-auto px-5 sm:px-8 pt-8 pb-20" data-pagefind-body>
     {/* Navegación inline ligera sin navbar ni líneas horizontales */}
-    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-subtle mb-10">
+    <div class="no-print flex flex-wrap items-center justify-between gap-3 text-xs text-ink-subtle mb-10">
       <nav aria-label="Ruta de navegación" class="flex items-center gap-2">
         <a href={withBase('/')} class="font-serif text-base font-semibold text-ink mr-2">
           Orbis
@@ -114,10 +130,12 @@ const libraryLink = withBase('/biblioteca/');
 
       <div class="flex items-center gap-4">
         {data.iso2 && (
-          <span
-            class={`fi fi-${data.iso2.toLowerCase()} orbis-flag text-4xl sm:text-5xl`}
-            aria-label={`Bandera de ${data.title}`}
-            role="img"
+          <img
+            src={withBase(`/flags/${data.iso2.toLowerCase()}.svg`)}
+            alt={`Bandera de ${data.title}`}
+            width={64}
+            height={48}
+            class="orbis-flag h-10 sm:h-12 w-auto"
           />
         )}
         <h1 class="font-serif text-4xl sm:text-6xl font-semibold text-ink tracking-tight leading-[1.08]">
@@ -134,12 +152,82 @@ const libraryLink = withBase('/biblioteca/');
       {data.historicalThemes.length > 0 && (
         <div class="flex flex-wrap gap-2 mt-6">
           {data.historicalThemes.map((theme) => (
-            <span class="px-3 py-1 text-xs bg-accent-soft/75 rounded-full text-accent font-medium">
+            <a
+              href={withBase(`/biblioteca/?tema=${encodeURIComponent(theme)}`)}
+              class="px-3 py-1 text-xs bg-accent-soft/75 hover:bg-accent-soft rounded-full text-accent font-medium transition-colors"
+            >
               {theme}
-            </span>
+            </a>
           ))}
         </div>
       )}
+
+      {/* Acciones académicas discretas: citar e imprimir/PDF */}
+      <div class="no-print flex flex-wrap items-center gap-3 mt-6">
+        <details class="relative group">
+          <summary class="list-none cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-paper-soft hover:bg-paper-warm text-xs font-medium text-ink-muted hover:text-ink transition-colors">
+            <span>Citar artículo</span>
+          </summary>
+          <div class="mt-2 p-4 rounded-2xl bg-white shadow-xl border border-rule max-w-xl space-y-3 text-xs">
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-accent">
+              Referencias bibliográficas listas para copiar
+            </p>
+            <div class="space-y-2.5">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-semibold text-ink-subtle text-[11px]">APA 7.ª ed.</span>
+                  <button
+                    type="button"
+                    data-copy-cite={citeApa}
+                    class="text-[11px] font-medium text-accent hover:underline"
+                  >
+                    Copiar
+                  </button>
+                </div>
+                <p class="font-sans text-ink-muted bg-paper-soft rounded-lg px-3 py-2 leading-relaxed break-words">
+                  {citeApa}
+                </p>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-semibold text-ink-subtle text-[11px]">Chicago</span>
+                  <button
+                    type="button"
+                    data-copy-cite={citeChicago}
+                    class="text-[11px] font-medium text-accent hover:underline"
+                  >
+                    Copiar
+                  </button>
+                </div>
+                <p class="font-sans text-ink-muted bg-paper-soft rounded-lg px-3 py-2 leading-relaxed break-words">
+                  {citeChicago}
+                </p>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-semibold text-ink-subtle text-[11px]">BibTeX</span>
+                  <button
+                    type="button"
+                    data-copy-cite={citeBibtex}
+                    class="text-[11px] font-medium text-accent hover:underline"
+                  >
+                    Copiar
+                  </button>
+                </div>
+                <pre class="font-mono text-[11px] text-ink-muted bg-paper-soft rounded-lg px-3 py-2 overflow-x-auto whitespace-pre-wrap">{citeBibtex}</pre>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <button
+          type="button"
+          id="orbis-print-btn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-paper-soft hover:bg-paper-warm text-xs font-medium text-ink-muted hover:text-ink transition-colors"
+        >
+          <span>Imprimir / PDF</span>
+        </button>
+      </div>
     </header>
 
     {/* Cuerpo principal + Índice lateral */}
@@ -209,7 +297,7 @@ const libraryLink = withBase('/biblioteca/');
 
       {/* Tabla de contenidos lateral con resaltado activo */}
       {tocHeadings.length > 0 && (
-        <aside class="hidden lg:block sticky top-10 max-h-[calc(100dvh-5rem)] overflow-y-auto pr-2">
+        <aside class="no-print hidden lg:block sticky top-10 max-h-[calc(100dvh-5rem)] overflow-y-auto pr-2">
           <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent mb-4">
             Contenido
           </p>
@@ -248,12 +336,42 @@ const libraryLink = withBase('/biblioteca/');
     </div>
   </article>
 
+  {/* Visor lightbox minimalista para imágenes históricas y mapas */}
+  <div
+    id="orbis-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visor ampliado de imagen"
+    class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-ink/88 backdrop-blur-xs p-4 sm:p-8"
+  >
+    <button
+      id="orbis-lightbox-close"
+      type="button"
+      aria-label="Cerrar imagen ampliada"
+      class="fixed top-4 right-4 z-50 px-3.5 py-1.5 rounded-full bg-white/95 text-xs font-medium text-ink shadow-md hover:bg-white transition-colors"
+    >
+      Cerrar (Esc)
+    </button>
+    <div class="max-w-5xl w-full max-h-[90dvh] flex flex-col items-center gap-3 overflow-auto">
+      <img
+        id="orbis-lightbox-img"
+        src=""
+        alt=""
+        class="max-h-[78dvh] w-auto max-w-full rounded-xl object-contain bg-white/5 cursor-zoom-in transition-transform duration-200"
+      />
+      <div class="text-center max-w-2xl px-2">
+        <p id="orbis-lightbox-caption" class="font-sans text-xs text-white/90 leading-relaxed"></p>
+        <p id="orbis-lightbox-credit" class="font-sans text-[11px] text-white/60 mt-0.5"></p>
+      </div>
+    </div>
+  </div>
+
   {/* Botón discreto para volver arriba en artículos extensos */}
   <button
     id="orbis-scroll-top"
     type="button"
     aria-label="Volver al inicio del artículo"
-    class="fixed bottom-5 right-5 z-30 opacity-0 pointer-events-none transition-opacity duration-200 px-3.5 py-2 rounded-full bg-white/95 backdrop-blur-md shadow-md text-xs font-medium text-ink-muted hover:text-accent"
+    class="no-print fixed bottom-5 right-5 z-30 opacity-0 pointer-events-none transition-opacity duration-200 px-3.5 py-2 rounded-full bg-white/95 backdrop-blur-md shadow-md text-xs font-medium text-ink-muted hover:text-accent"
   >
     ↑ Arriba
   </button>
@@ -262,6 +380,7 @@ const libraryLink = withBase('/biblioteca/');
     (() => {
       const bar = document.getElementById('orbis-reading-progress');
       const topBtn = document.getElementById('orbis-scroll-top');
+      const printBtn = document.getElementById('orbis-print-btn');
       const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
       const headingEls = tocLinks
         .map((a) => document.getElementById(a.getAttribute('data-toc-link') || ''))
@@ -285,6 +404,77 @@ const libraryLink = withBase('/biblioteca/');
 
       topBtn?.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      printBtn?.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Copiar citas académicas
+      document.querySelectorAll('[data-copy-cite]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const text = btn.getAttribute('data-copy-cite') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            const orig = btn.textContent;
+            btn.textContent = '¡Copiado!';
+            window.setTimeout(() => {
+              btn.textContent = orig;
+            }, 1600);
+          } catch {
+            // Fallback silencioso
+          }
+        });
+      });
+
+      // Lightbox minimalista para imágenes y mapas
+      const lb = document.getElementById('orbis-lightbox');
+      const lbImg = document.getElementById('orbis-lightbox-img');
+      const lbCap = document.getElementById('orbis-lightbox-caption');
+      const lbCred = document.getElementById('orbis-lightbox-credit');
+      const lbClose = document.getElementById('orbis-lightbox-close');
+      let zoomed = false;
+
+      const closeLightbox = () => {
+        if (!lb) return;
+        lb.classList.add('hidden');
+        lb.classList.remove('flex');
+        zoomed = false;
+        if (lbImg) {
+          lbImg.style.transform = '';
+          lbImg.classList.remove('cursor-zoom-out');
+          lbImg.classList.add('cursor-zoom-in');
+        }
+      };
+
+      document.querySelectorAll('img[data-orbis-zoom="true"]').forEach((img) => {
+        img.addEventListener('click', () => {
+          if (!lb || !lbImg) return;
+          lbImg.setAttribute('src', img.getAttribute('src') || '');
+          lbImg.setAttribute('alt', img.getAttribute('alt') || '');
+          if (lbCap) lbCap.textContent = img.getAttribute('data-orbis-caption') || '';
+          if (lbCred) lbCred.textContent = img.getAttribute('data-orbis-credit') || '';
+          lb.classList.remove('hidden');
+          lb.classList.add('flex');
+        });
+      });
+
+      lbImg?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        zoomed = !zoomed;
+        lbImg.style.transform = zoomed ? 'scale(1.65)' : '';
+        lbImg.classList.toggle('cursor-zoom-out', zoomed);
+        lbImg.classList.toggle('cursor-zoom-in', !zoomed);
+      });
+
+      lbClose?.addEventListener('click', closeLightbox);
+      lb?.addEventListener('click', (e) => {
+        if (e.target === lb) closeLightbox();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lb && !lb.classList.contains('hidden')) {
+          closeLightbox();
+        }
       });
 
       if (headingEls.length > 0 && 'IntersectionObserver' in window) {

@@ -34,26 +34,39 @@ const {
   showNeighborLabels = true,
 } = Astro.props;
 
-const geoPathFile = path.resolve(process.cwd(), 'public/data/countries-50m.geojson');
-const rawGeo = JSON.parse(fs.readFileSync(geoPathFile, 'utf-8')) as CountryGeoCollection;
+const geoPathFile = path.resolve(process.cwd(), 'src/data/geo/countries-50m.geojson');
+const globalCache = globalThis as typeof globalThis & { __orbisGeo50m?: CountryGeoCollection };
+if (!globalCache.__orbisGeo50m) {
+  globalCache.__orbisGeo50m = JSON.parse(
+    fs.readFileSync(geoPathFile, 'utf-8'),
+  ) as CountryGeoCollection;
+}
+const rawGeo = globalCache.__orbisGeo50m;
 
 const width = 760;
 const height = 400;
+const pad = 24;
 
 const projection = geoMercator()
   .center(center)
   .scale(scale)
-  .translate([width / 2, height / 2]);
+  .translate([width / 2, height / 2])
+  .clipExtent([
+    [-pad, -pad],
+    [width + pad, height + pad],
+  ]);
 
 const pathGen = geoPath(projection);
-const graticulePath = pathGen(geoGraticule().step([2, 2])()) || '';
+const roundPath = (d: string) => d.replace(/(\d+\.\d)\d+/g, '$1');
+const graticulePath = roundPath(pathGen(geoGraticule().step([2, 2])()) || '');
 
 const features = rawGeo.features.filter((f) => f.properties.iso3 !== 'ATA');
 
 const renderedCountries = features
   .map((f) => {
-    const d = pathGen(f as never);
-    if (!d) return null;
+    const rawD = pathGen(f as never);
+    if (!rawD) return null;
+    const d = roundPath(rawD);
     const isHighlight = highlightIso3 && f.properties.iso3 === highlightIso3;
     const centroid = projection([f.properties.lng, f.properties.lat]);
     const inView =

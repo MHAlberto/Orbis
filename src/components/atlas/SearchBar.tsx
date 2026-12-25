@@ -1,14 +1,18 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { Search, X } from 'lucide-react';
 import type { SelectedPlace } from '@/types/atlas';
+import { SEARCH_ALIASES } from '@/data/search-aliases';
 import { normalizeQuery } from '@/lib/atlas-utils';
+import { withBase } from '@/lib/paths';
 
 interface SearchBarProps {
   places: SelectedPlace[];
+  baseUrl: string;
   onSelect: (place: SelectedPlace) => void;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
-export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
+export const SearchBar: React.FC<SearchBarProps> = ({ places, baseUrl, onSelect, inputRef }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -37,12 +41,16 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
         const capNorm = place.capital ? normalizeQuery(place.capital) : '';
         const regNorm = normalizeQuery(place.region);
         const typeNorm = normalizeQuery(place.featureType);
+        const aliases = SEARCH_ALIASES[place.slug] ?? [];
 
         let score = 0;
         if (nameNorm === q) score = 100;
+        else if (aliases.some((a) => normalizeQuery(a) === q)) score = 92;
         else if (nameNorm.startsWith(q)) score = 80;
+        else if (aliases.some((a) => normalizeQuery(a).startsWith(q))) score = 70;
         else if (nameNorm.includes(q)) score = 55;
         else if (capNorm && capNorm.startsWith(q)) score = 50;
+        else if (aliases.some((a) => normalizeQuery(a).includes(q))) score = 45;
         else if (capNorm && capNorm.includes(q)) score = 35;
         else if (regNorm.includes(q) || typeNorm.includes(q)) score = 20;
 
@@ -106,6 +114,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
           strokeWidth={1.75}
         />
         <input
+          ref={inputRef}
           type="text"
           role="searchbox"
           value={query}
@@ -117,9 +126,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
           onKeyDown={handleKeyDown}
           placeholder="Buscar país, mar, isla, río, cordillera..."
           aria-label="Buscar lugar geográfico en el atlas"
-          className="w-full h-10 pl-9 pr-8 text-sm bg-white/92 backdrop-blur-md rounded-full text-ink placeholder:text-ink-subtle shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/25 transition-all"
+          className="w-full h-10 pl-9 pr-9 text-sm bg-white/92 backdrop-blur-md rounded-full text-ink placeholder:text-ink-subtle shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/25 transition-all"
         />
-        {query && (
+        {query ? (
           <button
             type="button"
             onClick={() => {
@@ -131,6 +140,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
           >
             <X className="w-3.5 h-3.5" />
           </button>
+        ) : (
+          <kbd
+            aria-hidden="true"
+            className="hidden sm:inline-flex items-center justify-center absolute right-3 px-1.5 py-0.5 text-[10px] font-sans text-ink-subtle bg-paper-soft rounded"
+          >
+            /
+          </kbd>
         )}
       </div>
 
@@ -165,9 +181,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {place.iso2 ? (
-                        <span
-                          className={`fi fi-${place.iso2.toLowerCase()} orbis-flag text-sm`}
-                          aria-hidden="true"
+                        <img
+                          src={withBase(`/flags/${place.iso2.toLowerCase()}.svg`, baseUrl)}
+                          alt=""
+                          width={20}
+                          height={15}
+                          loading="lazy"
+                          className="orbis-flag h-3.5 w-auto"
                         />
                       ) : (
                         <span className="w-4 h-3 rounded-[2px] bg-paper-warm border border-rule-strong inline-block shrink-0" />

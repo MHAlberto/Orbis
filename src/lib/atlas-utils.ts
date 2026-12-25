@@ -31,6 +31,18 @@ export function angularDistanceDeg(
   return Math.acos(Math.max(-1, Math.min(1, cosAngle))) * (180 / Math.PI);
 }
 
+/** Distancia ortodrómica (gran círculo) en kilómetros mediante fórmula de Haversine */
+export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371.0088;
+  const toRad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * toRad;
+  const dLng = (lng2 - lng1) * toRad;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
 /** Paleta cartográfica discreta y académica para distinguir países en la vista política */
 const POLITICAL_PALETTE = [
   '#f4f2eb',

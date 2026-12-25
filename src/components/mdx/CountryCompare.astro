@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import { parseArticleId } from '@/lib/catalog';
+import { articlePath, withBase } from '@/lib/paths';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  /** Lista de slugs de artículos a comparar (p. ej. ['cuba', 'jamaica']) */
+  slugs: string[];
+}
+
+const { title = 'Comparativa territorial', subtitle, slugs } = Astro.props;
+
+const entries = await getCollection('articulos');
+const slugSet = new Set(slugs.map((s) => s.toLowerCase()));
+
+const selected = slugs
+  .map((target) =>
+    entries.find((e) => {
+      const { slug } = parseArticleId(e);
+      return slug.toLowerCase() === target.toLowerCase();
+    }),
+  )
+  .filter((e): e is (typeof entries)[number] => e !== undefined && slugSet.has(parseArticleId(e).slug.toLowerCase()));
+
+const rows = [
+  { label: 'Región', get: (d: (typeof selected)[number]['data']) => d.region },
+  { label: 'Capital', get: (d: (typeof selected)[number]['data']) => d.capital || '—' },
+  {
+    label: 'Superficie',
+    get: (d: (typeof selected)[number]['data']) =>
+      d.areaKm2 ? `${d.areaKm2.toLocaleString('es-ES')} km²` : '—',
+  },
+  { label: 'Población', get: (d: (typeof selected)[number]['data']) => d.population || '—' },
+  { label: 'Idioma(s)', get: (d: (typeof selected)[number]['data']) => d.languages || '—' },
+  { label: 'Moneda', get: (d: (typeof selected)[number]['data']) => d.currency || '—' },
+  { label: 'Forma de gobierno', get: (d: (typeof selected)[number]['data']) => d.government || '—' },
+  { label: 'Independencia', get: (d: (typeof selected)[number]['data']) => d.independence || '—' },
+];
+---
+
+{selected.length > 0 && (
+  <section class="my-10 not-prose" aria-label={title}>
+    <div class="mb-4">
+      <h3 class="font-serif text-lg font-semibold text-ink">{title}</h3>
+      {subtitle && <p class="font-sans text-xs text-ink-muted mt-1">{subtitle}</p>}
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full border-separate border-spacing-0 font-sans text-xs leading-relaxed">
+        <thead>
+          <tr>
+            <th class="text-left font-semibold text-accent bg-accent-soft px-3.5 py-2.5 rounded-l-lg">
+              Indicador
+            </th>
+            {selected.map((entry, idx) => {
+              const { category, slug } = parseArticleId(entry);
+              const href = withBase(articlePath(category, slug));
+              const isLast = idx === selected.length - 1;
+              return (
+                <th
+                  class:list={[
+                    'text-left font-semibold text-ink bg-accent-soft px-3.5 py-2.5',
+                    isLast && 'rounded-r-lg',
+                  ]}
+                >
+                  <a href={href} class="inline-flex items-center gap-2 hover:text-accent transition-colors">
+                    {entry.data.iso2 && (
+                      <img
+                        src={withBase(`/flags/${entry.data.iso2.toLowerCase()}.svg`)}
+                        alt=""
+                        width={20}
+                        height={15}
+                        class="orbis-flag h-3.5 w-auto"
+                      />
+                    )}
+                    <span class="font-serif text-sm">{entry.data.title}</span>
+                  </a>
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rIdx) => (
+            <tr class={rIdx % 2 === 1 ? 'bg-paper-soft' : ''}>
+              <td class="px-3.5 py-2.5 font-medium text-ink-subtle whitespace-nowrap">
+                {row.label}
+              </td>
+              {selected.map((entry) => (
+                <td class="px-3.5 py-2.5 text-ink align-top">{row.get(entry.data)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}

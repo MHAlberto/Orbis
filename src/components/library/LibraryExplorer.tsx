@@ -1,17 +1,48 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, Compass, RotateCcw, Search } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, Compass, Globe2, RotateCcw, Search } from 'lucide-react';
 import type { ArticleSummary, ResearchStatus } from '@/types/atlas';
 import { normalizeQuery } from '@/lib/atlas-utils';
 import { withBase } from '@/lib/paths';
 
+interface FullTextSection {
+  articleTitle: string;
+  articleUrl: string;
+  iso2?: string;
+  status: string;
+  sectionTitle: string;
+  sectionSlug: string;
+  text: string;
+}
+
+export interface ContinentProgressItem {
+  continent: string;
+  total: number;
+  published: number;
+  inProgress: number;
+}
+
 interface LibraryExplorerProps {
   entries: ArticleSummary[];
+  worldPendingCountries?: ArticleSummary[];
+  continentProgress?: ContinentProgressItem[];
   baseUrl: string;
 }
 
 const STATUS_OPTIONS: ResearchStatus[] = ['Publicado', 'En investigación', 'Pendiente'];
+type SortMode = 'status' | 'az' | 'za' | 'recent';
 
-export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseUrl }) => {
+const STATUS_ORDER: Record<ResearchStatus, number> = {
+  Publicado: 0,
+  'En investigación': 1,
+  Pendiente: 2,
+};
+
+export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
+  entries,
+  worldPendingCountries = [],
+  continentProgress = [],
+  baseUrl,
+}) => {
   const [query, setQuery] = useState('');
   const [continent, setContinent] = useState('');
   const [country, setCountry] = useState('');
@@ -19,6 +50,99 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
   const [featureType, setFeatureType] = useState('');
   const [theme, setTheme] = useState('');
   const [status, setStatus] = useState('');
+  const [sortBy, setSortBy] = useState<SortMode>('status');
+  const [showAllWorld, setShowAllWorld] = useState(false);
+  const [urlReady, setUrlReady] = useState(false);
+  const [fullTextIndex, setFullTextIndex] = useState<FullTextSection[] | null>(null);
+  const indexRequestedRef = useRef(false);
+
+  // Carga diferida del índice estático de texto completo cuando el usuario escribe >= 3 caracteres
+  useEffect(() => {
+    if (query.trim().length < 3 || fullTextIndex || indexRequestedRef.current) return;
+    indexRequestedRef.current = true;
+    fetch(withBase('/search-index.json', baseUrl))
+      .then((r) => r.json() as Promise<FullTextSection[]>)
+      .then((data) => setFullTextIndex(data))
+      .catch(() => {
+        indexRequestedRef.current = false;
+      });
+  }, [query, fullTextIndex, baseUrl]);
+
+  const fullTextMatches = useMemo(() => {
+    const q = normalizeQuery(query);
+    if (q.length < 3 || !fullTextIndex) return [];
+    const hits: {
+      articleTitle: string;
+      articleUrl: string;
+      iso2?: string;
+      sectionTitle: string;
+      sectionSlug: string;
+      excerpt: string;
+    }[] = [];
+
+    for (const sec of fullTextIndex) {
+      const norm = normalizeQuery(sec.text);
+      const pos = norm.indexOf(q);
+      if (pos === -1) continue;
+      const start = Math.max(0, pos - 65);
+      const end = Math.min(sec.text.length, pos + q.length + 115);
+      const excerpt =
+        (start > 0 ? '…' : '') +
+        sec.text.slice(start, end).trim() +
+        (end < sec.text.length ? '…' : '');
+      hits.push({
+        articleTitle: sec.articleTitle,
+        articleUrl: sec.articleUrl,
+        iso2: sec.iso2,
+        sectionTitle: sec.sectionTitle,
+        sectionSlug: sec.sectionSlug,
+        excerpt,
+      });
+      if (hits.length >= 6) break;
+    }
+    return hits;
+  }, [query, fullTextIndex]);
+
+  // Leer filtros iniciales desde la URL (?tema=..., ?continente=..., ?estado=..., etc.)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('q')) setQuery(params.get('q') || '');
+    if (params.get('continente')) setContinent(params.get('continente') || '');
+    if (params.get('pais')) setCountry(params.get('pais') || '');
+    if (params.get('region')) setRegion(params.get('region') || '');
+    if (params.get('accidente')) setFeatureType(params.get('accidente') || '');
+    if (params.get('tema')) setTheme(params.get('tema') || '');
+    if (params.get('estado')) setStatus(params.get('estado') || '');
+    const ord = params.get('orden');
+    if (ord === 'az' || ord === 'za' || ord === 'recent' || ord === 'status') {
+      setSortBy(ord);
+    }
+    if (params.get('mundo') === '1') setShowAllWorld(true);
+    setUrlReady(true);
+  }, []);
+
+  // Sincronizar filtros activos en la URL para poder compartir vistas filtradas
+  useEffect(() => {
+    if (!urlReady) return;
+    const params = new URLSearchParams();
+    if (query) params.set('q', query);
+    if (continent) params.set('continente', continent);
+    if (country) params.set('pais', country);
+    if (region) params.set('region', region);
+    if (featureType) params.set('accidente', featureType);
+    if (theme) params.set('tema', theme);
+    if (status) params.set('estado', status);
+    if (sortBy !== 'status') params.set('orden', sortBy);
+    if (showAllWorld) params.set('mundo', '1');
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
+    window.history.replaceState(null, '', nextUrl);
+  }, [urlReady, query, continent, country, region, featureType, theme, status, sortBy, showAllWorld]);
+
+  const activeEntries = useMemo(
+    () => (showAllWorld ? [...entries, ...worldPendingCountries] : entries),
+    [entries, worldPendingCountries, showAllWorld],
+  );
 
   const filterOptions = useMemo(() => {
     const uniq = (values: (string | undefined)[]) =>
@@ -27,27 +151,27 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
       );
 
     return {
-      continents: uniq(entries.map((e) => e.continent)),
-      countries: uniq(entries.map((e) => e.country)),
-      regions: uniq(entries.map((e) => e.region)),
-      featureTypes: uniq(entries.map((e) => e.featureType)),
-      themes: uniq(entries.flatMap((e) => e.historicalThemes)),
+      continents: uniq(activeEntries.map((e) => e.continent)),
+      countries: uniq(activeEntries.map((e) => e.country)),
+      regions: uniq(activeEntries.map((e) => e.region)),
+      featureTypes: uniq(activeEntries.map((e) => e.featureType)),
+      themes: uniq(activeEntries.flatMap((e) => e.historicalThemes)),
     };
-  }, [entries]);
+  }, [activeEntries]);
 
   const counts = useMemo(() => {
     return {
-      total: entries.length,
-      published: entries.filter((e) => e.status === 'Publicado').length,
-      inProgress: entries.filter((e) => e.status === 'En investigación').length,
-      pending: entries.filter((e) => e.status === 'Pendiente').length,
+      total: activeEntries.length,
+      published: activeEntries.filter((e) => e.status === 'Publicado').length,
+      inProgress: activeEntries.filter((e) => e.status === 'En investigación').length,
+      pending: activeEntries.filter((e) => e.status === 'Pendiente').length,
     };
-  }, [entries]);
+  }, [activeEntries]);
 
   const filtered = useMemo(() => {
     const q = normalizeQuery(query);
 
-    return entries.filter((item) => {
+    const list = activeEntries.filter((item) => {
       if (continent && item.continent !== continent) return false;
       if (country && item.country !== country) return false;
       if (region && item.region !== region) return false;
@@ -76,7 +200,20 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
 
       return true;
     });
-  }, [entries, query, continent, country, region, featureType, theme, status]);
+
+    return list.sort((a, b) => {
+      if (sortBy === 'az') return a.title.localeCompare(b.title, 'es');
+      if (sortBy === 'za') return b.title.localeCompare(a.title, 'es');
+      if (sortBy === 'recent') {
+        const da = a.updatedAt || '';
+        const db = b.updatedAt || '';
+        if (da !== db) return db.localeCompare(da);
+      }
+      const sDiff = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
+      if (sDiff !== 0) return sDiff;
+      return a.title.localeCompare(b.title, 'es');
+    });
+  }, [activeEntries, query, continent, country, region, featureType, theme, status, sortBy]);
 
   const hasActiveFilters = Boolean(
     query || continent || country || region || featureType || theme || status,
@@ -141,6 +278,64 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
         </button>
       </div>
 
+      {/* Avance del atlas por continente */}
+      {continentProgress.length > 0 && (
+        <section aria-label="Avance de investigación por continente" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] uppercase tracking-[0.14em] text-ink-subtle font-semibold">
+              Cobertura territorial por continente
+            </p>
+            {worldPendingCountries.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowAllWorld((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                  showAllWorld
+                    ? 'bg-accent text-white'
+                    : 'bg-paper-soft text-ink-muted hover:text-ink'
+                }`}
+              >
+                <Globe2 className="w-3.5 h-3.5" />
+                <span>
+                  {showAllWorld
+                    ? `Mostrando todo el mundo (${entries.length + worldPendingCountries.length})`
+                    : `Incluir los ${worldPendingCountries.length} territorios pendientes`}
+                </span>
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {continentProgress.map((cp) => {
+              const pubPct = cp.total > 0 ? Math.min(100, (cp.published / cp.total) * 100) : 0;
+              const isSelected = continent === cp.continent;
+              return (
+                <button
+                  key={cp.continent}
+                  type="button"
+                  onClick={() => setContinent(isSelected ? '' : cp.continent)}
+                  className={`text-left rounded-xl px-3.5 py-2.5 transition-colors ${
+                    isSelected ? 'bg-accent-soft' : 'bg-paper-soft/75 hover:bg-paper-soft'
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-xs font-medium text-ink truncate">{cp.continent}</span>
+                    <span className="text-[11px] font-mono text-ink-subtle shrink-0">
+                      {cp.published}/{cp.total}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 rounded-full bg-paper-warm overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-published transition-all"
+                      style={{ width: `${pubPct}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Buscador y filtros limpios */}
       <section aria-label="Buscador y filtros de la biblioteca" className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
@@ -159,6 +354,18 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
               className="w-full h-11 pl-10 pr-4 text-sm bg-paper-soft rounded-full text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/25"
             />
           </div>
+
+          <select
+            aria-label="Ordenar resultados"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortMode)}
+            className="h-11 px-4 text-xs bg-paper-soft rounded-full text-ink focus:outline-none focus:ring-2 focus:ring-accent/25 shrink-0"
+          >
+            <option value="status">Orden: Estado y título</option>
+            <option value="az">Orden: A → Z</option>
+            <option value="za">Orden: Z → A</option>
+            <option value="recent">Orden: Más recientes</option>
+          </select>
 
           {hasActiveFilters && (
             <button
@@ -212,11 +419,54 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
         </div>
       </section>
 
+      {/* Coincidencias de búsqueda de texto completo dentro de los artículos publicados */}
+      {fullTextMatches.length > 0 && (
+        <section
+          aria-label="Coincidencias dentro del texto de los artículos"
+          className="space-y-3"
+        >
+          <p className="text-[11px] uppercase tracking-[0.14em] text-accent font-semibold">
+            Coincidencias dentro de los artículos ({fullTextMatches.length})
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {fullTextMatches.map((m, idx) => (
+              <a
+                key={`${m.articleUrl}-${m.sectionSlug}-${idx}`}
+                href={withBase(`${m.articleUrl}#${m.sectionSlug}`, baseUrl)}
+                className="group rounded-xl bg-paper-soft hover:bg-accent-soft/70 px-4 py-3.5 transition-colors block"
+              >
+                <div className="flex items-center gap-2 text-xs font-medium text-accent">
+                  {m.iso2 ? (
+                    <img
+                      src={withBase(`/flags/${m.iso2.toLowerCase()}.svg`, baseUrl)}
+                      alt=""
+                      width={18}
+                      height={13}
+                      className="orbis-flag h-3 w-auto"
+                    />
+                  ) : (
+                    <BookOpen className="w-3.5 h-3.5" />
+                  )}
+                  <span className="font-serif text-sm font-semibold text-ink group-hover:text-accent transition-colors">
+                    {m.articleTitle}
+                  </span>
+                  <span className="text-ink-subtle">·</span>
+                  <span className="truncate text-ink-muted">{m.sectionTitle}</span>
+                </div>
+                <p className="font-serif text-xs text-ink-muted leading-relaxed mt-1.5">
+                  {m.excerpt}
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Resultados abiertos sin cajitas ni bordes */}
       <section aria-label="Lista de investigaciones">
         <p className="text-xs text-ink-subtle mb-6">
           Mostrando <strong className="text-ink font-medium">{filtered.length}</strong> de{' '}
-          {entries.length} registros
+          {activeEntries.length} registros
         </p>
 
         {filtered.length === 0 ? (
@@ -265,9 +515,13 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
 
                     <div className="flex items-center gap-2.5">
                       {item.iso2 && (
-                        <span
-                          className={`fi fi-${item.iso2.toLowerCase()} orbis-flag text-xl`}
-                          aria-hidden="true"
+                        <img
+                          src={withBase(`/flags/${item.iso2.toLowerCase()}.svg`, baseUrl)}
+                          alt=""
+                          width={28}
+                          height={21}
+                          loading="lazy"
+                          className="orbis-flag h-5 w-auto"
                         />
                       )}
                       <h2 className="font-serif text-2xl font-semibold text-ink leading-snug">
@@ -293,12 +547,18 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
                     {item.historicalThemes.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mt-3">
                         {item.historicalThemes.map((t) => (
-                          <span
+                          <button
                             key={t}
-                            className="px-2.5 py-0.5 text-[11px] bg-accent-soft/65 rounded-full text-accent"
+                            type="button"
+                            onClick={() => setTheme(theme === t ? '' : t)}
+                            className={`px-2.5 py-0.5 text-[11px] rounded-full transition-colors ${
+                              theme === t
+                                ? 'bg-accent text-white font-medium'
+                                : 'bg-accent-soft/65 text-accent hover:bg-accent-soft'
+                            }`}
                           >
                             {t}
-                          </span>
+                          </button>
                         ))}
                       </div>
                     )}

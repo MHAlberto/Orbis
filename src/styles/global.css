@@ -1,14 +1,19 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
-@import "@fontsource/lora/400.css";
-@import "@fontsource/lora/400-italic.css";
-@import "@fontsource/lora/500.css";
-@import "@fontsource/lora/600.css";
-@import "@fontsource/lora/700.css";
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "flag-icons/css/flag-icons.min.css";
+@import "@fontsource/lora/latin-400.css";
+@import "@fontsource/lora/latin-ext-400.css";
+@import "@fontsource/lora/latin-400-italic.css";
+@import "@fontsource/lora/latin-ext-400-italic.css";
+@import "@fontsource/lora/latin-500.css";
+@import "@fontsource/lora/latin-600.css";
+@import "@fontsource/lora/latin-ext-600.css";
+@import "@fontsource/lora/latin-700.css";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-ext-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-ext-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-ext-600.css";
 
 @theme {
   --font-serif: "Lora", Georgia, Cambria, "Times New Roman", Times, serif;
@@ -205,7 +210,56 @@
 }
 
 .orbis-flag {
+  display: inline-block;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
   border-radius: 2px;
   box-shadow: 0 0 0 1px rgba(26, 25, 23, 0.12);
   flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-panel-in {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print,
+  #orbis-reading-progress,
+  #orbis-scroll-top,
+  #orbis-lightbox {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  article {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .orbis-prose {
+    font-size: 11pt;
+    line-height: 1.65;
+  }
+
+  .orbis-prose figure,
+  .orbis-prose table,
+  .orbis-prose section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .orbis-prose h2,
+  .orbis-prose h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
 }

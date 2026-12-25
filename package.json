@@ -8,7 +8,9 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "prepare-data": "node scripts/prepare-geodata.mjs"
+    "prepare-data": "node scripts/prepare-geodata.mjs",
+    "optimize-images": "node scripts/optimize-images.mjs",
+    "nuevo-articulo": "node scripts/new-article.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.0",

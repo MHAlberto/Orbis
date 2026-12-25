@@ -42,10 +42,12 @@ export const PlacePanel: React.FC<PlacePanelProps> = ({ place, baseUrl, onClose 
 
             <div className="flex items-center gap-3">
               {place.iso2 && (
-                <span
-                  className={`fi fi-${place.iso2.toLowerCase()} orbis-flag text-2xl`}
-                  role="img"
-                  aria-label={`Bandera de ${place.name}`}
+                <img
+                  src={withBase(`/flags/${place.iso2.toLowerCase()}.svg`, baseUrl)}
+                  alt={`Bandera de ${place.name}`}
+                  width={36}
+                  height={27}
+                  className="orbis-flag h-7 w-auto"
                 />
               )}
               <h2 className="font-serif text-2xl font-semibold text-ink leading-tight">

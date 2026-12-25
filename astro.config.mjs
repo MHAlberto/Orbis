@@ -53,5 +53,18 @@ export default defineConfig({
     optimizeDeps: {
       include: ['three', 'globe.gl', 'd3-geo'],
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/three/')) return 'vendor-three';
+            if (id.includes('node_modules/globe.gl/') || id.includes('node_modules/three-globe/')) {
+              return 'vendor-globe';
+            }
+            if (id.includes('node_modules/d3-')) return 'vendor-d3';
+          },
+        },
+      },
+    },
   },
 });

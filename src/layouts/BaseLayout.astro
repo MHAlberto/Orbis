@@ -7,6 +7,8 @@ interface Props {
   description?: string;
   fullHeight?: boolean;
   preloadGeoJson?: boolean;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
 }
 
 const {
@@ -14,7 +16,15 @@ const {
   description = 'Atlas geográfico e histórico interactivo en 3D orientado al aprendizaje y la investigación personal.',
   fullHeight = false,
   preloadGeoJson = false,
+  ogType = 'website',
+  ogImage,
 } = Astro.props;
+
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : Astro.url.href;
+const resolvedOgImage =
+  ogImage && Astro.site ? new URL(withBase(ogImage), Astro.site).toString() : undefined;
 ---
 
 <!doctype html>
@@ -23,6 +33,17 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content="Orbis" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+    <meta name="twitter:card" content={resolvedOgImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     {preloadGeoJson && (
       <link

@@ -1,0 +1,203 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { geoMercator, geoPath, geoGraticule } from 'd3-geo';
+import type { CountryGeoCollection } from '@/types/atlas';
+
+export interface RouteSegment {
+  label: string;
+  from: [number, number]; // [lng, lat]
+  to: [number, number]; // [lng, lat]
+  color?: string;
+  dashed?: boolean;
+  curve?: number;
+}
+
+export interface RouteWaypoint {
+  name: string;
+  lng: number;
+  lat: number;
+  labelOffset?: [number, number];
+}
+
+interface Props {
+  title: string;
+  caption?: string;
+  source?: string;
+  center: [number, number];
+  scale?: number;
+  highlightIso3?: string[];
+  routes: RouteSegment[];
+  waypoints?: RouteWaypoint[];
+}
+
+const {
+  title,
+  caption,
+  source = 'Elaboración propia sobre cartografía de Natural Earth (1:50M, dominio público).',
+  center,
+  scale = 900,
+  highlightIso3 = [],
+  routes,
+  waypoints = [],
+} = Astro.props;
+
+const geoPathFile = path.resolve(process.cwd(), 'src/data/geo/countries-50m.geojson');
+const globalCache = globalThis as typeof globalThis & { __orbisGeo50m?: CountryGeoCollection };
+if (!globalCache.__orbisGeo50m) {
+  globalCache.__orbisGeo50m = JSON.parse(
+    fs.readFileSync(geoPathFile, 'utf-8'),
+  ) as CountryGeoCollection;
+}
+const rawGeo = globalCache.__orbisGeo50m;
+
+const width = 760;
+const height = 400;
+const pad = 24;
+const highlightSet = new Set(highlightIso3.map((c) => c.toUpperCase()));
+
+const projection = geoMercator()
+  .center(center)
+  .scale(scale)
+  .translate([width / 2, height / 2])
+  .clipExtent([
+    [-pad, -pad],
+    [width + pad, height + pad],
+  ]);
+
+const pathGen = geoPath(projection);
+const roundPath = (d: string) => d.replace(/(\d+\.\d)\d+/g, '$1');
+const graticulePath = roundPath(pathGen(geoGraticule().step([5, 5])()) || '');
+
+const renderedCountries = rawGeo.features
+  .filter((f) => f.properties.iso3 !== 'ATA')
+  .map((f) => {
+    const rawD = pathGen(f as never);
+    if (!rawD) return null;
+    return {
+      d: roundPath(rawD),
+      isHighlight: highlightSet.has(f.properties.iso3?.toUpperCase()),
+    };
+  })
+  .filter((c): c is NonNullable<typeof c> => c !== null);
+
+const projectedRoutes = routes
+  .map((r, idx) => {
+    const p1 = projection(r.from);
+    const p2 = projection(r.to);
+    if (!p1 || !p2) return null;
+    const mx = (p1[0] + p2[0]) / 2;
+    const my = (p1[1] + p2[1]) / 2;
+    const dx = p2[0] - p1[0];
+    const dy = p2[1] - p1[1];
+    const curveFactor = r.curve ?? 0.22;
+    const cx = mx - dy * curveFactor;
+    const cy = my + dx * curveFactor;
+    const color = r.color || '#1d3b58';
+    return {
+      ...r,
+      idx,
+      color,
+      d: `M ${p1[0].toFixed(1)},${p1[1].toFixed(1)} Q ${cx.toFixed(1)},${cy.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`,
+    };
+  })
+  .filter((r): r is NonNullable<typeof r> => r !== null);
+
+const projectedWaypoints = waypoints
+  .map((w) => {
+    const pt = projection([w.lng, w.lat]);
+    if (!pt) return null;
+    return {
+      ...w,
+      x: pt[0],
+      y: pt[1],
+      dx: w.labelOffset?.[0] ?? 7,
+      dy: w.labelOffset?.[1] ?? -6,
+    };
+  })
+  .filter((w): w is NonNullable<typeof w> => w !== null);
+
+const uid = `rt-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<figure class="my-10 not-prose">
+  <h3 class="font-serif text-lg font-semibold text-ink mb-3">{title}</h3>
+
+  <div class="rounded-xl overflow-hidden bg-[#edf3f8]">
+    <svg viewBox={`0 0 ${width} ${height}`} class="w-full h-auto block" role="img" aria-label={title}>
+      <defs>
+        {projectedRoutes.map((r) => (
+          <marker
+            id={`${uid}-arrow-${r.idx}`}
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5.5"
+            markerHeight="5.5"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill={r.color} />
+          </marker>
+        ))}
+      </defs>
+
+      <rect width={width} height={height} fill="#edf3f8" />
+      <path d={graticulePath} fill="none" stroke="#d8e3ee" stroke-width="0.7" />
+
+      {renderedCountries.map((c) => (
+        <path
+          d={c.d}
+          fill={c.isHighlight ? '#c8e1cc' : '#f7f5ef'}
+          stroke={c.isHighlight ? '#1f6b43' : '#b7b2a6'}
+          stroke-width={c.isHighlight ? '1.2' : '0.7'}
+        />
+      ))}
+
+      {projectedRoutes.map((r) => (
+        <path
+          d={r.d}
+          fill="none"
+          stroke={r.color}
+          stroke-width="2.1"
+          stroke-dasharray={r.dashed ? '6 4' : undefined}
+          marker-end={`url(#${uid}-arrow-${r.idx})`}
+        />
+      ))}
+
+      {projectedWaypoints.map((w) => (
+        <g transform={`translate(${w.x.toFixed(1)}, ${w.y.toFixed(1)})`}>
+          <circle r="3.6" fill="#1d3b58" stroke="#ffffff" stroke-width="1.4" />
+          <text
+            x={w.dx}
+            y={w.dy}
+            class="fill-[#1a1917] text-[11px] font-sans font-medium"
+            style="paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round;"
+          >
+            {w.name}
+          </text>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  {projectedRoutes.length > 0 && (
+    <div class="flex flex-wrap gap-x-5 gap-y-1.5 mt-3 text-xs font-sans text-ink-muted">
+      {projectedRoutes.map((r) => (
+        <span class="inline-flex items-center gap-2">
+          <span
+            class="inline-block w-5 h-0.5"
+            style={`background-color: ${r.color};`}
+          />
+          <span>{r.label}</span>
+        </span>
+      ))}
+    </div>
+  )}
+
+  {(caption || source) && (
+    <figcaption class="mt-2.5 text-xs font-sans text-ink-muted leading-relaxed">
+      {caption && <p class="text-ink/90">{caption}</p>}
+      {source && <p class="mt-0.5 text-[11px] text-ink-subtle">{source}</p>}
+    </figcaption>
+  )}
+</figure>

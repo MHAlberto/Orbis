@@ -205,3 +205,67 @@ import AccordionList from '@/components/mdx/AccordionList.astro';
 - `<SectionCallout title="..." tone="navy|emerald|amber|terracotta">...</SectionCallout>` — Nota editorial limpia sin cajas.
 - `<BibliographyList groups={[...]} />` — Referencias bibliográficas estructuradas con sangría francesa.
 - `<PlaceLink category="mares" slug="mediterraneo">Mar Mediterráneo</PlaceLink>` — Enlace interno al artículo o directamente al globo.
+
+---
+
+## 4. Componentes avanzados de análisis y cartografía
+
+### `<BeforeAfterMap />` — Comparador interactivo antes/después
+```mdx
+import BeforeAfterMap from '@/components/mdx/BeforeAfterMap.astro';
+
+<BeforeAfterMap
+  title="Transformación cartográfica"
+  beforeSrc="/images/cuba/mapa-historico-1855.webp"
+  beforeLabel="Mapa de 1855"
+  afterSrc="/images/cuba/mapa-politico.webp"
+  afterLabel="Cartografía actual"
+  caption="Desliza para comparar el trazado histórico y contemporáneo."
+/>
+```
+
+### `<RouteMap />` — Mapa de rutas históricas, marítimas o migratorias
+```mdx
+import RouteMap from '@/components/mdx/RouteMap.astro';
+
+<RouteMap
+  title="Rutas marítimas del Caribe"
+  center={[-76, 19]}
+  scale={1300}
+  highlightIso3={['CUB', 'JAM']}
+  routes={[
+    { label: 'Corredor Habana–Kingston', from: [-82.36, 23.11], to: [-76.79, 17.97], color: '#1d3b58' },
+  ]}
+  waypoints={[
+    { name: 'La Habana', lng: -82.36, lat: 23.11 },
+    { name: 'Kingston', lng: -76.79, lat: 17.97 },
+  ]}
+/>
+```
+
+### `<CountryCompare />` — Comparador automático desde el frontmatter
+```mdx
+import CountryCompare from '@/components/mdx/CountryCompare.astro';
+
+<CountryCompare
+  title="Antillas Mayores en perspectiva"
+  slugs={['cuba', 'jamaica']}
+/>
+```
+
+### `<FootnoteRef />` — Notas académicas al pie desplegables
+```mdx
+import FootnoteRef from '@/components/mdx/FootnoteRef.astro';
+
+El tratado fue firmado en París<FootnoteRef num={1} note="Tratado de París del 10 de diciembre de 1898." />.
+```
+
+---
+
+## 5. Crear un nuevo artículo desde la terminal
+
+```bash
+npm run nuevo-articulo -- japon
+npm run nuevo-articulo -- "Costa Rica"
+```
+Genera automáticamente `src/content/articulos/paises/<slug>.mdx` con coordenadas, ISO2/ISO3, capital y región precargadas desde `countries-atlas.geojson`, además de crear `public/images/<slug>/`. Para optimizar nuevas fotografías a WebP, ejecuta `npm run optimize-images`.

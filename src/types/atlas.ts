@@ -88,6 +88,13 @@ export interface CountryGeoCollection {
   features: CountryGeoFeature[];
 }
 
+export interface RelatedPlaceRef {
+  name: string;
+  category: AtlasCategorySlug;
+  slug: string;
+  relation?: string;
+}
+
 export interface ArticleSummary {
   id: string;
   slug: string;
@@ -107,9 +114,39 @@ export interface ArticleSummary {
   lat: number;
   lng: number;
   historicalThemes: string[];
+  relatedPlaces?: RelatedPlaceRef[];
   updatedAt?: string;
   areaKm2?: number;
   population?: string;
+}
+
+export interface HydrologyFeature {
+  name: string;
+  geometry: {
+    type: 'LineString' | 'MultiLineString' | 'Polygon' | 'MultiPolygon';
+    coordinates: unknown;
+  };
+}
+
+export interface HydrologyDataset {
+  rivers: HydrologyFeature[];
+  lakes: HydrologyFeature[];
+}
+
+export interface ConnectionArc {
+  id: string;
+  startLat: number;
+  startLng: number;
+  endLat: number;
+  endLng: number;
+  label: string;
+  kind: 'related' | 'measure';
+}
+
+export interface MeasurePoint {
+  name: string;
+  lat: number;
+  lng: number;
 }
 
 export interface SelectedPlace {
