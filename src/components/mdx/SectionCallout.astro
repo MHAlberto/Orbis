@@ -1,0 +1,32 @@
+---
+interface Props {
+  title?: string;
+  tone?: 'navy' | 'emerald' | 'amber' | 'terracotta';
+}
+
+const { title, tone = 'navy' } = Astro.props;
+
+const STYLES = {
+  navy: { bg: '#f2f6fa', bar: '#1d3b58', title: '#1d3b58' },
+  emerald: { bg: '#f0f7f3', bar: '#1f6b43', title: '#1f6b43' },
+  amber: { bg: '#fdf8ec', bar: '#b8861e', title: '#8a5d10' },
+  terracotta: { bg: '#fbf3f0', bar: '#a84b31', title: '#8c3a23' },
+}[tone];
+---
+
+<aside
+  class="my-8 rounded-r-xl pl-5 pr-5 py-4 not-prose"
+  style={`background-color: ${STYLES.bg}; border-left: 3.5px solid ${STYLES.bar};`}
+>
+  {title && (
+    <p
+      class="font-sans text-xs font-semibold uppercase tracking-wider mb-1.5"
+      style={`color: ${STYLES.title};`}
+    >
+      {title}
+    </p>
+  )}
+  <div class="font-serif text-[0.96rem] text-ink/90 leading-relaxed space-y-2">
+    <slot />
+  </div>
+</aside>

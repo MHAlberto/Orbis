@@ -3,13 +3,12 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { LibraryExplorer } from '@/components/library/LibraryExplorer';
 import { getAllArticleSummaries } from '@/lib/catalog';
 import { GEOGRAPHIC_FEATURES } from '@/data/geographic-features';
+import { withBase } from '@/lib/paths';
 import type { ArticleSummary } from '@/types/atlas';
 
 const mdxArticles = await getAllArticleSummaries();
 const baseUrl = import.meta.env.BASE_URL;
 
-// Complementar con una selección representativa de accidentes geográficos pendientes
-// para que todos los filtros geográficos (continente, región, accidente) sean explorables.
 const existingKeys = new Set(mdxArticles.map((a) => `${a.category}:${a.slug}`));
 const curatedPendingSlugs = new Set([
   'atlantico',
@@ -25,7 +24,6 @@ const curatedPendingSlugs = new Set([
   'suez',
   'iberica',
   'galapagos',
-  'golfo-mexico',
   'mexico',
 ]);
 
@@ -57,14 +55,26 @@ const allEntries: ArticleSummary[] = [...mdxArticles, ...pendingFromAtlas];
 <BaseLayout
   title="Biblioteca de investigaciones — Orbis"
   description="Consulta todas las investigaciones publicadas, en progreso y pendientes del atlas Orbis."
-  activeNav="biblioteca"
 >
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16">
+  <div class="max-w-5xl mx-auto px-5 sm:px-8 pt-8 pb-20">
+    {/* Navegación inline ligera sin navbar ni líneas horizontales */}
+    <div class="flex items-center justify-between gap-4 mb-10">
+      <a
+        href={withBase('/')}
+        class="inline-flex items-center gap-2 text-xs font-medium text-accent hover:underline underline-offset-4"
+      >
+        <span>← Volver al globo</span>
+      </a>
+      <a href={withBase('/')} class="font-serif text-lg font-semibold text-ink tracking-tight">
+        Orbis
+      </a>
+    </div>
+
     <header class="max-w-2xl mb-10">
-      <p class="text-xs uppercase tracking-widest text-ink-subtle font-medium mb-2">
+      <p class="text-xs uppercase tracking-widest text-accent font-semibold mb-2">
         Archivo de Orbis
       </p>
-      <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink tracking-tight">
+      <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-ink tracking-tight">
         Biblioteca de investigaciones
       </h1>
       <p class="font-serif text-base text-ink-muted mt-3 leading-relaxed">

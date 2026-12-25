@@ -16,29 +16,27 @@ export function isWebGLAvailable(): boolean {
 }
 
 /**
- * Genera localmente en un canvas una textura equirectangular minimalista para la vista política:
- * océano azul-gris pálido de estética editorial con retícula geográfica sutil (meridianos y paralelos).
+ * Textura equirectangular ligera (512×256) para la vista política:
+ * 4x menos VRAM y generación instantánea en cliente, con océano pálido y retícula discreta.
  */
 export function createPoliticalOceanTexture(): string {
-  const width = 1024;
-  const height = 512;
+  const width = 512;
+  const height = 256;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
-  // Fondo oceánico claro y discreto
   const grad = ctx.createLinearGradient(0, 0, 0, height);
-  grad.addColorStop(0, '#e9eff4');
-  grad.addColorStop(0.5, '#eef3f7');
-  grad.addColorStop(1, '#e9eff4');
+  grad.addColorStop(0, '#e8eef4');
+  grad.addColorStop(0.5, '#edf3f8');
+  grad.addColorStop(1, '#e8eef4');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  // Retícula geográfica cada 30°
-  ctx.strokeStyle = 'rgba(130, 152, 173, 0.24)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(128, 150, 172, 0.22)';
+  ctx.lineWidth = 0.75;
 
   for (let lon = -180; lon <= 180; lon += 30) {
     const x = ((lon + 180) / 360) * width;
@@ -56,8 +54,7 @@ export function createPoliticalOceanTexture(): string {
     ctx.stroke();
   }
 
-  // Línea del Ecuador ligeramente más definida
-  ctx.strokeStyle = 'rgba(105, 130, 154, 0.34)';
+  ctx.strokeStyle = 'rgba(105, 130, 154, 0.32)';
   ctx.beginPath();
   ctx.moveTo(0, height / 2);
   ctx.lineTo(width, height / 2);

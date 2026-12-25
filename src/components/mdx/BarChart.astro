@@ -1,0 +1,70 @@
+---
+export interface BarDatum {
+  label: string;
+  value: number;
+  displayValue?: string;
+  color?: string;
+  note?: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  unit?: string;
+  source?: string;
+  maxValue?: number;
+  items: BarDatum[];
+}
+
+const { title, subtitle, unit = '', source, maxValue, items } = Astro.props;
+
+const computedMax = maxValue ?? Math.max(...items.map((i) => Math.abs(i.value)), 1);
+const DEFAULT_PALETTE = ['#1d3b58', '#1f6b43', '#b8861e', '#2c6e8f', '#6b4c7a', '#a85332'];
+---
+
+<figure class="my-10 not-prose">
+  <div class="mb-4">
+    <h3 class="font-serif text-lg font-semibold text-ink leading-snug">{title}</h3>
+    {subtitle && <p class="font-sans text-xs text-ink-muted mt-1">{subtitle}</p>}
+  </div>
+
+  <div class="space-y-3">
+    {items.map((item, idx) => {
+      const pct = Math.max(1.5, Math.min(100, (Math.abs(item.value) / computedMax) * 100));
+      const color = item.color || DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
+      const formatted =
+        item.displayValue ??
+        `${item.value.toLocaleString('es-ES', { maximumFractionDigits: 1 })}${unit}`;
+
+      return (
+        <div class="grid grid-cols-[minmax(110px,175px)_1fr_auto] items-center gap-3">
+          <div class="min-w-0">
+            <span class="block font-sans text-xs font-medium text-ink truncate" title={item.label}>
+              {item.label}
+            </span>
+            {item.note && (
+              <span class="block font-sans text-[10px] text-ink-subtle truncate">{item.note}</span>
+            )}
+          </div>
+
+          <div class="h-3 rounded-full bg-paper-warm overflow-hidden">
+            <div
+              class="h-full rounded-full transition-all"
+              style={`width: ${pct}%; background-color: ${color};`}
+            />
+          </div>
+
+          <span class="font-sans text-xs font-semibold text-ink tabular-nums text-right min-w-[60px]">
+            {formatted}
+          </span>
+        </div>
+      );
+    })}
+  </div>
+
+  {source && (
+    <figcaption class="mt-4 font-sans text-[11px] text-ink-subtle">
+      Fuente: {source}
+    </figcaption>
+  )}
+</figure>

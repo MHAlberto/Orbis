@@ -1,0 +1,47 @@
+---
+import { withBase } from '@/lib/paths';
+
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  credit?: string;
+  /** 'full' (ancho de columna), 'medium' (centrado), 'emblem' (escudo/símbolo pequeño) */
+  variant?: 'full' | 'medium' | 'emblem';
+}
+
+const { src, alt, caption, credit, variant = 'full' } = Astro.props;
+const resolvedSrc = withBase(src);
+---
+
+<figure
+  class:list={[
+    'my-9 not-prose',
+    variant === 'medium' && 'max-w-xl mx-auto',
+    variant === 'emblem' && 'max-w-xs mx-auto text-center',
+  ]}
+>
+  <img
+    src={resolvedSrc}
+    alt={alt}
+    loading="lazy"
+    decoding="async"
+    class:list={[
+      'block mx-auto',
+      variant === 'emblem'
+        ? 'h-36 w-auto object-contain'
+        : 'w-full h-auto rounded-xl bg-paper-soft object-cover',
+    ]}
+  />
+  {(caption || credit) && (
+    <figcaption
+      class:list={[
+        'mt-3 font-sans text-xs leading-relaxed text-ink-muted',
+        variant === 'emblem' && 'text-center',
+      ]}
+    >
+      {caption && <p class="text-ink/90">{caption}</p>}
+      {credit && <p class="mt-0.5 text-ink-subtle text-[11px]">{credit}</p>}
+    </figcaption>
+  )}
+</figure>

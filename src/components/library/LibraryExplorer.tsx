@@ -93,71 +93,60 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
   };
 
   return (
-    <div className="space-y-8">
-      {/* Resumen cuantitativo discreto */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div className="space-y-10">
+      {/* Indicadores rápidos sin cajas */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <button
           type="button"
           onClick={() => setStatus('')}
-          className={`text-left border rounded-md px-4 py-3 transition-colors ${
-            status === ''
-              ? 'border-accent bg-accent-soft/40'
-              : 'border-rule bg-paper-soft/40 hover:border-rule-strong'
+          className={`text-left rounded-xl px-4 py-3.5 transition-colors ${
+            status === '' ? 'bg-accent-soft' : 'bg-paper-soft/75 hover:bg-paper-soft'
           }`}
         >
-          <p className="text-[11px] uppercase tracking-wider text-ink-subtle">Total catálogo</p>
-          <p className="font-serif text-2xl font-semibold text-ink mt-0.5">{counts.total}</p>
+          <p className="text-[11px] uppercase tracking-wider text-accent font-medium">Total catálogo</p>
+          <p className="font-serif text-3xl font-semibold text-ink mt-1">{counts.total}</p>
         </button>
 
         <button
           type="button"
           onClick={() => setStatus(status === 'Publicado' ? '' : 'Publicado')}
-          className={`text-left border rounded-md px-4 py-3 transition-colors ${
-            status === 'Publicado'
-              ? 'border-published bg-published-soft/60'
-              : 'border-rule bg-paper-soft/40 hover:border-rule-strong'
+          className={`text-left rounded-xl px-4 py-3.5 transition-colors ${
+            status === 'Publicado' ? 'bg-published-soft' : 'bg-paper-soft/75 hover:bg-paper-soft'
           }`}
         >
-          <p className="text-[11px] uppercase tracking-wider text-published">Publicados</p>
-          <p className="font-serif text-2xl font-semibold text-ink mt-0.5">{counts.published}</p>
+          <p className="text-[11px] uppercase tracking-wider text-published font-medium">Publicados</p>
+          <p className="font-serif text-3xl font-semibold text-ink mt-1">{counts.published}</p>
         </button>
 
         <button
           type="button"
           onClick={() => setStatus(status === 'En investigación' ? '' : 'En investigación')}
-          className={`text-left border rounded-md px-4 py-3 transition-colors ${
-            status === 'En investigación'
-              ? 'border-progress bg-progress-soft/60'
-              : 'border-rule bg-paper-soft/40 hover:border-rule-strong'
+          className={`text-left rounded-xl px-4 py-3.5 transition-colors ${
+            status === 'En investigación' ? 'bg-progress-soft' : 'bg-paper-soft/75 hover:bg-paper-soft'
           }`}
         >
-          <p className="text-[11px] uppercase tracking-wider text-progress">En investigación</p>
-          <p className="font-serif text-2xl font-semibold text-ink mt-0.5">{counts.inProgress}</p>
+          <p className="text-[11px] uppercase tracking-wider text-progress font-medium">En investigación</p>
+          <p className="font-serif text-3xl font-semibold text-ink mt-1">{counts.inProgress}</p>
         </button>
 
         <button
           type="button"
           onClick={() => setStatus(status === 'Pendiente' ? '' : 'Pendiente')}
-          className={`text-left border rounded-md px-4 py-3 transition-colors ${
-            status === 'Pendiente'
-              ? 'border-ink-muted bg-paper-warm'
-              : 'border-rule bg-paper-soft/40 hover:border-rule-strong'
+          className={`text-left rounded-xl px-4 py-3.5 transition-colors ${
+            status === 'Pendiente' ? 'bg-paper-warm' : 'bg-paper-soft/75 hover:bg-paper-soft'
           }`}
         >
-          <p className="text-[11px] uppercase tracking-wider text-ink-subtle">Pendientes</p>
-          <p className="font-serif text-2xl font-semibold text-ink mt-0.5">{counts.pending}</p>
+          <p className="text-[11px] uppercase tracking-wider text-ink-subtle font-medium">Pendientes</p>
+          <p className="font-serif text-3xl font-semibold text-ink mt-1">{counts.pending}</p>
         </button>
       </div>
 
-      {/* Buscador y barra de 6 filtros */}
-      <section
-        aria-label="Buscador y filtros de la biblioteca"
-        className="border border-rule rounded-md bg-paper-soft/50 p-4 sm:p-5 space-y-4"
-      >
+      {/* Buscador y filtros limpios */}
+      <section aria-label="Buscador y filtros de la biblioteca" className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <div className="relative flex-1">
             <Search
-              className="w-4 h-4 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               strokeWidth={1.75}
             />
             <input
@@ -167,7 +156,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar por lugar, tema histórico, capital o palabra clave..."
               aria-label="Buscar investigaciones"
-              className="w-full h-10 pl-9 pr-3 text-sm bg-white border border-rule-strong rounded-md text-ink placeholder:text-ink-subtle focus:outline-none focus:border-accent"
+              className="w-full h-11 pl-10 pr-4 text-sm bg-paper-soft rounded-full text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/25"
             />
           </div>
 
@@ -175,7 +164,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 text-xs font-medium text-ink-muted hover:text-ink bg-white border border-rule-strong rounded-md transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 h-11 px-4 text-xs font-medium text-accent bg-accent-soft hover:bg-[#dfe9f3] rounded-full transition-colors shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Limpiar filtros</span>
@@ -183,7 +172,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <FilterSelect
             label="Continente"
             value={continent}
@@ -203,7 +192,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
             onChange={setRegion}
           />
           <FilterSelect
-            label="Accidente geográfico"
+            label="Accidente"
             value={featureType}
             options={filterOptions.featureTypes}
             onChange={setFeatureType}
@@ -215,7 +204,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
             onChange={setTheme}
           />
           <FilterSelect
-            label="Estado de investigación"
+            label="Estado"
             value={status}
             options={STATUS_OPTIONS}
             onChange={setStatus}
@@ -223,17 +212,15 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
         </div>
       </section>
 
-      {/* Resultados */}
+      {/* Resultados abiertos sin cajitas ni bordes */}
       <section aria-label="Lista de investigaciones">
-        <div className="flex items-center justify-between mb-4 text-xs text-ink-subtle">
-          <p>
-            Mostrando <strong className="text-ink font-medium">{filtered.length}</strong> de{' '}
-            {entries.length} registros
-          </p>
-        </div>
+        <p className="text-xs text-ink-subtle mb-6">
+          Mostrando <strong className="text-ink font-medium">{filtered.length}</strong> de{' '}
+          {entries.length} registros
+        </p>
 
         {filtered.length === 0 ? (
-          <div className="border border-rule rounded-md py-12 px-6 text-center bg-paper-soft/40">
+          <div className="rounded-2xl py-12 px-6 text-center bg-paper-soft">
             <p className="font-serif text-lg text-ink">Sin resultados para los filtros actuales</p>
             <p className="text-sm text-ink-muted mt-1">
               Prueba a modificar los criterios de búsqueda o restablece los filtros.
@@ -241,18 +228,18 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-rule-strong bg-white text-ink hover:bg-paper-soft transition-colors"
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-full bg-accent text-white hover:bg-[#152c42] transition-colors"
             >
               Restablecer filtros
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-10">
             {filtered.map((item) => {
               const statusStyle = {
-                Publicado: 'bg-published-soft text-published border-published/25',
-                'En investigación': 'bg-progress-soft text-progress border-progress/25',
-                Pendiente: 'bg-paper-warm text-ink-muted border-rule-strong',
+                Publicado: 'bg-published-soft text-published',
+                'En investigación': 'bg-progress-soft text-progress',
+                Pendiente: 'bg-paper-warm text-ink-muted',
               }[item.status];
 
               const hasArticlePage = Boolean(item.url);
@@ -262,17 +249,17 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
               return (
                 <article
                   key={`${item.category}-${item.id}`}
-                  className="border border-rule rounded-md bg-white p-5 hover:border-rule-strong transition-colors flex flex-col justify-between gap-4"
+                  className="flex flex-col justify-between gap-3"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-medium">
-                        {item.featureType} · {item.continent}
-                      </span>
+                    <div className="flex items-center gap-2.5 mb-2">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border ${statusStyle}`}
+                        className={`inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium rounded-full ${statusStyle}`}
                       >
                         {item.status}
+                      </span>
+                      <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-medium">
+                        {item.featureType} · {item.continent}
                       </span>
                     </div>
 
@@ -283,7 +270,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
                           aria-hidden="true"
                         />
                       )}
-                      <h2 className="font-serif text-xl font-semibold text-ink leading-snug">
+                      <h2 className="font-serif text-2xl font-semibold text-ink leading-snug">
                         {articleHref && item.status !== 'Pendiente' ? (
                           <a href={articleHref} className="hover:text-accent transition-colors">
                             {item.title}
@@ -295,20 +282,20 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
                     </div>
 
                     <p className="text-xs text-ink-subtle mt-1">
-                      Región: {item.region}
+                      {item.region}
                       {item.capital ? ` · Capital: ${item.capital}` : ''}
                     </p>
 
-                    <p className="font-serif text-sm text-ink-muted leading-relaxed mt-3">
+                    <p className="font-serif text-sm text-ink-muted leading-relaxed mt-2.5">
                       {item.summary}
                     </p>
 
                     {item.historicalThemes.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mt-3.5">
+                      <div className="flex flex-wrap gap-1.5 mt-3">
                         {item.historicalThemes.map((t) => (
                           <span
                             key={t}
-                            className="px-2 py-0.5 text-[11px] bg-paper-soft border border-rule rounded text-ink-muted"
+                            className="px-2.5 py-0.5 text-[11px] bg-accent-soft/65 rounded-full text-accent"
                           >
                             {t}
                           </span>
@@ -317,11 +304,11 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
                     )}
                   </div>
 
-                  <div className="pt-3.5 border-t border-rule flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-5 pt-1 text-xs">
                     {item.status === 'Publicado' && articleHref ? (
                       <a
                         href={articleHref}
-                        className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline underline-offset-3"
+                        className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline underline-offset-4"
                       >
                         <span>Leer artículo</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -329,7 +316,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({ entries, baseU
                     ) : item.status === 'En investigación' && articleHref ? (
                       <a
                         href={articleHref}
-                        className="inline-flex items-center gap-1.5 font-medium text-progress hover:underline underline-offset-3"
+                        className="inline-flex items-center gap-1.5 font-medium text-progress hover:underline underline-offset-4"
                       >
                         <span>Ver notas en progreso</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -365,13 +352,13 @@ interface FilterSelectProps {
 
 const FilterSelect: React.FC<FilterSelectProps> = ({ label, value, options, onChange }) => (
   <label className="block">
-    <span className="block text-[11px] uppercase tracking-wider text-ink-subtle mb-1 font-medium">
+    <span className="block text-[10.5px] uppercase tracking-wider text-ink-subtle mb-1 font-medium">
       {label}
     </span>
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full h-9 px-2.5 text-xs bg-white border border-rule-strong rounded-md text-ink focus:outline-none focus:border-accent"
+      className="w-full h-9 px-3 text-xs bg-paper-soft rounded-xl text-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
     >
       <option value="">Todos</option>
       {options.map((opt) => (

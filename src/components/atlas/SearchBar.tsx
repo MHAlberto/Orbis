@@ -114,7 +114,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
           onKeyDown={handleKeyDown}
           placeholder="Buscar país, mar, isla, río, cordillera..."
           aria-label="Buscar lugar geográfico en el atlas"
-          className="w-full h-10 pl-9 pr-8 text-sm bg-white/95 backdrop-blur-sm border border-rule-strong rounded-md text-ink placeholder:text-ink-subtle shadow-xs focus:outline-none focus:border-accent transition-colors"
+          className="w-full h-10 pl-9 pr-8 text-sm bg-white/92 backdrop-blur-md rounded-full text-ink placeholder:text-ink-subtle shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/25 transition-all"
         />
         {query && (
           <button
@@ -134,20 +134,20 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 bg-white border border-rule-strong rounded-md shadow-lg overflow-hidden z-30 animate-panel-in"
+          className="absolute left-0 right-0 mt-2 bg-white/98 backdrop-blur-md rounded-2xl shadow-xl overflow-hidden z-30 animate-panel-in"
         >
           {!query && (
-            <div className="px-3 py-1.5 text-[11px] uppercase tracking-wider text-ink-subtle bg-paper-soft border-b border-rule">
+            <div className="px-4 py-2 text-[11px] uppercase tracking-wider text-ink-subtle bg-paper-soft/70">
               Lugares destacados del atlas
             </div>
           )}
 
           {results.length === 0 ? (
-            <div className="px-3.5 py-4 text-xs text-ink-muted">
+            <div className="px-4 py-4 text-xs text-ink-muted">
               No se encontraron lugares que coincidan con «{query}».
             </div>
           ) : (
-            <ul className="max-h-72 overflow-y-auto divide-y divide-rule/70">
+            <ul className="max-h-72 overflow-y-auto py-1">
               {results.map((place, idx) => (
                 <li key={`${place.category}-${place.id}`}>
                   <button

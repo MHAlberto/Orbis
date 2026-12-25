@@ -1,0 +1,103 @@
+---
+export interface ElevationPoint {
+  label: string;
+  elevationM: number;
+  xPercent: number;
+  highlight?: boolean;
+}
+
+interface Props {
+  title: string;
+  caption?: string;
+  source?: string;
+  maxElevationM: number;
+  color?: string;
+  points: ElevationPoint[];
+}
+
+const {
+  title,
+  caption,
+  source,
+  maxElevationM,
+  color = '#1f6b43',
+  points,
+} = Astro.props;
+
+const W = 720;
+const H = 200;
+const padL = 48;
+const padR = 24;
+const baseY = 158;
+const topY = 34;
+const plotW = W - padL - padR;
+
+const sorted = [...points].sort((a, b) => a.xPercent - b.xPercent);
+const coords = sorted.map((p) => ({
+  ...p,
+  x: padL + (p.xPercent / 100) * plotW,
+  y: baseY - (p.elevationM / maxElevationM) * (baseY - topY),
+}));
+
+const linePoints = coords.map((c) => `L ${c.x} ${c.y}`).join(' ');
+const areaD = `M ${padL} ${baseY} ${linePoints} L ${W - padR} ${baseY} Z`;
+const strokeD = `M ${padL} ${baseY} ${linePoints} L ${W - padR} ${baseY}`;
+const midY = (baseY + topY) / 2;
+---
+
+<figure class="my-10 not-prose">
+  <h3 class="font-serif text-lg font-semibold text-ink mb-3">{title}</h3>
+
+  <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto block" role="img" aria-label={title}>
+    <defs>
+      <linearGradient id="orbis-elev-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color={color} stop-opacity="0.34" />
+        <stop offset="100%" stop-color={color} stop-opacity="0.04" />
+      </linearGradient>
+    </defs>
+
+    <line x1={padL} y1={baseY} x2={W - padR} y2={baseY} stroke="#b6b1a6" stroke-width="1" />
+    <line x1={padL} y1={midY} x2={W - padR} y2={midY} stroke="#e9e6de" stroke-dasharray="4 4" stroke-width="1" />
+    <line x1={padL} y1={topY} x2={W - padR} y2={topY} stroke="#e9e6de" stroke-dasharray="4 4" stroke-width="1" />
+
+    <text x={padL - 8} y={baseY + 3} text-anchor="end" class="fill-[#7c7870] text-[10px] font-sans">0 m</text>
+    <text x={padL - 8} y={midY + 3} text-anchor="end" class="fill-[#7c7870] text-[10px] font-sans">
+      {Math.round(maxElevationM / 2).toLocaleString('es-ES')} m
+    </text>
+    <text x={padL - 8} y={topY + 3} text-anchor="end" class="fill-[#7c7870] text-[10px] font-sans">
+      {maxElevationM.toLocaleString('es-ES')} m
+    </text>
+
+    <path d={areaD} fill="url(#orbis-elev-fill)" />
+    <path d={strokeD} fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" />
+
+    {coords.map((c) => (
+      <g>
+        <circle
+          cx={c.x}
+          cy={c.y}
+          r={c.highlight ? '4.5' : '3'}
+          fill={c.highlight ? '#1d3b58' : color}
+          stroke="#ffffff"
+          stroke-width="1.5"
+        />
+        <text
+          x={c.x}
+          y={c.elevationM < maxElevationM * 0.2 ? baseY + 18 : c.y - 14}
+          text-anchor="middle"
+          style="paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round;"
+          class={c.highlight ? 'fill-[#1d3b58] text-[11px] font-sans font-semibold' : 'fill-[#423f39] text-[10px] font-sans'}
+        >
+          {c.label}
+        </text>
+      </g>
+    ))}
+  </svg>
+
+  {(caption || source) && (
+    <figcaption class="mt-2 font-sans text-xs text-ink-muted leading-relaxed">
+      {caption && <p class="text-ink/90">{caption}</p>}
+      {source && <p class="mt-0.5 text-[11px] text-ink-subtle">Fuente: {source}</p>}
+    </figcaption>
+  )}
+</figure>

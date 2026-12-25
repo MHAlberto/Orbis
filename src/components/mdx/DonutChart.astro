@@ -1,0 +1,90 @@
+---
+export interface DonutSegment {
+  label: string;
+  value: number;
+  displayValue?: string;
+  color: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  centerValue: string;
+  centerLabel: string;
+  source?: string;
+  segments: DonutSegment[];
+}
+
+const { title, subtitle, centerValue, centerLabel, source, segments } = Astro.props;
+
+const total = segments.reduce((sum, s) => sum + s.value, 0) || 1;
+const R = 64;
+const C = 2 * Math.PI * R;
+
+let cumulative = 0;
+const arcs = segments.map((seg) => {
+  const frac = seg.value / total;
+  const dash = frac * C;
+  const offset = -cumulative * C;
+  cumulative += frac;
+  return { ...seg, dash, offset, pct: Math.round(frac * 1000) / 10 };
+});
+---
+
+<figure class="my-10 not-prose">
+  <div class="mb-4">
+    <h3 class="font-serif text-lg font-semibold text-ink leading-snug">{title}</h3>
+    {subtitle && <p class="font-sans text-xs text-ink-muted mt-1">{subtitle}</p>}
+  </div>
+
+  <div class="flex flex-col sm:flex-row items-center gap-7">
+    <div class="relative w-44 h-44 shrink-0">
+      <svg viewBox="0 0 160 160" class="w-full h-full -rotate-90" role="img" aria-label={title}>
+        <circle cx="80" cy="80" r={R} fill="none" stroke="#f1efe8" stroke-width="18" />
+        {arcs.map((arc) => (
+          <circle
+            cx="80"
+            cy="80"
+            r={R}
+            fill="none"
+            stroke={arc.color}
+            stroke-width="18"
+            stroke-dasharray={`${arc.dash} ${C}`}
+            stroke-dashoffset={arc.offset}
+          />
+        ))}
+      </svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+        <span class="font-serif text-2xl font-semibold text-ink leading-none">
+          {centerValue}
+        </span>
+        <span class="font-sans text-[10px] uppercase tracking-wider text-ink-subtle mt-1">
+          {centerLabel}
+        </span>
+      </div>
+    </div>
+
+    <ul style="list-style: none; padding-left: 0; margin: 0;" class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+      {arcs.map((seg) => (
+        <li class="flex items-center justify-between gap-3 text-xs font-sans">
+          <span class="flex items-center gap-2 min-w-0">
+            <span
+              class="w-2.5 h-2.5 rounded-full shrink-0"
+              style={`background-color: ${seg.color};`}
+            />
+            <span class="text-ink truncate">{seg.label}</span>
+          </span>
+          <span class="font-semibold text-ink tabular-nums shrink-0">
+            {seg.displayValue ?? `${seg.pct.toLocaleString('es-ES')} %`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  {source && (
+    <figcaption class="mt-4 font-sans text-[11px] text-ink-subtle">
+      Fuente: {source}
+    </figcaption>
+  )}
+</figure>

@@ -15,19 +15,19 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   --color-ink: #1a1917;
-  --color-ink-muted: #57544f;
+  --color-ink-muted: #524f49;
   --color-ink-subtle: #7c7870;
   --color-paper: #ffffff;
-  --color-paper-soft: #faf9f6;
-  --color-paper-warm: #f4f2ec;
-  --color-rule: #e6e3dc;
-  --color-rule-strong: #d2cec4;
+  --color-paper-soft: #f8f7f3;
+  --color-paper-warm: #f1efe8;
+  --color-rule: #eae7df;
+  --color-rule-strong: #d4d0c5;
   --color-accent: #1d3b58;
-  --color-accent-soft: #eef3f7;
-  --color-published: #2d5a3c;
-  --color-published-soft: #eef5f0;
-  --color-progress: #7a5a1e;
-  --color-progress-soft: #faf4e6;
+  --color-accent-soft: #edf3f8;
+  --color-published: #1f6b43;
+  --color-published-soft: #e9f5ee;
+  --color-progress: #9a6714;
+  --color-progress-soft: #fdf4e3;
 }
 
 @layer base {
@@ -43,7 +43,7 @@
   h1, h2, h3, h4 {
     font-family: var(--font-serif);
     color: var(--color-ink);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.018em;
   }
 
   ::selection {
@@ -52,34 +52,32 @@
   }
 }
 
-/* Tipografía académica para el cuerpo de los artículos */
+/* Tipografía editorial abierta — sin cajas pesadas ni líneas horizontales */
 .orbis-prose {
   font-family: var(--font-serif);
   color: #24221f;
-  font-size: 1.0625rem;
-  line-height: 1.82;
+  font-size: 1.075rem;
+  line-height: 1.84;
 }
 
 .orbis-prose h2 {
   font-family: var(--font-serif);
-  font-size: 1.55rem;
+  font-size: 1.65rem;
   font-weight: 600;
   color: var(--color-ink);
-  margin-top: 2.75rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--color-rule);
-  scroll-margin-top: 5.5rem;
+  margin-top: 3.25rem;
+  margin-bottom: 1.15rem;
+  scroll-margin-top: 2.5rem;
 }
 
 .orbis-prose h3 {
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: 1.22rem;
   font-weight: 600;
   color: var(--color-ink);
-  margin-top: 1.85rem;
-  margin-bottom: 0.65rem;
-  scroll-margin-top: 5.5rem;
+  margin-top: 2rem;
+  margin-bottom: 0.7rem;
+  scroll-margin-top: 2.5rem;
 }
 
 .orbis-prose h4 {
@@ -87,19 +85,19 @@
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--color-accent);
-  margin-top: 1.45rem;
+  margin-top: 1.5rem;
   margin-bottom: 0.5rem;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 2.5rem;
 }
 
 .orbis-prose p {
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.2rem;
 }
 
 .orbis-prose ul,
 .orbis-prose ol {
-  margin-top: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-top: 0.8rem;
+  margin-bottom: 1.35rem;
   padding-left: 1.4rem;
 }
 
@@ -112,49 +110,62 @@
 }
 
 .orbis-prose li {
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.48rem;
 }
 
 .orbis-prose blockquote {
-  border-left: 2px solid var(--color-accent);
-  padding-left: 1.15rem;
-  margin: 1.5rem 0;
+  border-left: 3px solid var(--color-accent);
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  margin: 1.75rem 0;
   color: var(--color-ink-muted);
   font-style: italic;
 }
 
+/* Tablas limpias sin líneas horizontales pesadas (bandas tonales sutiles) */
 .orbis-prose table {
   display: block;
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border-collapse: collapse;
-  margin: 1.75rem 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 2rem 0;
   font-family: var(--font-sans);
   font-size: 0.84rem;
-  line-height: 1.52;
+  line-height: 1.55;
 }
 
 .orbis-prose thead th {
   text-align: left;
   font-weight: 600;
-  color: var(--color-ink);
-  background-color: var(--color-paper-soft);
-  border-top: 1px solid var(--color-rule-strong);
-  border-bottom: 1px solid var(--color-rule-strong);
-  padding: 0.65rem 0.75rem;
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  padding: 0.7rem 0.85rem;
   white-space: nowrap;
 }
 
+.orbis-prose thead th:first-child {
+  border-top-left-radius: 0.5rem;
+  border-bottom-left-radius: 0.5rem;
+}
+
+.orbis-prose thead th:last-child {
+  border-top-right-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+}
+
 .orbis-prose tbody td {
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid var(--color-rule);
+  padding: 0.65rem 0.85rem;
   color: #302d29;
   vertical-align: top;
 }
 
+.orbis-prose tbody tr:nth-child(even) td {
+  background-color: var(--color-paper-soft);
+}
+
 .orbis-prose tbody tr:hover td {
-  background-color: rgba(250, 249, 246, 0.7);
+  background-color: #f0f4f8;
 }
 
 .orbis-prose a {
@@ -170,7 +181,6 @@
   text-decoration-color: var(--color-accent);
 }
 
-/* Transiciones sutiles */
 @keyframes fadeInPanel {
   from {
     opacity: 0;
@@ -183,10 +193,9 @@
 }
 
 .animate-panel-in {
-  animation: fadeInPanel 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInPanel 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Banderas SVG con proporción y borde editorial discreto */
 .orbis-flag {
   border-radius: 2px;
   box-shadow: 0 0 0 1px rgba(26, 25, 23, 0.12);

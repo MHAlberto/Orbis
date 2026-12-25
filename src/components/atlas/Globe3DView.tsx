@@ -47,7 +47,14 @@ interface Globe3DViewProps {
   controllerRef: React.RefObject<GlobeController | null>;
 }
 
-const INITIAL_POV = { lat: 18, lng: -42, altitude: 2.35 };
+const INITIAL_POV = { lat: 18, lng: -42, altitude: 2.3 };
+
+function getZoomBand(alt: number): number {
+  if (alt > 2.0) return 0;
+  if (alt > 1.35) return 1;
+  if (alt > 0.85) return 2;
+  return 3;
+}
 
 export const Globe3DView: React.FC<Globe3DViewProps> = ({
   countries,
@@ -68,14 +75,21 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
   const globeRef = useRef<any>(null);
   const politicalTexRef = useRef<string>('');
   const [ready, setReady] = useState(false);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  // Tooltip ligero en hover: CERO reconstrucción de polígonos WebGL al mover el ratón
+  const [hoverPill, setHoverPill] = useState<{
+    name: string;
+    iso2?: string;
+    isPublished: boolean;
+  } | null>(null);
+
   const [cameraState, setCameraState] = useState({
     lat: INITIAL_POV.lat,
     lng: INITIAL_POV.lng,
     altitude: INITIAL_POV.altitude,
+    band: getZoomBand(INITIAL_POV.altitude),
   });
 
-  // Mantener referencias estables para los handlers del globo
   const articlesRef = useRef(articles);
   articlesRef.current = articles;
   const onSelectRef = useRef(onSelectPlace);
@@ -93,6 +107,9 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     [articles],
   );
 
+  const publishedIsoSetRef = useRef(publishedIsoSet);
+  publishedIsoSetRef.current = publishedIsoSet;
+
   const progressIsoSet = useMemo(
     () =>
       new Set(
@@ -103,14 +120,14 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     [articles],
   );
 
-  // Inicialización diferida de Globe.gl en cliente
+  // Inicialización optimizada y diferida de Globe.gl
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     let cancelled = false;
     let resizeObserver: ResizeObserver | null = null;
-    let throttleTimer: number | null = null;
+    let debounceTimer: number | null = null;
 
     async function init() {
       try {
@@ -120,45 +137,51 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         politicalTexRef.current = createPoliticalOceanTexture();
 
         const globe = new Globe(container, {
-          rendererConfig: { antialias: true, alpha: false, powerPreference: 'high-performance' },
+          rendererConfig: {
+            antialias: true,
+            alpha: false,
+            powerPreference: 'high-performance',
+            stencil: false,
+          },
+          waitForGlobeReady: false,
         });
 
         globe
           .backgroundColor('#ffffff')
           .globeImageUrl(politicalTexRef.current)
           .showAtmosphere(true)
-          .atmosphereColor('#8fa9c2')
-          .atmosphereAltitude(0.11)
-          .polygonAltitude(0.006)
-          .polygonsTransitionDuration(240)
-          .polygonSideColor(() => 'rgba(120, 128, 138, 0.14)')
-          .htmlTransitionDuration(180);
+          .atmosphereColor('#96afc7')
+          .atmosphereAltitude(0.09)
+          .polygonAltitude(0.004)
+          .polygonCapCurvatureResolution(6)
+          .polygonsTransitionDuration(0)
+          .polygonSideColor(() => 'rgba(0, 0, 0, 0)')
+          .htmlTransitionDuration(0);
 
         const renderer = globe.renderer();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        // Tope 1.5x para reducir carga de fragmentos GPU ~44 % en pantallas HiDPI manteniendo nitidez
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
-        // Iluminación ambiental suave para evitar sombras duras en estética blanca
         const scene = globe.scene();
         scene.children.forEach((child) => {
           if (child.type === 'AmbientLight') {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (child as any).intensity = 1.65;
+            (child as any).intensity = 1.75;
           }
           if (child.type === 'DirectionalLight') {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (child as any).intensity = 0.65;
+            (child as any).intensity = 0.55;
           }
         });
 
         const controls = globe.controls();
         controls.enableDamping = true;
-        controls.dampingFactor = 0.08;
-        controls.rotateSpeed = 0.65;
-        controls.zoomSpeed = 0.85;
+        controls.dampingFactor = 0.1;
+        controls.rotateSpeed = 0.72;
+        controls.zoomSpeed = 0.95;
         controls.minDistance = 118;
-        controls.maxDistance = 520;
+        controls.maxDistance = 480;
 
-        // Ajustar tamaño al contenedor
         const updateSize = () => {
           if (!container) return;
           const { clientWidth, clientHeight } = container;
@@ -173,38 +196,59 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
 
         globe.pointOfView(INITIAL_POV, 0);
 
-        // Escuchar cambios de cámara con throttling para etiquetas progresivas y LOD
+        // Pausar el bucle WebGL cuando la pestaña está oculta
+        const onVisibility = () => {
+          if (!globeRef.current) return;
+          if (document.hidden) {
+            globeRef.current.pauseAnimation?.();
+          } else {
+            globeRef.current.resumeAnimation?.();
+          }
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+
+        // Debounce inteligente en cambios de cámara: solo actualiza etiquetas si cambia banda o gira > 16°
         const handleControlsChange = () => {
-          if (throttleTimer !== null) return;
-          throttleTimer = window.setTimeout(() => {
-            throttleTimer = null;
+          if (debounceTimer !== null) window.clearTimeout(debounceTimer);
+          debounceTimer = window.setTimeout(() => {
+            debounceTimer = null;
             if (!globeRef.current) return;
             const pov = globeRef.current.pointOfView();
             const alt = Number((pov.altitude ?? INITIAL_POV.altitude).toFixed(2));
-            const lat = Math.round((pov.lat ?? 0) * 2) / 2;
-            const lng = Math.round((pov.lng ?? 0) * 2) / 2;
+            const lat = Math.round(pov.lat ?? 0);
+            const lng = Math.round(pov.lng ?? 0);
+            const band = getZoomBand(alt);
 
-            setCameraState((prev) => {
-              if (
-                Math.abs(prev.altitude - alt) < 0.06 &&
-                Math.abs(prev.lat - lat) < 4 &&
-                Math.abs(prev.lng - lng) < 4
-              ) {
-                return prev;
-              }
-              return { lat, lng, altitude: alt };
-            });
             onCameraChangeRef.current(alt);
-          }, 180);
+            setCameraState((prev) => {
+              const moved = angularDistanceDeg(prev.lat, prev.lng, lat, lng);
+              if (prev.band === band && moved < 16) return prev;
+              return { lat, lng, altitude: alt, band };
+            });
+          }, 240);
         };
 
         controls.addEventListener('change', handleControlsChange);
 
+        // Hover ultra-ligero sin tocar geometrías WebGL
         globe
           .onPolygonHover((poly: object | null) => {
             const f = poly as CountryGeoFeature | null;
-            setHoveredId(f?.properties?.id ?? null);
             container.style.cursor = f ? 'pointer' : 'grab';
+            if (!f?.properties) {
+              setHoverPill((prev) => (prev ? null : prev));
+              return;
+            }
+            const iso3 = f.properties.iso3?.toUpperCase() || '';
+            setHoverPill((prev) =>
+              prev?.name === f.properties.name
+                ? prev
+                : {
+                    name: f.properties.name,
+                    iso2: f.properties.iso2 || undefined,
+                    isPublished: publishedIsoSetRef.current.has(iso3),
+                  },
+            );
           })
           .onPolygonClick((poly: object) => {
             const f = poly as CountryGeoFeature;
@@ -218,16 +262,16 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         controllerRef.current = {
           zoomIn: () => {
             const pov = globe.pointOfView();
-            const nextAlt = Math.max(0.32, (pov.altitude ?? 2) * 0.72);
-            globe.pointOfView({ ...pov, altitude: nextAlt }, 450);
+            const nextAlt = Math.max(0.32, (pov.altitude ?? 2) * 0.7);
+            globe.pointOfView({ ...pov, altitude: nextAlt }, 380);
           },
           zoomOut: () => {
             const pov = globe.pointOfView();
-            const nextAlt = Math.min(3.6, (pov.altitude ?? 2) * 1.38);
-            globe.pointOfView({ ...pov, altitude: nextAlt }, 450);
+            const nextAlt = Math.min(3.4, (pov.altitude ?? 2) * 1.4);
+            globe.pointOfView({ ...pov, altitude: nextAlt }, 380);
           },
           resetView: () => {
-            globe.pointOfView(INITIAL_POV, 850);
+            globe.pointOfView(INITIAL_POV, 720);
           },
           focusPlace: (place: SelectedPlace) => {
             globe.pointOfView(
@@ -236,23 +280,31 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
                 lng: place.lng,
                 altitude: getFocusAltitude(place),
               },
-              950,
+              780,
             );
           },
         };
 
         setReady(true);
+
+        return () => {
+          document.removeEventListener('visibilitychange', onVisibility);
+        };
       } catch (err) {
         console.warn('No se pudo inicializar WebGL para Globe.gl, activando vista 2D:', err);
         if (!cancelled) onWebGLError();
       }
     }
 
-    init();
+    let cleanupVisibility: (() => void) | undefined;
+    init().then((fn) => {
+      cleanupVisibility = fn;
+    });
 
     return () => {
       cancelled = true;
-      if (throttleTimer !== null) window.clearTimeout(throttleTimer);
+      cleanupVisibility?.();
+      if (debounceTimer !== null) window.clearTimeout(debounceTimer);
       resizeObserver?.disconnect();
       controllerRef.current = null;
       if (globeRef.current) {
@@ -275,11 +327,11 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         lng: selectedPlace.lng,
         altitude: getFocusAltitude(selectedPlace),
       },
-      950,
+      780,
     );
   }, [ready, selectedPlace]);
 
-  // Alternar vista política / física con carga diferida de textura física
+  // Alternar textura política / física bajo demanda
   useEffect(() => {
     const globe = globeRef.current;
     if (!ready || !globe) return;
@@ -289,38 +341,45 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         .globeImageUrl(withBase('/textures/earth-physical.jpg', baseUrl))
         .bumpImageUrl(withBase('/textures/earth-topology.png', baseUrl));
     } else {
-      globe
-        .globeImageUrl(politicalTexRef.current)
-        .bumpImageUrl(null);
+      globe.globeImageUrl(politicalTexRef.current).bumpImageUrl(null);
     }
   }, [ready, viewMode, baseUrl]);
 
-  // Actualizar polígonos de países, fronteras y estados resaltados
+  // 1) Subir geometría de polígonos SOLO cuando cambia el conjunto (110m <-> 50m)
+  const validCountries = useMemo(
+    () =>
+      countries.filter(
+        (f) => f && f.geometry && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length > 0,
+      ),
+    [countries],
+  );
+
   useEffect(() => {
     const globe = globeRef.current;
-    if (!ready || !globe) return;
+    if (!ready || !globe || validCountries.length === 0) return;
+
+    globe
+      .polygonGeoJsonGeometry((d: object) => (d as CountryGeoFeature).geometry)
+      .polygonsData(validCountries);
+  }, [ready, validCountries]);
+
+  // 2) Actualizar estilos/colores SIN reconstruir datos cuando cambia modo, fronteras o selección
+  useEffect(() => {
+    const globe = globeRef.current;
+    if (!ready || !globe || validCountries.length === 0) return;
 
     const selectedIso3 = selectedPlace?.iso3?.toUpperCase() || null;
 
-    const validCountries = countries.filter(
-      (f) => f && f.geometry && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length > 0,
-    );
-
     globe
-      .polygonsData(validCountries)
-      .polygonGeoJsonGeometry((d: object) => (d as CountryGeoFeature).geometry)
       .polygonAltitude((d: object) => {
         const f = d as CountryGeoFeature;
         const iso3 = f.properties.iso3?.toUpperCase();
-        if (selectedIso3 && iso3 === selectedIso3) return 0.022;
-        if (hoveredId && f.properties.id === hoveredId) return 0.011;
-        return 0.0055;
+        return selectedIso3 && iso3 === selectedIso3 ? 0.015 : 0.004;
       })
       .polygonCapColor((d: object) => {
         const f = d as CountryGeoFeature;
         const iso3 = f.properties.iso3?.toUpperCase();
         const isSelected = Boolean(selectedIso3 && iso3 === selectedIso3);
-        const isHovered = Boolean(hoveredId && f.properties.id === hoveredId);
         const isPublished = Boolean(iso3 && publishedIsoSet.has(iso3));
         const isProgress = Boolean(iso3 && progressIsoSet.has(iso3));
 
@@ -328,15 +387,12 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
           if (isSelected) return 'rgba(29, 59, 88, 0.56)';
           if (isPublished) return 'rgba(45, 90, 60, 0.42)';
           if (isProgress) return 'rgba(138, 101, 35, 0.34)';
-          if (isHovered) return 'rgba(255, 255, 255, 0.24)';
-          return 'rgba(255, 255, 255, 0.02)';
+          return 'rgba(255, 255, 255, 0.01)';
         }
 
-        // Vista política minimalista
         if (isSelected) return '#274d70';
-        if (isPublished) return isHovered ? '#b7d2b9' : '#c9decb';
-        if (isProgress) return isHovered ? '#e8d9b0' : '#efe3c4';
-        if (isHovered) return '#dde6ef';
+        if (isPublished) return '#c2dcc5';
+        if (isProgress) return '#efe3c4';
         return getPoliticalCountryFill(iso3 || f.properties.id);
       })
       .polygonStrokeColor((d: object) => {
@@ -349,40 +405,29 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
           return viewMode === 'physical' ? '#d8f0dc' : '#2d5a3c';
         }
         if (!showBorders) return 'rgba(0, 0, 0, 0)';
-        return viewMode === 'physical' ? 'rgba(255, 255, 255, 0.45)' : '#8d887c';
+        return viewMode === 'physical' ? 'rgba(255, 255, 255, 0.45)' : '#948f83';
       });
   }, [
     ready,
-    countries,
+    validCountries,
     viewMode,
     showBorders,
     selectedPlace,
-    hoveredId,
     publishedIsoSet,
     progressIsoSet,
   ]);
 
-  // Anillos discretos para distinguir lugares con artículos publicados o en investigación
+  // Anillos mínimos para artículos publicados / en investigación
   const researchRings = useMemo(() => {
-    const items = articles
+    return articles
       .filter((a) => a.status === 'Publicado' || a.status === 'En investigación')
       .map((a) => ({
         lat: a.lat,
         lng: a.lng,
         status: a.status,
-        maxR: a.status === 'Publicado' ? 3.2 : 2.2,
+        maxR: a.status === 'Publicado' ? 3.0 : 2.0,
       }));
-
-    if (selectedPlace && !items.some((i) => Math.abs(i.lat - selectedPlace.lat) < 0.5 && Math.abs(i.lng - selectedPlace.lng) < 0.5)) {
-      items.push({
-        lat: selectedPlace.lat,
-        lng: selectedPlace.lng,
-        status: 'Publicado',
-        maxR: 2.6,
-      });
-    }
-    return items;
-  }, [articles, selectedPlace]);
+  }, [articles]);
 
   useEffect(() => {
     const globe = globeRef.current;
@@ -393,26 +438,25 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       .ringColor((d: object) => {
         const item = d as { status: string };
         return item.status === 'En investigación'
-          ? (t: number) => `rgba(122, 90, 30, ${Math.max(0, 0.65 - t * 0.65)})`
-          : (t: number) => `rgba(45, 90, 60, ${Math.max(0, 0.72 - t * 0.72)})`;
+          ? (t: number) => `rgba(122, 90, 30, ${Math.max(0, 0.55 - t * 0.55)})`
+          : (t: number) => `rgba(45, 90, 60, ${Math.max(0, 0.7 - t * 0.7)})`;
       })
       .ringMaxRadius('maxR')
-      .ringPropagationSpeed(1.1)
-      .ringRepeatPeriod(2400);
+      .ringPropagationSpeed(0.9)
+      .ringRepeatPeriod(2800);
   }, [ready, researchRings]);
 
-  // Etiquetas progresivas en español según nivel de zoom y hemisferio visible
+  // Etiquetas progresivas acotadas (máx 30 visibles) para 60fps estables
   const visibleLabels = useMemo<LabelDatum[]>(() => {
     if (!showLabels) return [];
 
     const alt = cameraState.altitude;
     const camLat = cameraState.lat;
     const camLng = cameraState.lng;
-    const maxAngle = alt > 1.8 ? 72 : alt > 1.0 ? 52 : 34;
+    const maxAngle = alt > 1.8 ? 66 : alt > 1.0 ? 48 : 30;
 
     const list: LabelDatum[] = [];
 
-    // 1. Accidentes geográficos curados (continentes, océanos, mares, islas, estrechos, ríos, etc.)
     for (const f of features) {
       const minAlt = f.minAltitude ?? 0;
       if (alt > f.maxAltitude || alt < minAlt) continue;
@@ -443,15 +487,13 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       });
     }
 
-    // 2. Nombres de países progresivos según zoom y relevancia cartográfica (labelRank)
-    if (alt <= 2.15) {
-      const maxRank = alt > 1.55 ? 2 : alt > 1.05 ? 3 : alt > 0.72 ? 5 : 9;
-      for (const c of countries) {
+    if (alt <= 2.05) {
+      const maxRank = alt > 1.5 ? 2 : alt > 1.0 ? 3 : alt > 0.68 ? 5 : 9;
+      for (const c of validCountries) {
         const p = c.properties;
         if (p.iso3 === 'ATA') continue;
         const isPublished = publishedIsoSet.has(p.iso3?.toUpperCase());
         const isSelected = selectedPlace?.iso3?.toUpperCase() === p.iso3?.toUpperCase();
-
         if (!isPublished && !isSelected && p.labelRank > maxRank) continue;
 
         const dist = angularDistanceDeg(camLat, camLng, p.lat, p.lng);
@@ -470,7 +512,6 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       }
     }
 
-    // Evitar saturación visual: priorizar publicados, seleccionados, continentes y océanos
     const priority = (item: LabelDatum) => {
       if (selectedPlace && item.place.slug === selectedPlace.slug) return 100;
       if (item.status === 'Publicado') return 90;
@@ -482,11 +523,11 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     };
 
     const sorted = list.sort((a, b) => priority(b) - priority(a));
-    const minSeparationDeg = alt > 1.8 ? 14 : alt > 1.1 ? 7.5 : alt > 0.7 ? 3.5 : 1.6;
+    const minSeparationDeg = alt > 1.8 ? 15 : alt > 1.1 ? 8 : alt > 0.7 ? 3.8 : 1.7;
     const accepted: LabelDatum[] = [];
 
     for (const candidate of sorted) {
-      if (accepted.length >= 46) break;
+      if (accepted.length >= 30) break;
       const tooClose = accepted.some(
         (existing) =>
           angularDistanceDeg(existing.lat, existing.lng, candidate.lat, candidate.lng) <
@@ -498,7 +539,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     }
 
     return accepted;
-  }, [showLabels, cameraState, features, countries, articles, publishedIsoSet, selectedPlace]);
+  }, [showLabels, cameraState, features, validCountries, articles, publishedIsoSet, selectedPlace]);
 
   useEffect(() => {
     const globe = globeRef.current;
@@ -516,14 +557,11 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       btn.style.whiteSpace = 'nowrap';
       btn.style.userSelect = 'none';
       btn.style.transform = 'translate(-50%, -50%)';
-      btn.style.transition = 'opacity 0.2s ease';
 
       const isPhysical = viewMode === 'physical';
-      const halo = isPhysical
+      btn.style.textShadow = isPhysical
         ? '0 1px 3px rgba(10,16,24,0.9), 0 0 2px rgba(10,16,24,0.85)'
         : '0 0 4px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95)';
-
-      btn.style.textShadow = halo;
 
       if (item.kind === 'continent') {
         btn.style.fontFamily = '"Lora", Georgia, serif';
@@ -582,10 +620,24 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         className="w-full h-full"
         aria-label="Globo terráqueo interactivo en tres dimensiones"
       />
+
+      {/* Indicador ultraligero en hover sin coste WebGL */}
+      {hoverPill && (
+        <div className="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/92 backdrop-blur-md shadow-md text-xs text-ink">
+          {hoverPill.iso2 && (
+            <span className={`fi fi-${hoverPill.iso2.toLowerCase()} orbis-flag text-xs`} />
+          )}
+          <span className="font-medium">{hoverPill.name}</span>
+          {hoverPill.isPublished && (
+            <span className="w-2 h-2 rounded-full bg-published inline-block" title="Artículo publicado" />
+          )}
+        </div>
+      )}
+
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center bg-white/90 pointer-events-none">
           <div className="text-center">
-            <div className="w-8 h-8 mx-auto rounded-full border-2 border-rule-strong border-t-accent animate-spin" />
+            <div className="w-7 h-7 mx-auto rounded-full border-2 border-paper-warm border-t-accent animate-spin" />
             <p className="font-serif text-sm text-ink-muted mt-3">
               Preparando globo terráqueo...
             </p>

@@ -16,22 +16,17 @@ interface Props {
   title: string;
   caption: string;
   source?: string;
-  /** Código ISO-3 del país protagonista a resaltar */
   highlightIso3?: string;
-  /** Centro del encuadre [lng, lat] */
   center: [number, number];
-  /** Escala de proyección Mercator (p. ej. 2600 para Caribe, 9500 para Jamaica) */
   scale?: number;
-  /** Marcadores puntuales etiquetados sobre el mapa */
   markers?: Marker[];
-  /** Etiquetas de países vecinos visibles en el encuadre */
   showNeighborLabels?: boolean;
 }
 
 const {
   title,
   caption,
-  source = 'Elaboración propia sobre cartografía de Natural Earth (escala 1:50 millones, dominio público).',
+  source = 'Elaboración propia sobre cartografía de Natural Earth (escala 1:50M, dominio público).',
   highlightIso3,
   center,
   scale = 2400,
@@ -43,7 +38,7 @@ const geoPathFile = path.resolve(process.cwd(), 'public/data/countries-50m.geojs
 const rawGeo = JSON.parse(fs.readFileSync(geoPathFile, 'utf-8')) as CountryGeoCollection;
 
 const width = 760;
-const height = 410;
+const height = 400;
 
 const projection = geoMercator()
   .center(center)
@@ -93,29 +88,24 @@ const projectedMarkers = markers
   .filter((m): m is NonNullable<typeof m> => m !== null);
 ---
 
-<figure class="my-8 border border-rule bg-paper-soft/70 rounded-md overflow-hidden not-prose">
-  <div class="px-4 py-2.5 border-b border-rule bg-white flex items-center justify-between gap-2">
-    <span class="font-serif text-sm font-semibold text-ink">{title}</span>
-    <span class="text-[11px] uppercase tracking-wider text-ink-subtle font-sans">
-      Carta geográfica
-    </span>
-  </div>
+<figure class="my-10 not-prose">
+  <h3 class="font-serif text-lg font-semibold text-ink mb-3">{title}</h3>
 
-  <div class="bg-[#f2f6f9] relative">
+  <div class="rounded-xl overflow-hidden bg-[#edf3f8]">
     <svg
       viewBox={`0 0 ${width} ${height}`}
       class="w-full h-auto block"
       role="img"
       aria-label={title}
     >
-      <rect width={width} height={height} fill="#eef3f7" />
-      <path d={graticulePath} fill="none" stroke="#d9e3ec" stroke-width="0.7" />
+      <rect width={width} height={height} fill="#edf3f8" />
+      <path d={graticulePath} fill="none" stroke="#d8e3ee" stroke-width="0.7" />
 
       {renderedCountries.map((country) => (
         <path
           d={country.d}
-          fill={country.isHighlight ? '#c9d9c8' : '#f7f5ef'}
-          stroke={country.isHighlight ? '#2d5a3c' : '#b7b2a6'}
+          fill={country.isHighlight ? '#bde0c4' : '#f7f5ef'}
+          stroke={country.isHighlight ? '#1f6b43' : '#b7b2a6'}
           stroke-width={country.isHighlight ? '1.35' : '0.75'}
         />
       ))}
@@ -140,11 +130,11 @@ const projectedMarkers = markers
             <polygon points="0,-5 4.5,3.5 -4.5,3.5" fill="#1d3b58" stroke="#ffffff" stroke-width="1" />
           ) : m.kind === 'capital' ? (
             <>
-              <circle r="4.5" fill="#ffffff" stroke="#1d3b58" stroke-width="1.5" />
+              <circle r="4.5" fill="#ffffff" stroke="#1d3b58" stroke-width="1.6" />
               <circle r="2" fill="#1d3b58" />
             </>
           ) : (
-            <circle r="3.2" fill="#2d5a3c" stroke="#ffffff" stroke-width="1.1" />
+            <circle r="3.2" fill="#1f6b43" stroke="#ffffff" stroke-width="1.1" />
           )}
           <text
             x={m.dx}
@@ -159,8 +149,8 @@ const projectedMarkers = markers
     </svg>
   </div>
 
-  <figcaption class="px-4 py-3 bg-white border-t border-rule text-xs font-sans text-ink-muted leading-relaxed">
-    <p class="text-ink">{caption}</p>
-    <p class="mt-1 text-ink-subtle">{source}</p>
+  <figcaption class="mt-3 text-xs font-sans text-ink-muted leading-relaxed">
+    <p class="text-ink/90">{caption}</p>
+    <p class="mt-0.5 text-[11px] text-ink-subtle">{source}</p>
   </figcaption>
 </figure>
