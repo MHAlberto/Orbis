@@ -84,12 +84,13 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
   const [measurePoints, setMeasurePoints] = useState<MeasurePoint[]>([]);
 
   const [countries, setCountries] = useState<CountryGeoFeature[]>([]);
+  const [countriesLoaded, setCountriesLoaded] = useState(false);
   const [selectedPlace, setSelectedPlace] = useState<SelectedPlace | null>(null);
   const [urlInitialized, setUrlInitialized] = useState(false);
 
   const controllerRef = useRef<GlobeController | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const initialPlaceAppliedRef = useRef(false);
+  const pendingLugarRef = useRef<string | null>(null);
   const hydroRequestedRef = useRef(false);
 
   useEffect(() => {
@@ -97,6 +98,8 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     const modo = params.get('modo');
     const vista = params.get('vista');
     const tema = params.get('tema');
+    const lugar = params.get('lugar');
+    if (lugar) pendingLugarRef.current = lugar;
     if (vista === 'fisica') setViewMode('physical');
     else if (vista === 'politica') setViewMode('political');
     if (tema) setActiveTheme(tema);
@@ -134,6 +137,9 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
       })
       .catch((err) => {
         console.error('Error al cargar los datos geográficos iniciales:', err);
+      })
+      .finally(() => {
+        if (active) setCountriesLoaded(true);
       });
 
     return () => {
@@ -152,7 +158,11 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
 
     for (const c of sourceCountries) {
       const place = countryToSelectedPlace(c, articles);
-      map.set(`${place.category}:${place.slug}`, place);
+      const key = `${place.category}:${place.slug}`;
+      const existing = map.get(key);
+      if (!existing || (place.pop ?? 0) > (existing.pop ?? 0)) {
+        map.set(key, place);
+      }
     }
 
     for (const f of GEOGRAPHIC_FEATURES) {
@@ -166,29 +176,36 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }, [countries, articles]);
 
-  // Selección automática si llega ?lugar=<slug> en la URL (solo una vez al cargar catálogo)
+  // Selección automática si llega ?lugar=<slug> (espera a que cargue countries-atlas.geojson antes de descartar)
   useEffect(() => {
-    if (initialPlaceAppliedRef.current || searchablePlaces.length === 0) return;
-    const params = new URLSearchParams(window.location.search);
-    const lugar = params.get('lugar');
-    initialPlaceAppliedRef.current = true;
-    if (!lugar) return;
+    const lugar = pendingLugarRef.current;
+    if (!lugar || searchablePlaces.length === 0) return;
 
     const targetNorm = normalizeQuery(lugar);
     const found = searchablePlaces.find(
-      (p) => normalizeQuery(p.slug) === targetNorm || normalizeQuery(p.name) === targetNorm,
+      (p) =>
+        normalizeQuery(`${p.category}:${p.slug}`) === targetNorm ||
+        normalizeQuery(p.slug) === targetNorm ||
+        normalizeQuery(p.name) === targetNorm,
     );
+
     if (found) {
+      pendingLugarRef.current = null;
       setSelectedPlace(found);
+    } else if (countriesLoaded) {
+      pendingLugarRef.current = null;
     }
-  }, [searchablePlaces]);
+  }, [searchablePlaces, countriesLoaded]);
 
   // Sincronizar lugar, modo y vista en la URL para enlaces compartibles e historial limpio
   useEffect(() => {
     if (!urlInitialized) return;
     const params = new URLSearchParams(window.location.search);
-    if (selectedPlace) params.set('lugar', selectedPlace.slug);
-    else params.delete('lugar');
+    if (selectedPlace) {
+      params.set('lugar', selectedPlace.slug);
+    } else if (!pendingLugarRef.current) {
+      params.delete('lugar');
+    }
 
     if (renderMode === '2d' && !webglUnsupported) params.set('modo', '2d');
     else params.delete('modo');
@@ -202,7 +219,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     const qs = params.toString();
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [urlInitialized, selectedPlace, renderMode, viewMode, activeTheme, webglUnsupported]);
+  }, [urlInitialized, selectedPlace, renderMode, viewMode, activeTheme, webglUnsupported, countriesLoaded]);
 
   // Atajos de teclado globales (Esc, /, Ctrl+K, +, -, 0)
   useEffect(() => {
@@ -264,8 +281,14 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
         });
         return;
       }
-      setSelectedPlace(place);
-      controllerRef.current?.focusPlace(place);
+      pendingLugarRef.current = null;
+      setSelectedPlace((prev) => {
+        if (prev && prev.id === place.id && prev.category === place.category) {
+          controllerRef.current?.focusPlace(place);
+          return prev;
+        }
+        return place;
+      });
     },
     [measureMode],
   );
@@ -297,7 +320,9 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
               (a.slug === selectedPlace.slug && a.category === selectedPlace.category) ||
               (selectedPlace.iso3 && a.iso3?.toUpperCase() === selectedPlace.iso3.toUpperCase()),
           )
-        : articles.filter((a) => a.status === 'Publicado');
+        : activeTheme
+          ? articles.filter((a) => a.historicalThemes.includes(activeTheme))
+          : articles.filter((a) => a.status === 'Publicado');
 
       for (const art of sourceArticles) {
         for (const rel of art.relatedPlaces ?? []) {
@@ -375,6 +400,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
             hydrology={hydrology}
             arcs={arcs}
             activeTheme={activeTheme}
+            measurePoints={measurePoints}
             selectedPlace={selectedPlace}
             baseUrl={baseUrl}
             onSelectPlace={handleSelectPlace}
@@ -564,6 +590,23 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
             <Ruler className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Distancia</span>
           </button>
+
+          {/* Selector de tema histórico accesible también en móvil */}
+          {availableThemes.length > 0 && (
+            <select
+              aria-label="Resaltar tema histórico en el mapa"
+              value={activeTheme}
+              onChange={(e) => setActiveTheme(e.target.value)}
+              className="md:hidden h-7 max-w-[140px] rounded-full bg-white/90 backdrop-blur-md shadow-sm px-2.5 text-[11px] text-ink focus:outline-none focus:ring-1 focus:ring-accent/30"
+            >
+              <option value="">Tema: Todos</option>
+              {availableThemes.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         {webglUnsupported && (

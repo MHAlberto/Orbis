@@ -32,12 +32,18 @@ const baseY = 158;
 const topY = 34;
 const plotW = W - padL - padR;
 
+const safeMax = Math.max(1, maxElevationM);
 const sorted = [...points].sort((a, b) => a.xPercent - b.xPercent);
 const coords = sorted.map((p) => ({
   ...p,
   x: padL + (p.xPercent / 100) * plotW,
-  y: baseY - (p.elevationM / maxElevationM) * (baseY - topY),
+  y: baseY - (p.elevationM / safeMax) * (baseY - topY),
 }));
+
+const hashStr = `${title}-${color}-${safeMax}-${points.length}`;
+let hash = 0;
+for (let i = 0; i < hashStr.length; i++) hash = ((hash << 5) - hash + hashStr.charCodeAt(i)) | 0;
+const gradId = `orbis-elev-${Math.abs(hash).toString(36)}`;
 
 const linePoints = coords.map((c) => `L ${c.x} ${c.y}`).join(' ');
 const areaD = `M ${padL} ${baseY} ${linePoints} L ${W - padR} ${baseY} Z`;
@@ -50,7 +56,7 @@ const midY = (baseY + topY) / 2;
 
   <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto block" role="img" aria-label={title}>
     <defs>
-      <linearGradient id="orbis-elev-fill" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color={color} stop-opacity="0.34" />
         <stop offset="100%" stop-color={color} stop-opacity="0.04" />
       </linearGradient>
@@ -68,7 +74,7 @@ const midY = (baseY + topY) / 2;
       {maxElevationM.toLocaleString('es-ES')} m
     </text>
 
-    <path d={areaD} fill="url(#orbis-elev-fill)" />
+    <path d={areaD} fill={`url(#${gradId})`} />
     <path d={strokeD} fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" />
 
     {coords.map((c) => (

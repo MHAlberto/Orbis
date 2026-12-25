@@ -57,10 +57,32 @@ async function main() {
         p.iso2?.toLowerCase() === normQ,
     );
 
+  const CATEGORY_TO_FEATURE = {
+    continentes: 'Continente',
+    paises: 'País',
+    capitales: 'Capital',
+    oceanos: 'Océano',
+    mares: 'Mar',
+    islas: 'Isla',
+    archipielagos: 'Archipiélago',
+    estrechos: 'Estrecho',
+    golfos: 'Golfo',
+    peninsulas: 'Península',
+    rios: 'Río',
+    lagos: 'Lago',
+    cordilleras: 'Cordillera',
+    desiertos: 'Desierto',
+    canales: 'Canal',
+  };
+
   const category = explicitCategory || match?.category || 'paises';
   const slug = match?.slug || slugQ;
   const title = match?.name || rawQuery;
-  const featureType = match?.featureType || (category === 'paises' ? 'País' : 'Isla');
+  const featureType =
+    (explicitCategory ? CATEGORY_TO_FEATURE[explicitCategory] : undefined) ||
+    match?.featureType ||
+    CATEGORY_TO_FEATURE[category] ||
+    'País';
   const continent = match?.continent || 'América';
   const region = match?.region || continent;
   const capital = match?.capital || '';

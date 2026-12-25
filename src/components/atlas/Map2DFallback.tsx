@@ -103,6 +103,14 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
   const rafRef = useRef<number | null>(null);
   const pendingTransformRef = useRef<{ x: number; y: number; k: number } | null>(null);
 
+  const cancelPendingRaf = useCallback(() => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    pendingTransformRef.current = null;
+  }, []);
+
   const scheduleTransform = useCallback((next: { x: number; y: number; k: number }) => {
     pendingTransformRef.current = next;
     if (rafRef.current !== null) return;
@@ -117,9 +125,9 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
   useEffect(() => {
     return () => {
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+      cancelPendingRaf();
     };
-  }, []);
+  }, [cancelPendingRaf]);
 
   // Medir contenedor real para que en móvil vertical el mapa ocupe toda la pantalla y permita arrastrar de polo a polo
   useEffect(() => {
@@ -262,6 +270,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     (place: SelectedPlace) => {
       const pt = projection([place.lng, place.lat]);
       if (!pt) return;
+      cancelPendingRaf();
       const mult =
         place.featureType === 'Continente' || place.featureType === 'Océano'
           ? 1.5
@@ -276,12 +285,16 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       const nextY = viewport.height / 2 - pt[1] * targetK;
       setTransform(clamp(nextX, nextY, targetK));
     },
-    [projection, minZoom, maxZoom, viewport, clamp],
+    [projection, minZoom, maxZoom, viewport, clamp, cancelPendingRaf],
   );
+
+  const focusPlace2DRef = useRef(focusPlace2D);
+  focusPlace2DRef.current = focusPlace2D;
 
   useEffect(() => {
     controllerRef.current = {
       zoomIn: () => {
+        cancelPendingRaf();
         setTransform((prev) => {
           const k = Math.min(maxZoom, prev.k * 1.4);
           const ratio = k / prev.k;
@@ -291,6 +304,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
         });
       },
       zoomOut: () => {
+        cancelPendingRaf();
         setTransform((prev) => {
           const k = Math.max(minZoom, prev.k / 1.4);
           const ratio = k / prev.k;
@@ -300,6 +314,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
         });
       },
       resetView: () => {
+        cancelPendingRaf();
         const initX = (viewport.width - MAP_WIDTH * minZoom) / 2;
         const initY = (viewport.height - MAP_HEIGHT * minZoom) / 2;
         setTransform(clamp(initX, initY, minZoom));
@@ -309,13 +324,14 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     return () => {
       controllerRef.current = null;
     };
-  }, [controllerRef, focusPlace2D, clamp, minZoom, maxZoom, viewport]);
+  }, [controllerRef, focusPlace2D, clamp, minZoom, maxZoom, viewport, cancelPendingRaf]);
 
+  // Enfocar únicamente cuando cambia selectedPlace (no al redimensionar ventana o barra móvil)
   useEffect(() => {
     if (selectedPlace) {
-      focusPlace2D(selectedPlace);
+      focusPlace2DRef.current(selectedPlace);
     }
-  }, [selectedPlace, focusPlace2D]);
+  }, [selectedPlace]);
 
   // Rueda del ratón no pasiva centrada en el cursor
   useEffect(() => {
@@ -324,6 +340,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      cancelPendingRaf();
       const rect = svg.getBoundingClientRect();
       const cx = e.clientX - rect.left;
       const cy = e.clientY - rect.top;
@@ -340,7 +357,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
-  }, [minZoom, maxZoom, clamp]);
+  }, [minZoom, maxZoom, clamp, cancelPendingRaf]);
 
   // Factor relativo de zoom respecto a la vista completa (para etiquetas progresivas coherentes en móvil y escritorio)
   const relativeZoom = Math.max(1, transform.k / Math.max(0.01, minZoom));
@@ -509,9 +526,52 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     }
   };
 
+  const releasePointer = useCallback((pointerId: number) => {
+    if (!pointersRef.current.has(pointerId)) return;
+    pointersRef.current.delete(pointerId);
+    if (gestureRef.current.capturedIds.has(pointerId)) {
+      gestureRef.current.capturedIds.delete(pointerId);
+      try {
+        svgRef.current?.releasePointerCapture(pointerId);
+      } catch {
+        // El navegador suele liberar la captura automáticamente al soltar
+      }
+    }
+
+    const wasMoved = gestureRef.current.moved;
+    if (pointersRef.current.size > 0) {
+      beginGestureFromPointers();
+      gestureRef.current.moved = true;
+    } else {
+      gestureRef.current.mode = 'none';
+      setDragging(false);
+      if (wasMoved) {
+        window.setTimeout(() => {
+          gestureRef.current.moved = false;
+        }, 60);
+      }
+    }
+  }, []);
+
+  // Limpiar cualquier puntero liberado fuera del SVG (evita punteros fantasma y pinch falso)
+  useEffect(() => {
+    const onWindowUp = (e: PointerEvent) => {
+      releasePointer(e.pointerId);
+    };
+    window.addEventListener('pointerup', onWindowUp);
+    window.addEventListener('pointercancel', onWindowUp);
+    return () => {
+      window.removeEventListener('pointerup', onWindowUp);
+      window.removeEventListener('pointercancel', onWindowUp);
+    };
+  }, [releasePointer]);
+
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     // Permitir únicamente botón primario en ratón; en táctil todos los dedos
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === 'mouse') {
+      if (e.button !== 0) return;
+      pointersRef.current.clear();
+    }
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     beginGestureFromPointers();
   };
@@ -551,29 +611,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
   };
 
   const handlePointerUpOrCancel = (e: React.PointerEvent<SVGSVGElement>) => {
-    pointersRef.current.delete(e.pointerId);
-    if (gestureRef.current.capturedIds.has(e.pointerId)) {
-      gestureRef.current.capturedIds.delete(e.pointerId);
-      try {
-        svgRef.current?.releasePointerCapture(e.pointerId);
-      } catch {
-        // El navegador suele liberar la captura automáticamente al soltar
-      }
-    }
-
-    const wasMoved = gestureRef.current.moved;
-    if (pointersRef.current.size > 0) {
-      beginGestureFromPointers();
-      gestureRef.current.moved = true;
-    } else {
-      gestureRef.current.mode = 'none';
-      setDragging(false);
-      if (wasMoved) {
-        window.setTimeout(() => {
-          gestureRef.current.moved = false;
-        }, 60);
-      }
-    }
+    releasePointer(e.pointerId);
   };
 
   const selectedIso3 = selectedPlace?.iso3?.toUpperCase() || null;

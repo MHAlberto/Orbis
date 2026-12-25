@@ -34,7 +34,8 @@ const rawMin = minY ?? Math.min(...allVals, 0);
 const rawMax = maxY ?? Math.max(...allVals, 10);
 const span = Math.max(1, rawMax - rawMin);
 const yMin = minY !== undefined ? minY : rawMin - span * 0.08;
-const yMax = maxY !== undefined ? maxY : rawMax + span * 0.12;
+const yMaxBase = maxY !== undefined ? maxY : rawMax + span * 0.12;
+const yMax = yMaxBase <= yMin ? yMin + 1 : yMaxBase;
 
 const xFor = (i: number) =>
   labels.length > 1 ? padL + (i / (labels.length - 1)) * plotW : padL + plotW / 2;
@@ -98,7 +99,9 @@ const zeroY = yMin < 0 && yMax > 0 ? yFor(0) : null;
     )}
 
     {/* Series */}
-    {series.map((s, sIdx) => {
+    {series
+      .filter((s) => s.values.length > 0)
+      .map((s, sIdx) => {
       const pts = s.values.map((v, i) => ({ x: xFor(i), y: yFor(v), v }));
       const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
       const areaD =

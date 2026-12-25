@@ -5,6 +5,7 @@ import type {
   CountryGeoFeature,
   GeographicFeature,
   HydrologyDataset,
+  MeasurePoint,
   SelectedPlace,
 } from '@/types/atlas';
 import {
@@ -45,6 +46,7 @@ interface Globe3DViewProps {
   hydrology: HydrologyDataset | null;
   arcs: ConnectionArc[];
   activeTheme: string;
+  measurePoints: MeasurePoint[];
   selectedPlace: SelectedPlace | null;
   baseUrl: string;
   onSelectPlace: (place: SelectedPlace) => void;
@@ -73,6 +75,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
   hydrology,
   arcs,
   activeTheme,
+  measurePoints,
   selectedPlace,
   baseUrl,
   onSelectPlace,
@@ -144,6 +147,20 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     let cancelled = false;
     let resizeObserver: ResizeObserver | null = null;
     let debounceTimer: number | null = null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let boundControls: any = null;
+    let boundControlsHandler: (() => void) | null = null;
+
+    // Pausar el bucle WebGL cuando la pestaña está oculta (registrado síncronamente para limpieza segura)
+    const onVisibility = () => {
+      if (!globeRef.current) return;
+      if (document.hidden) {
+        globeRef.current.pauseAnimation?.();
+      } else {
+        globeRef.current.resumeAnimation?.();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     async function init() {
       try {
@@ -212,17 +229,6 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
 
         globe.pointOfView(INITIAL_POV, 0);
 
-        // Pausar el bucle WebGL cuando la pestaña está oculta
-        const onVisibility = () => {
-          if (!globeRef.current) return;
-          if (document.hidden) {
-            globeRef.current.pauseAnimation?.();
-          } else {
-            globeRef.current.resumeAnimation?.();
-          }
-        };
-        document.addEventListener('visibilitychange', onVisibility);
-
         // Debounce inteligente en cambios de cámara: solo actualiza etiquetas si cambia banda o gira > 16°
         const handleControlsChange = () => {
           if (debounceTimer !== null) window.clearTimeout(debounceTimer);
@@ -244,6 +250,8 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
           }, 240);
         };
 
+        boundControls = controls;
+        boundControlsHandler = handleControlsChange;
         controls.addEventListener('change', handleControlsChange);
 
         // Hover ultra-ligero sin tocar geometrías WebGL
@@ -305,24 +313,20 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         };
 
         setReady(true);
-
-        return () => {
-          document.removeEventListener('visibilitychange', onVisibility);
-        };
       } catch (err) {
         console.warn('No se pudo inicializar WebGL para Globe.gl, activando vista 2D:', err);
         if (!cancelled) onWebGLError();
       }
     }
 
-    let cleanupVisibility: (() => void) | undefined;
-    init().then((fn) => {
-      cleanupVisibility = fn;
-    });
+    init();
 
     return () => {
       cancelled = true;
-      cleanupVisibility?.();
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (boundControls && boundControlsHandler) {
+        boundControls.removeEventListener('change', boundControlsHandler);
+      }
       if (debounceTimer !== null) window.clearTimeout(debounceTimer);
       resizeObserver?.disconnect();
       controllerRef.current = null;
@@ -335,9 +339,9 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         globeRef.current = null;
       }
     };
-  }, [baseUrl, controllerRef, onWebGLError]);
+  }, [baseUrl, controllerRef, onWebGLError, prefersReducedMotion]);
 
-  // Centrar cámara cuando cambia el lugar seleccionado
+  // Centrar cámara cuando cambia el lugar seleccionado (respetando prefers-reduced-motion)
   useEffect(() => {
     if (!ready || !selectedPlace || !globeRef.current) return;
     globeRef.current.pointOfView(
@@ -346,9 +350,9 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         lng: selectedPlace.lng,
         altitude: getFocusAltitude(selectedPlace),
       },
-      780,
+      prefersReducedMotion ? 0 : 780,
     );
-  }, [ready, selectedPlace]);
+  }, [ready, selectedPlace, prefersReducedMotion]);
 
   // Alternar textura política / física bajo demanda
   useEffect(() => {
@@ -514,6 +518,21 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       .arcDashAnimateTime(prefersReducedMotion ? 0 : 2800)
       .arcsTransitionDuration(0);
   }, [ready, arcs, viewMode, prefersReducedMotion]);
+
+  // Marcadores 3D visibles para los puntos A y B de la regla ortodrómica
+  useEffect(() => {
+    const globe = globeRef.current;
+    if (!ready || !globe) return;
+
+    globe
+      .pointsData(measurePoints)
+      .pointLat((d: object) => (d as MeasurePoint).lat)
+      .pointLng((d: object) => (d as MeasurePoint).lng)
+      .pointColor(() => (viewMode === 'physical' ? '#fbbf24' : '#b45309'))
+      .pointRadius(0.55)
+      .pointAltitude(0.035)
+      .pointsTransitionDuration(0);
+  }, [ready, measurePoints, viewMode]);
 
   // Anillos mínimos para artículos publicados / en investigación (filtrados por tema si hay uno activo)
   const researchRings = useMemo(() => {

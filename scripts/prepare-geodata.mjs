@@ -84,6 +84,15 @@ const NAME_ES_OVERRIDES = {
   TZA: 'Tanzania',
   MDA: 'Moldavia',
   BRN: 'Brunéi',
+  IOA: 'Territorios Australianos del Océano Índico',
+  ATC: 'Islas Ashmore y Cartier',
+};
+
+const CONTINENT_OVERRIDES = {
+  MDV: 'Asia',
+  SYC: 'África',
+  MUS: 'África',
+  SHN: 'África',
 };
 
 const CONTINENT_ES = {
@@ -575,7 +584,12 @@ function resolveCountryProps(rawProps, geometry) {
     nameEs = rawProps.NAME_ES || rawProps.NAME || rawProps.ADMIN || 'Territorio';
   }
 
-  const continent = CONTINENT_ES[rawProps.CONTINENT] || rawProps.CONTINENT || 'Mundo';
+  const continent =
+    CONTINENT_OVERRIDES[adm0] ||
+    CONTINENT_OVERRIDES[iso3] ||
+    CONTINENT_ES[rawProps.CONTINENT] ||
+    rawProps.CONTINENT ||
+    'Mundo';
   const region = SUBREGION_ES[rawProps.SUBREGION] || rawProps.SUBREGION || continent;
   const capital = CAPITALS_ES[iso2] || '';
 

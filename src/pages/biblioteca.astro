@@ -65,7 +65,7 @@ const worldCountries = atlasGeo.features
 
 const continentTotalsMap = new Map<string, { total: number; published: number; inProgress: number }>();
 for (const c of worldCountries) {
-  const key = c.continent === 'Océanos e islas oceánicas' ? 'Oceanía' : c.continent;
+  const key = c.continent;
   const cur = continentTotalsMap.get(key) ?? { total: 0, published: 0, inProgress: 0 };
   cur.total += 1;
   const match = mdxArticles.find(

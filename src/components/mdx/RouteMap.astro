@@ -117,14 +117,25 @@ const projectedWaypoints = waypoints
   })
   .filter((w): w is NonNullable<typeof w> => w !== null);
 
-const uid = `rt-${Math.random().toString(36).slice(2, 8)}`;
+const keyStr = `${title}|${center.join(',')}|${routes.length}`;
+let keyHash = 0;
+for (let i = 0; i < keyStr.length; i++) keyHash = ((keyHash << 5) - keyHash + keyStr.charCodeAt(i)) | 0;
+const uid = `rt-${Math.abs(keyHash).toString(36)}`;
 ---
 
 <figure class="my-10 not-prose">
   <h3 class="font-serif text-lg font-semibold text-ink mb-3">{title}</h3>
 
   <div class="rounded-xl overflow-hidden bg-[#edf3f8]">
-    <svg viewBox={`0 0 ${width} ${height}`} class="w-full h-auto block" role="img" aria-label={title}>
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      class="w-full h-auto block cursor-zoom-in"
+      role="img"
+      aria-label={title}
+      data-orbis-zoom-svg="true"
+      data-orbis-caption={caption || title}
+      data-orbis-credit={source}
+    >
       <defs>
         {projectedRoutes.map((r) => (
           <marker

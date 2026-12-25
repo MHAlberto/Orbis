@@ -15,11 +15,14 @@ export function isWebGLAvailable(): boolean {
   }
 }
 
+let cachedOceanTexture: string | null = null;
+
 /**
  * Textura equirectangular ligera (512×256) para la vista política:
- * 4x menos VRAM y generación instantánea en cliente, con océano pálido y retícula discreta.
+ * 4x menos VRAM y generación única en cliente (cacheada en memoria).
  */
 export function createPoliticalOceanTexture(): string {
+  if (cachedOceanTexture !== null) return cachedOceanTexture;
   const width = 512;
   const height = 256;
   const canvas = document.createElement('canvas');
@@ -60,5 +63,6 @@ export function createPoliticalOceanTexture(): string {
   ctx.lineTo(width, height / 2);
   ctx.stroke();
 
-  return canvas.toDataURL('image/png');
+  cachedOceanTexture = canvas.toDataURL('image/png');
+  return cachedOceanTexture;
 }

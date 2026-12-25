@@ -1362,7 +1362,7 @@ export const GEOGRAPHIC_FEATURES: GeographicFeature[] = [
   },
   {
     id: 'can-yucatan',
-    slug: 'yucatan',
+    slug: 'canal-de-yucatan',
     name: 'Canal de Yucatán',
     category: 'canales',
     featureType: 'Canal',

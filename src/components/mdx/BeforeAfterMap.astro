@@ -23,7 +23,10 @@ const {
   initialPosition = 50,
 } = Astro.props;
 
-const uid = `cmp-${Math.random().toString(36).slice(2, 9)}`;
+const keyStr = `${title ?? ''}|${beforeSrc}|${afterSrc}`;
+let keyHash = 0;
+for (let i = 0; i < keyStr.length; i++) keyHash = ((keyHash << 5) - keyHash + keyStr.charCodeAt(i)) | 0;
+const uid = `cmp-${Math.abs(keyHash).toString(36)}`;
 const beforeUrl = withBase(beforeSrc);
 const afterUrl = withBase(afterSrc);
 ---

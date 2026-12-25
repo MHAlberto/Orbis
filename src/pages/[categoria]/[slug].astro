@@ -427,18 +427,32 @@ const citeBibtex = `@online{orbis_${slug.replace(/[^a-z0-9]/gi, '_')}_${citeYear
         });
       });
 
-      // Lightbox minimalista para imágenes y mapas
+      // Lightbox minimalista para imágenes y mapas vectoriales SVG
       const lb = document.getElementById('orbis-lightbox');
       const lbImg = document.getElementById('orbis-lightbox-img');
       const lbCap = document.getElementById('orbis-lightbox-caption');
       const lbCred = document.getElementById('orbis-lightbox-credit');
       const lbClose = document.getElementById('orbis-lightbox-close');
       let zoomed = false;
+      let prevOverflow = '';
+
+      const openLightbox = (src, alt, caption, credit) => {
+        if (!lb || !lbImg) return;
+        lbImg.setAttribute('src', src);
+        lbImg.setAttribute('alt', alt);
+        if (lbCap) lbCap.textContent = caption;
+        if (lbCred) lbCred.textContent = credit;
+        prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        lb.classList.remove('hidden');
+        lb.classList.add('flex');
+      };
 
       const closeLightbox = () => {
         if (!lb) return;
         lb.classList.add('hidden');
         lb.classList.remove('flex');
+        document.body.style.overflow = prevOverflow;
         zoomed = false;
         if (lbImg) {
           lbImg.style.transform = '';
@@ -449,13 +463,27 @@ const citeBibtex = `@online{orbis_${slug.replace(/[^a-z0-9]/gi, '_')}_${citeYear
 
       document.querySelectorAll('img[data-orbis-zoom="true"]').forEach((img) => {
         img.addEventListener('click', () => {
-          if (!lb || !lbImg) return;
-          lbImg.setAttribute('src', img.getAttribute('src') || '');
-          lbImg.setAttribute('alt', img.getAttribute('alt') || '');
-          if (lbCap) lbCap.textContent = img.getAttribute('data-orbis-caption') || '';
-          if (lbCred) lbCred.textContent = img.getAttribute('data-orbis-credit') || '';
-          lb.classList.remove('hidden');
-          lb.classList.add('flex');
+          openLightbox(
+            img.getAttribute('src') || '',
+            img.getAttribute('alt') || '',
+            img.getAttribute('data-orbis-caption') || '',
+            img.getAttribute('data-orbis-credit') || '',
+          );
+        });
+      });
+
+      document.querySelectorAll('svg[data-orbis-zoom-svg="true"]').forEach((svgEl) => {
+        svgEl.addEventListener('click', () => {
+          const clone = svgEl.cloneNode(true);
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          const serialized = new XMLSerializer().serializeToString(clone);
+          const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(serialized);
+          openLightbox(
+            dataUrl,
+            svgEl.getAttribute('aria-label') || 'Mapa',
+            svgEl.getAttribute('data-orbis-caption') || '',
+            svgEl.getAttribute('data-orbis-credit') || '',
+          );
         });
       });
 

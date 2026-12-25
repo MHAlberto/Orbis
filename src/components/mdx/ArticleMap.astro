@@ -99,6 +99,25 @@ const projectedMarkers = markers
     };
   })
   .filter((m): m is NonNullable<typeof m> => m !== null);
+
+// Evitar solapamiento entre etiquetas de países vecinos y marcadores
+const visibleNeighborLabels: typeof renderedCountries = [];
+for (const c of renderedCountries) {
+  if (!c.centroid || c.isHighlight) continue;
+  const [cx, cy] = c.centroid;
+  const hitsMarker = projectedMarkers.some(
+    (m) => Math.abs(m.x - cx) < 62 && Math.abs(m.y - cy) < 22,
+  );
+  if (hitsMarker) continue;
+  const hitsNeighbor = visibleNeighborLabels.some((other) => {
+    const [ox, oy] = other.centroid!;
+    const minDistX = Math.max(66, (other.name.length + c.name.length) * 3.1);
+    return Math.abs(ox - cx) < minDistX && Math.abs(oy - cy) < 18;
+  });
+  if (!hitsNeighbor) {
+    visibleNeighborLabels.push(c);
+  }
+}
 ---
 
 <figure class="my-10 not-prose">
@@ -107,9 +126,12 @@ const projectedMarkers = markers
   <div class="rounded-xl overflow-hidden bg-[#edf3f8]">
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      class="w-full h-auto block"
+      class="w-full h-auto block cursor-zoom-in"
       role="img"
       aria-label={title}
+      data-orbis-zoom-svg="true"
+      data-orbis-caption={caption}
+      data-orbis-credit={source}
     >
       <rect width={width} height={height} fill="#edf3f8" />
       <path d={graticulePath} fill="none" stroke="#d8e3ee" stroke-width="0.7" />
@@ -124,18 +146,16 @@ const projectedMarkers = markers
       ))}
 
       {showNeighborLabels &&
-        renderedCountries
-          .filter((c) => c.centroid && !c.isHighlight)
-          .map((c) => (
-            <text
-              x={c.centroid![0]}
-              y={c.centroid![1]}
-              text-anchor="middle"
-              class="fill-[#6a665d] text-[10px] font-sans uppercase tracking-[0.08em] select-none"
-            >
-              {c.name}
-            </text>
-          ))}
+        visibleNeighborLabels.map((c) => (
+          <text
+            x={c.centroid![0]}
+            y={c.centroid![1]}
+            text-anchor="middle"
+            class="fill-[#6a665d] text-[10px] font-sans uppercase tracking-[0.08em] select-none"
+          >
+            {c.name}
+          </text>
+        ))}
 
       {projectedMarkers.map((m) => (
         <g transform={`translate(${m.x}, ${m.y})`}>
