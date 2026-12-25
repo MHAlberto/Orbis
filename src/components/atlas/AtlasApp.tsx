@@ -4,7 +4,6 @@ import type {
   ArticleSummary,
   CountryGeoCollection,
   CountryGeoFeature,
-  CountryGeoProperties,
   SelectedPlace,
 } from '@/types/atlas';
 import { GEOGRAPHIC_FEATURES } from '@/data/geographic-features';
@@ -61,11 +60,9 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
   const [showBorders, setShowBorders] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
 
-  const [countries110m, setCountries110m] = useState<CountryGeoFeature[]>([]);
-  const [extraIndex, setExtraIndex] = useState<CountryGeoProperties[] | null>(null);
+  const [countries, setCountries] = useState<CountryGeoFeature[]>([]);
   const [selectedPlace, setSelectedPlace] = useState<SelectedPlace | null>(null);
 
-  const indexRequestedRef = useRef(false);
   const controllerRef = useRef<GlobeController | null>(null);
 
   useEffect(() => {
@@ -75,15 +72,15 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     }
   }, []);
 
-  // Carga única de polígonos optimizados 110m (209 KB): 60fps constantes sin congelaciones al acercar
+  // Carga única de la capa optimizada (242 entidades y todas las islas de Natural Earth 50m, 402 KB)
   useEffect(() => {
     let active = true;
 
-    fetch(withBase('/data/countries-110m.geojson', baseUrl))
+    fetch(withBase('/data/countries-atlas.geojson', baseUrl))
       .then((r) => r.json() as Promise<CountryGeoCollection>)
-      .then((geo110) => {
+      .then((geo) => {
         if (!active) return;
-        setCountries110m(geo110.features);
+        setCountries(geo.features);
       })
       .catch((err) => {
         console.error('Error al cargar los datos geográficos iniciales:', err);
@@ -94,27 +91,14 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     };
   }, [baseUrl]);
 
-  // Carga diferida del índice completo de 241 territorios al interactuar con la búsqueda
-  const ensureFullSearchIndex = useCallback(() => {
-    if (indexRequestedRef.current || extraIndex) return;
-    indexRequestedRef.current = true;
-    fetch(withBase('/data/countries-index.json', baseUrl))
-      .then((r) => r.json() as Promise<CountryGeoProperties[]>)
-      .then((data) => setExtraIndex(data))
-      .catch(() => {
-        indexRequestedRef.current = false;
-      });
-  }, [baseUrl, extraIndex]);
-
   const handle3DCameraChange = useCallback((_altitude: number) => {
-    // Mantenemos polígonos ligeros 110m en tiempo real para evitar congelaciones de triangulación al hacer zoom
+    // Capa única simplificada con todas las islas: evita congelaciones al hacer zoom
   }, []);
 
-  // Catálogo unificado de búsqueda (110m instantáneo + 241 territorios bajo demanda)
+  // Catálogo unificado de búsqueda (los 241 territorios + accidentes geográficos)
   const searchablePlaces = useMemo<SelectedPlace[]>(() => {
     const map = new Map<string, SelectedPlace>();
-    const sourceCountries =
-      extraIndex ?? countries110m.map((f) => f.properties).filter((p) => p.iso3 !== 'ATA');
+    const sourceCountries = countries.map((f) => f.properties).filter((p) => p.iso3 !== 'ATA');
 
     for (const c of sourceCountries) {
       const place = countryToSelectedPlace(c, articles);
@@ -130,14 +114,13 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     }
 
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  }, [extraIndex, countries110m, articles]);
+  }, [countries, articles]);
 
   // Selección automática si llega ?lugar=<slug> en la URL
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const lugar = params.get('lugar');
     if (!lugar) return;
-    ensureFullSearchIndex();
     if (searchablePlaces.length === 0) return;
 
     const targetNorm = normalizeQuery(lugar);
@@ -147,7 +130,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     if (found) {
       setSelectedPlace(found);
     }
-  }, [searchablePlaces, ensureFullSearchIndex]);
+  }, [searchablePlaces]);
 
   const handleSelectPlace = useCallback((place: SelectedPlace) => {
     setSelectedPlace(place);
@@ -173,7 +156,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
       {renderMode === '3d' ? (
         <GlobeErrorBoundary onError={handleWebGLError}>
           <Globe3DView
-            countries={countries110m}
+            countries={countries}
             features={GEOGRAPHIC_FEATURES}
             articles={articles}
             viewMode={viewMode}
@@ -189,7 +172,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
         </GlobeErrorBoundary>
       ) : (
         <Map2DFallback
-          countries={countries110m}
+          countries={countries}
           features={GEOGRAPHIC_FEATURES}
           articles={articles}
           viewMode={viewMode}
@@ -217,7 +200,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
           </a>
         </div>
 
-        <div className="pointer-events-auto" onFocus={ensureFullSearchIndex}>
+        <div className="pointer-events-auto">
           <SearchBar places={searchablePlaces} onSelect={handleSelectPlace} />
         </div>
 

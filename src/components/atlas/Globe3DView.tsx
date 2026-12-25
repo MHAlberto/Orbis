@@ -262,7 +262,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         controllerRef.current = {
           zoomIn: () => {
             const pov = globe.pointOfView();
-            const nextAlt = Math.max(0.32, (pov.altitude ?? 2) * 0.7);
+            const nextAlt = Math.max(0.18, (pov.altitude ?? 2) * 0.7);
             globe.pointOfView({ ...pov, altitude: nextAlt }, 380);
           },
           zoomOut: () => {

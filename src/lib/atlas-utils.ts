@@ -165,11 +165,13 @@ export function getFocusAltitude(place: SelectedPlace): number {
     case 'Capital':
     case 'Estrecho':
     case 'Canal':
-    case 'Isla':
       return 0.72;
+    case 'Isla':
+      return 0.62;
     case 'País':
-      // Países pequeños o insulares (como Jamaica) reciben mayor acercamiento
-      if (place.pop && place.pop < 8_000_000) return 0.75;
+      // Países pequeños o insulares reciben mayor acercamiento
+      if (place.pop && place.pop < 500_000) return 0.45;
+      if (place.pop && place.pop < 8_000_000) return 0.72;
       return 1.15;
     default:
       return 1.0;

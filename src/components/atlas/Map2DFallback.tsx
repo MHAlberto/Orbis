@@ -29,7 +29,8 @@ interface Map2DFallbackProps {
 
 const MAP_WIDTH = 1200;
 const MAP_HEIGHT = 600;
-const MAX_ZOOM = 10;
+const MAX_ZOOM = 18;
+const DRAG_THRESHOLD_PX = 5;
 
 interface PointerPoint {
   x: number;
@@ -69,6 +70,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     midScreenX: number;
     midScreenY: number;
     moved: boolean;
+    capturedIds: Set<number>;
   }>({
     mode: 'none',
     startX: 0,
@@ -80,6 +82,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     midScreenX: 0,
     midScreenY: 0,
     moved: false,
+    capturedIds: new Set(),
   });
 
   const transformRef = useRef(transform);
@@ -190,9 +193,12 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       const mult =
         place.featureType === 'Continente' || place.featureType === 'Océano'
           ? 1.5
-          : place.featureType === 'País' && place.pop && place.pop < 8_000_000
-            ? 4.8
-            : 3.0;
+          : place.featureType === 'Isla' ||
+              (place.featureType === 'País' && place.pop && place.pop < 500_000)
+            ? 7.5
+            : place.featureType === 'País' && place.pop && place.pop < 8_000_000
+              ? 4.8
+              : 3.0;
       const targetK = Math.min(maxZoom, minZoom * mult);
       const nextX = viewport.width / 2 - pt[0] * targetK;
       const nextY = viewport.height / 2 - pt[1] * targetK;
@@ -379,44 +385,51 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     articles,
   ]);
 
-  // Eventos táctiles y de ratón unificados (soporta arrastre con 1 dedo y pinch-zoom con 2 dedos en móvil)
+  // Eventos táctiles y de ratón unificados (soporta clic/toque fiable, arrastre 1 dedo y pinch-zoom 2 dedos)
+  const capturePointerSafely = (pointerId: number) => {
+    if (gestureRef.current.capturedIds.has(pointerId)) return;
+    try {
+      svgRef.current?.setPointerCapture(pointerId);
+      gestureRef.current.capturedIds.add(pointerId);
+    } catch {
+      // Algunos navegadores móviles lanzan si el puntero ya se liberó
+    }
+  };
+
   const beginGestureFromPointers = () => {
     const pts = Array.from(pointersRef.current.values());
     const cur = transformRef.current;
     const rect = svgRef.current?.getBoundingClientRect();
 
     if (pts.length === 1) {
-      gestureRef.current = {
-        mode: 'pan',
-        startX: pts[0].x,
-        startY: pts[0].y,
-        startTx: cur.x,
-        startTy: cur.y,
-        startK: cur.k,
-        startDist: 0,
-        midScreenX: 0,
-        midScreenY: 0,
-        moved: false,
-      };
-      setDragging(true);
+      gestureRef.current.mode = 'pan';
+      gestureRef.current.startX = pts[0].x;
+      gestureRef.current.startY = pts[0].y;
+      gestureRef.current.startTx = cur.x;
+      gestureRef.current.startTy = cur.y;
+      gestureRef.current.startK = cur.k;
+      gestureRef.current.startDist = 0;
+      gestureRef.current.moved = false;
+      // No activar dragging ni pointerCapture aquí para que el clic/toque en <path> y <text> dispare normalmente
     } else if (pts.length >= 2 && rect) {
       const dx = pts[1].x - pts[0].x;
       const dy = pts[1].y - pts[0].y;
       const dist = Math.hypot(dx, dy) || 1;
       const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
       const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
-      gestureRef.current = {
-        mode: 'pinch',
-        startX: midX,
-        startY: midY,
-        startTx: cur.x,
-        startTy: cur.y,
-        startK: cur.k,
-        startDist: dist,
-        midScreenX: midX,
-        midScreenY: midY,
-        moved: true,
-      };
+      gestureRef.current.mode = 'pinch';
+      gestureRef.current.startX = midX;
+      gestureRef.current.startY = midY;
+      gestureRef.current.startTx = cur.x;
+      gestureRef.current.startTy = cur.y;
+      gestureRef.current.startK = cur.k;
+      gestureRef.current.startDist = dist;
+      gestureRef.current.midScreenX = midX;
+      gestureRef.current.midScreenY = midY;
+      gestureRef.current.moved = true;
+      for (const pid of pointersRef.current.keys()) {
+        capturePointerSafely(pid);
+      }
       setDragging(true);
     } else {
       gestureRef.current.mode = 'none';
@@ -428,11 +441,6 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     // Permitir únicamente botón primario en ratón; en táctil todos los dedos
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Algunos navegadores móviles lanzan si el puntero ya se liberó
-    }
     beginGestureFromPointers();
   };
 
@@ -445,8 +453,12 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       const pt = pointersRef.current.get(e.pointerId)!;
       const dx = pt.x - g.startX;
       const dy = pt.y - g.startY;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      if (!g.moved) {
+        if (Math.hypot(dx, dy) <= DRAG_THRESHOLD_PX) return;
         g.moved = true;
+        // Capturar puntero SOLO cuando el usuario realmente arrastra (> 5 px), nunca en clics simples
+        capturePointerSafely(e.pointerId);
+        setDragging(true);
       }
       setTransform(clamp(g.startTx + dx, g.startTy + dy, g.startK));
     } else if (g.mode === 'pinch') {
@@ -468,6 +480,15 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
   const handlePointerUpOrCancel = (e: React.PointerEvent<SVGSVGElement>) => {
     pointersRef.current.delete(e.pointerId);
+    if (gestureRef.current.capturedIds.has(e.pointerId)) {
+      gestureRef.current.capturedIds.delete(e.pointerId);
+      try {
+        svgRef.current?.releasePointerCapture(e.pointerId);
+      } catch {
+        // El navegador suele liberar la captura automáticamente al soltar
+      }
+    }
+
     const wasMoved = gestureRef.current.moved;
     if (pointersRef.current.size > 0) {
       beginGestureFromPointers();
@@ -478,7 +499,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       if (wasMoved) {
         window.setTimeout(() => {
           gestureRef.current.moved = false;
-        }, 40);
+        }, 60);
       }
     }
   };
@@ -592,12 +613,48 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
               const pt = projection([a.lng, a.lat]);
               if (!pt) return null;
               const color = a.status === 'Publicado' ? '#1f6b43' : '#9a6714';
+              const matchingCountry = a.iso3
+                ? countries.find((c) => c.properties.iso3?.toUpperCase() === a.iso3?.toUpperCase())
+                : undefined;
+              const matchingFeature = features.find(
+                (f) => f.category === a.category && f.slug === a.slug,
+              );
+              const targetPlace: SelectedPlace = matchingCountry
+                ? countryToSelectedPlace(matchingCountry.properties, articles)
+                : matchingFeature
+                  ? featureToSelectedPlace(matchingFeature, articles)
+                  : {
+                      id: a.id,
+                      slug: a.slug,
+                      name: a.title,
+                      category: a.category,
+                      featureType: a.featureType,
+                      continent: a.continent,
+                      region: a.region,
+                      country: a.country,
+                      iso2: a.iso2,
+                      iso3: a.iso3,
+                      capital: a.capital,
+                      lat: a.lat,
+                      lng: a.lng,
+                      summary: a.summary,
+                      status: a.status,
+                      articleUrl: a.url,
+                    };
+
               return (
                 <g
                   key={a.id}
                   transform={`translate(${pt[0]}, ${pt[1]})`}
-                  className="pointer-events-none"
+                  className="cursor-pointer"
+                  onMouseEnter={() => setHoverName({ name: a.title, iso2: a.iso2 })}
+                  onClick={(e) => {
+                    if (gestureRef.current.moved) return;
+                    e.stopPropagation();
+                    onSelectPlace(targetPlace);
+                  }}
                 >
+                  <circle r={10 / transform.k} fill="transparent" />
                   <circle
                     r={7 / transform.k}
                     fill="none"

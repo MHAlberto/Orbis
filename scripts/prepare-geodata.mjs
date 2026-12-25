@@ -10,6 +10,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { geoArea } from 'd3-geo';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -342,6 +343,178 @@ function roundCoords(coords, decimals) {
   return coords.map((c) => roundCoords(c, decimals));
 }
 
+function sqSegDist(p, a, b) {
+  let x = a[0];
+  let y = a[1];
+  let dx = b[0] - x;
+  let dy = b[1] - y;
+  if (dx !== 0 || dy !== 0) {
+    const t = ((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy);
+    if (t > 1) {
+      x = b[0];
+      y = b[1];
+    } else if (t > 0) {
+      x += dx * t;
+      y += dy * t;
+    }
+  }
+  dx = p[0] - x;
+  dy = p[1] - y;
+  return dx * dx + dy * dy;
+}
+
+function douglasPeucker(pts, sqTol) {
+  const n = pts.length;
+  if (n <= 4) return pts;
+  const keep = new Uint8Array(n);
+  keep[0] = 1;
+  keep[n - 1] = 1;
+  const stack = [[0, n - 1]];
+  while (stack.length > 0) {
+    const [first, last] = stack.pop();
+    let maxSq = 0;
+    let idx = -1;
+    for (let i = first + 1; i < last; i++) {
+      const sq = sqSegDist(pts[i], pts[first], pts[last]);
+      if (sq > maxSq) {
+        maxSq = sq;
+        idx = i;
+      }
+    }
+    if (maxSq > sqTol && idx !== -1) {
+      keep[idx] = 1;
+      stack.push([first, idx], [idx, last]);
+    }
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    if (keep[i]) out.push(pts[i]);
+  }
+  return out;
+}
+
+function ringBboxSpan(ring) {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const [x, y] of ring) {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  return Math.max(maxX - minX, maxY - minY);
+}
+
+function signedRingArea(ring) {
+  let area = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    area += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+  }
+  return area / 2;
+}
+
+/**
+ * Simplificación adaptativa de Douglas-Peucker sobre anillos cerrados.
+ * Conserva el 100 % de las islas y territorios insulares (nunca elimina anillos),
+ * garantizando que ningún anillo invierta su orientación esférica ni colapse a área cero.
+ */
+function simplifyRingAdaptive(ring, isExterior = true) {
+  const origArea = signedRingArea(ring);
+  const span = ringBboxSpan(ring);
+  const tol = span < 1.0 ? 0.02 : span < 3.5 ? 0.06 : 0.16;
+  const decimals = span < 2.0 ? 3 : 2;
+  const factor = 10 ** decimals;
+  const round = (pt) => [Math.round(pt[0] * factor) / factor, Math.round(pt[1] * factor) / factor];
+
+  const isClosed =
+    ring.length > 1 &&
+    ring[0][0] === ring[ring.length - 1][0] &&
+    ring[0][1] === ring[ring.length - 1][1];
+  const open = isClosed ? ring.slice(0, -1) : ring.slice();
+
+  const validate = (candidate) => {
+    if (!candidate || candidate.length < 4) return false;
+    const area = signedRingArea(candidate);
+    if (Math.abs(area) < 1e-10) return false;
+    if (origArea !== 0 && Math.sign(area) !== Math.sign(origArea)) return false;
+    if (isExterior) {
+      const sph = geoArea({ type: 'Polygon', coordinates: [candidate] });
+      if (!Number.isFinite(sph) || sph > 2 * Math.PI) return false;
+    }
+    return true;
+  };
+
+  if (open.length <= 4) {
+    const rounded = ring.map(round);
+    return validate(rounded) ? rounded : ring;
+  }
+
+  let farIdx = 0;
+  let farDist = -1;
+  for (let i = 1; i < open.length; i++) {
+    const d = (open[i][0] - open[0][0]) ** 2 + (open[i][1] - open[0][1]) ** 2;
+    if (d > farDist) {
+      farDist = d;
+      farIdx = i;
+    }
+  }
+
+  const sqTol = tol * tol;
+  const part1 = douglasPeucker(open.slice(0, farIdx + 1), sqTol);
+  const part2 = douglasPeucker(open.slice(farIdx).concat([open[0]]), sqTol);
+  const merged = part1.slice(0, -1).concat(part2).map(round);
+
+  const dedup = [merged[0]];
+  for (let i = 1; i < merged.length; i++) {
+    const prev = dedup[dedup.length - 1];
+    if (merged[i][0] !== prev[0] || merged[i][1] !== prev[1]) {
+      dedup.push(merged[i]);
+    }
+  }
+  if (
+    dedup.length >= 2 &&
+    (dedup[0][0] !== dedup[dedup.length - 1][0] || dedup[0][1] !== dedup[dedup.length - 1][1])
+  ) {
+    dedup.push(dedup[0]);
+  }
+
+  if (validate(dedup)) {
+    return dedup;
+  }
+
+  // Fallback seguro: conservar geometría original redondeada a 3 decimales (o exacta si sigue siendo inválida)
+  const fallback = ring.map((pt) => [Math.round(pt[0] * 1000) / 1000, Math.round(pt[1] * 1000) / 1000]);
+  return validate(fallback) ? fallback : ring;
+}
+
+function buildAtlasGeoJSON(clean50) {
+  const features = clean50.features.map((feat) => {
+    const processPoly = (poly) => poly.map((ring, idx) => simplifyRingAdaptive(ring, idx === 0));
+    const coords =
+      feat.geometry.type === 'Polygon'
+        ? processPoly(feat.geometry.coordinates)
+        : feat.geometry.coordinates.map(processPoly);
+    const out = {
+      ...feat,
+      geometry: {
+        type: feat.geometry.type,
+        coordinates: coords,
+      },
+    };
+    const sphArea = geoArea(out);
+    if (!Number.isFinite(sphArea) || sphArea > 2 * Math.PI) {
+      throw new Error(`Polígono invertido detectado tras simplificar: ${feat.properties.id} (${sphArea})`);
+    }
+    return out;
+  });
+  return {
+    type: 'FeatureCollection',
+    features,
+  };
+}
+
 function computePolygonCentroid(geometry) {
   let largestRing = [];
   let largestArea = -1;
@@ -488,27 +661,40 @@ function cleanGeoJSON(raw, decimals) {
 }
 
 async function main() {
+  const localOnly = process.argv.includes('--local');
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.mkdir(TEXTURES_DIR, { recursive: true });
 
-  const [raw110, raw50] = await Promise.all([
-    downloadJson(SOURCES.countries110m),
-    downloadJson(SOURCES.countries50m),
-  ]);
-
-  const clean110 = cleanGeoJSON(raw110, 2);
-  const clean50 = cleanGeoJSON(raw50, 3);
-
   const out110 = path.join(DATA_DIR, 'countries-110m.geojson');
   const out50 = path.join(DATA_DIR, 'countries-50m.geojson');
+  const outAtlas = path.join(DATA_DIR, 'countries-atlas.geojson');
 
-  await fs.writeFile(out110, JSON.stringify(clean110));
-  await fs.writeFile(out50, JSON.stringify(clean50));
+  let clean50;
+  if (localOnly) {
+    clean50 = JSON.parse(await fs.readFile(out50, 'utf8'));
+  } else {
+    const [raw110, raw50] = await Promise.all([
+      downloadJson(SOURCES.countries110m),
+      downloadJson(SOURCES.countries50m),
+    ]);
 
-  const size110 = Math.round((await fs.stat(out110)).size / 1024);
-  const size50 = Math.round((await fs.stat(out50)).size / 1024);
-  console.log(`Guardado countries-110m.geojson (${clean110.features.length} entidades, ${size110} KB)`);
-  console.log(`Guardado countries-50m.geojson (${clean50.features.length} entidades, ${size50} KB)`);
+    const clean110 = cleanGeoJSON(raw110, 2);
+    clean50 = cleanGeoJSON(raw50, 3);
+
+    await fs.writeFile(out110, JSON.stringify(clean110));
+    await fs.writeFile(out50, JSON.stringify(clean50));
+
+    const size110 = Math.round((await fs.stat(out110)).size / 1024);
+    const size50 = Math.round((await fs.stat(out50)).size / 1024);
+    console.log(`Guardado countries-110m.geojson (${clean110.features.length} entidades, ${size110} KB)`);
+    console.log(`Guardado countries-50m.geojson (${clean50.features.length} entidades, ${size50} KB)`);
+  }
+
+  // Generar capa unificada optimizada (todas las 242 entidades e islas de 50m con simplificación Douglas-Peucker)
+  const atlasGeo = buildAtlasGeoJSON(clean50);
+  await fs.writeFile(outAtlas, JSON.stringify(atlasGeo));
+  const sizeAtlas = Math.round((await fs.stat(outAtlas)).size / 1024);
+  console.log(`Guardado countries-atlas.geojson (${atlasGeo.features.length} entidades, ${sizeAtlas} KB)`);
 
   // Generar índice ligero de países (sin geometrías) para búsqueda instantánea y catálogo
   const countriesIndex = clean50.features
@@ -520,10 +706,12 @@ async function main() {
   await fs.writeFile(outIndex, JSON.stringify(countriesIndex, null, 2));
   console.log(`Guardado countries-index.json (${countriesIndex.length} países/territorios)`);
 
-  await Promise.all([
-    downloadBinary(SOURCES.physicalTexture, path.join(TEXTURES_DIR, 'earth-physical.jpg')),
-    downloadBinary(SOURCES.topologyBump, path.join(TEXTURES_DIR, 'earth-topology.png')),
-  ]);
+  if (!localOnly) {
+    await Promise.all([
+      downloadBinary(SOURCES.physicalTexture, path.join(TEXTURES_DIR, 'earth-physical.jpg')),
+      downloadBinary(SOURCES.topologyBump, path.join(TEXTURES_DIR, 'earth-topology.png')),
+    ]);
+  }
 
   console.log('Preparación de datos geográficos completada con éxito.');
 }
