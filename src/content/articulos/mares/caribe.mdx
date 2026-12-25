@@ -1,0 +1,59 @@
+---
+title: "Mar Caribe"
+subtitle: "Cuenca marítima semicerrada del Atlántico occidental"
+category: "mares"
+slugName: "caribe"
+status: "En investigación"
+featureType: "Mar"
+continent: "América"
+region: "Caribe"
+coordinates:
+  lat: 15.3
+  lng: -75.0
+areaKm2: 2754000
+summary: "Mar tropical limitado por las Antillas Mayores y Menores, América Central y la costa septentrional de América del Sur. Ficha en proceso de redacción."
+historicalThemes:
+  - "Historia marítima"
+  - "Colonización europea"
+  - "Comercio y geopolítica"
+updatedAt: "2026"
+relatedPlaces:
+  - name: "Jamaica"
+    category: "paises"
+    slug: "jamaica"
+    relation: "Isla central de las Antillas Mayores"
+  - name: "México"
+    category: "paises"
+    slug: "mexico"
+    relation: "Litoral oriental en la península de Yucatán"
+---
+
+import ArticleMap from '@/components/mdx/ArticleMap.astro';
+import PlaceLink from '@/components/mdx/PlaceLink.astro';
+
+## Nota de investigación
+
+Este artículo se encuentra actualmente **en fase de investigación**. A continuación se presenta únicamente el encuadre geográfico básico y el esquema de trabajo previsto.
+
+<ArticleMap
+  title="Cuenca del mar Caribe"
+  caption="Localización del mar Caribe entre las Antillas, América Central y la costa norte de Sudamérica."
+  center={[-75.5, 16.0]}
+  scale={1250}
+  markers={[
+    { name: "Mar Caribe", lat: 15.2, lng: -75.5, kind: "region", labelOffset: [-30, 0] },
+    { name: "Jamaica", lat: 18.14, lng: -77.32, kind: "historic", labelOffset: [8, 4] },
+  ]}
+/>
+
+## Alcance geográfico preliminar
+
+El **mar Caribe** es un mar marginal del océano Atlántico que se comunica con el golfo de México a través del canal de Yucatán y con el océano Pacífico de forma artificial mediante el canal de Panamá. Alberga numerosas islas —entre ellas <PlaceLink category="paises" slug="jamaica">Jamaica</PlaceLink>— y algunas de las fosas oceánicas más profundas del Atlántico, como la fosa de las Caimán.
+
+## Líneas de investigación planificadas
+
+1. Geología de la placa del Caribe y batimetría principal.
+2. Navegación indígena precolombina entre las Antillas y Tierra Firme.
+3. Rutas comerciales coloniales, flotas de Indias y rivalidades imperiales.
+4. Impacto del canal de Panamá y geopolítica contemporánea de la cuenca.
+5. Compilación de bibliografía histórica y oceanográfica verificada.

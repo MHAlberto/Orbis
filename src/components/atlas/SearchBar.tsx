@@ -1,0 +1,202 @@
+import React, { useMemo, useRef, useState, useEffect } from 'react';
+import { Search, X } from 'lucide-react';
+import type { SelectedPlace } from '@/types/atlas';
+import { normalizeQuery } from '@/lib/atlas-utils';
+
+interface SearchBarProps {
+  places: SelectedPlace[];
+  onSelect: (place: SelectedPlace) => void;
+}
+
+export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const results = useMemo(() => {
+    const q = normalizeQuery(query);
+    if (!q) {
+      // Sugerencias iniciales: artículos publicados y en investigación + lugares clave
+      return places
+        .filter(
+          (p) =>
+            p.status === 'Publicado' ||
+            p.status === 'En investigación' ||
+            ['jamaica', 'mexico', 'caribe', 'creta', 'espana', 'nilo', 'andes'].includes(p.slug),
+        )
+        .slice(0, 7);
+    }
+
+    const scored = places
+      .map((place) => {
+        const nameNorm = normalizeQuery(place.name);
+        const capNorm = place.capital ? normalizeQuery(place.capital) : '';
+        const regNorm = normalizeQuery(place.region);
+        const typeNorm = normalizeQuery(place.featureType);
+
+        let score = 0;
+        if (nameNorm === q) score = 100;
+        else if (nameNorm.startsWith(q)) score = 80;
+        else if (nameNorm.includes(q)) score = 55;
+        else if (capNorm && capNorm.startsWith(q)) score = 50;
+        else if (capNorm && capNorm.includes(q)) score = 35;
+        else if (regNorm.includes(q) || typeNorm.includes(q)) score = 20;
+
+        if (score > 0 && place.status === 'Publicado') score += 12;
+        if (score > 0 && place.status === 'En investigación') score += 6;
+
+        return { place, score };
+      })
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score || a.place.name.localeCompare(b.place.name, 'es'))
+      .slice(0, 9)
+      .map((item) => item.place);
+
+    return scored;
+  }, [places, query]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const handleChoose = (place: SelectedPlace) => {
+    setQuery(place.name);
+    setOpen(false);
+    onSelect(place);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) {
+      setOpen(true);
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => Math.min(prev + 1, Math.max(0, results.length - 1)));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => Math.max(prev - 1, 0));
+    } else if (e.key === 'Enter' && results[activeIndex]) {
+      e.preventDefault();
+      handleChoose(results[activeIndex]);
+    } else if (e.key === 'Escape') {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div ref={containerRef} className="relative w-full max-w-sm">
+      <div className="relative flex items-center">
+        <Search
+          className="w-4 h-4 text-ink-subtle absolute left-3 pointer-events-none"
+          strokeWidth={1.75}
+        />
+        <input
+          type="text"
+          role="searchbox"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={handleKeyDown}
+          placeholder="Buscar país, mar, isla, río, cordillera..."
+          aria-label="Buscar lugar geográfico en el atlas"
+          className="w-full h-10 pl-9 pr-8 text-sm bg-white/95 backdrop-blur-sm border border-rule-strong rounded-md text-ink placeholder:text-ink-subtle shadow-xs focus:outline-none focus:border-accent transition-colors"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('');
+              setOpen(true);
+            }}
+            aria-label="Limpiar búsqueda"
+            className="absolute right-2.5 p-0.5 text-ink-subtle hover:text-ink transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute left-0 right-0 mt-1.5 bg-white border border-rule-strong rounded-md shadow-lg overflow-hidden z-30 animate-panel-in"
+        >
+          {!query && (
+            <div className="px-3 py-1.5 text-[11px] uppercase tracking-wider text-ink-subtle bg-paper-soft border-b border-rule">
+              Lugares destacados del atlas
+            </div>
+          )}
+
+          {results.length === 0 ? (
+            <div className="px-3.5 py-4 text-xs text-ink-muted">
+              No se encontraron lugares que coincidan con «{query}».
+            </div>
+          ) : (
+            <ul className="max-h-72 overflow-y-auto divide-y divide-rule/70">
+              {results.map((place, idx) => (
+                <li key={`${place.category}-${place.id}`}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={idx === activeIndex}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={() => handleChoose(place)}
+                    className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-colors ${
+                      idx === activeIndex ? 'bg-paper-soft' : 'bg-white hover:bg-paper-soft'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {place.iso2 ? (
+                        <span
+                          className={`fi fi-${place.iso2.toLowerCase()} orbis-flag text-sm`}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <span className="w-4 h-3 rounded-[2px] bg-paper-warm border border-rule-strong inline-block shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-ink truncate">
+                          {place.name}
+                        </p>
+                        <p className="text-[11px] text-ink-subtle truncate">
+                          {place.featureType} · {place.region}
+                          {place.capital ? ` · Capital: ${place.capital}` : ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    {place.status === 'Publicado' && (
+                      <span className="shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded bg-published-soft text-published border border-published/20">
+                        Publicado
+                      </span>
+                    )}
+                    {place.status === 'En investigación' && (
+                      <span className="shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded bg-progress-soft text-progress border border-progress/20">
+                        En curso
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { AtlasApp } from '@/components/atlas/AtlasApp';
+import { getAllArticleSummaries } from '@/lib/catalog';
+
+const articles = await getAllArticleSummaries();
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="Orbis — Atlas geográfico e histórico interactivo"
+  description="Explora la Tierra en 3D, consulta fronteras internacionales, accidentes geográficos e investigaciones históricas."
+  fullHeight={true}
+  activeNav="atlas"
+>
+  <AtlasApp client:only="react" articles={articles} baseUrl={baseUrl} />
+</BaseLayout>

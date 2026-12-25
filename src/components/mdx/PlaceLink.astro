@@ -1,0 +1,36 @@
+---
+import { getAllArticleSummaries } from '@/lib/catalog';
+import { withBase } from '@/lib/paths';
+
+interface Props {
+  category: string;
+  slug: string;
+  label?: string;
+}
+
+const { category, slug, label } = Astro.props;
+
+const articles = await getAllArticleSummaries();
+const match = articles.find((a) => a.category === category && a.slug === slug);
+
+const href = match
+  ? withBase(match.url)
+  : withBase(`/?lugar=${encodeURIComponent(slug)}`);
+
+const tooltip = match
+  ? `Ver ficha de ${label || match.title} (${match.status})`
+  : `Localizar ${label || slug} en el globo terráqueo (pendiente de investigación)`;
+---
+
+<a
+  href={href}
+  title={tooltip}
+  class="inline-flex items-baseline gap-1 text-accent underline decoration-accent/35 underline-offset-3 hover:decoration-accent transition-colors"
+>
+  <slot>{label || match?.title || slug}</slot>
+  {!match && (
+    <span class="font-sans text-[10px] no-underline text-ink-subtle" aria-hidden="true">
+      ↗
+    </span>
+  )}
+</a>

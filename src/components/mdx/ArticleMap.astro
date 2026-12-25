@@ -1,0 +1,166 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { geoMercator, geoPath, geoGraticule } from 'd3-geo';
+import type { CountryGeoCollection } from '@/types/atlas';
+
+interface Marker {
+  name: string;
+  lat: number;
+  lng: number;
+  kind?: 'capital' | 'peak' | 'historic' | 'region';
+  labelOffset?: [number, number];
+}
+
+interface Props {
+  title: string;
+  caption: string;
+  source?: string;
+  /** Código ISO-3 del país protagonista a resaltar */
+  highlightIso3?: string;
+  /** Centro del encuadre [lng, lat] */
+  center: [number, number];
+  /** Escala de proyección Mercator (p. ej. 2600 para Caribe, 9500 para Jamaica) */
+  scale?: number;
+  /** Marcadores puntuales etiquetados sobre el mapa */
+  markers?: Marker[];
+  /** Etiquetas de países vecinos visibles en el encuadre */
+  showNeighborLabels?: boolean;
+}
+
+const {
+  title,
+  caption,
+  source = 'Elaboración propia sobre cartografía de Natural Earth (escala 1:50 millones, dominio público).',
+  highlightIso3,
+  center,
+  scale = 2400,
+  markers = [],
+  showNeighborLabels = true,
+} = Astro.props;
+
+const geoPathFile = path.resolve(process.cwd(), 'public/data/countries-50m.geojson');
+const rawGeo = JSON.parse(fs.readFileSync(geoPathFile, 'utf-8')) as CountryGeoCollection;
+
+const width = 760;
+const height = 410;
+
+const projection = geoMercator()
+  .center(center)
+  .scale(scale)
+  .translate([width / 2, height / 2]);
+
+const pathGen = geoPath(projection);
+const graticulePath = pathGen(geoGraticule().step([2, 2])()) || '';
+
+const features = rawGeo.features.filter((f) => f.properties.iso3 !== 'ATA');
+
+const renderedCountries = features
+  .map((f) => {
+    const d = pathGen(f as never);
+    if (!d) return null;
+    const isHighlight = highlightIso3 && f.properties.iso3 === highlightIso3;
+    const centroid = projection([f.properties.lng, f.properties.lat]);
+    const inView =
+      centroid &&
+      centroid[0] > 32 &&
+      centroid[0] < width - 32 &&
+      centroid[1] > 24 &&
+      centroid[1] < height - 24;
+
+    return {
+      id: f.properties.id,
+      name: f.properties.name,
+      d,
+      isHighlight,
+      centroid: inView ? centroid : null,
+    };
+  })
+  .filter((item): item is NonNullable<typeof item> => item !== null);
+
+const projectedMarkers = markers
+  .map((m) => {
+    const pt = projection([m.lng, m.lat]);
+    if (!pt) return null;
+    return {
+      ...m,
+      x: pt[0],
+      y: pt[1],
+      dx: m.labelOffset?.[0] ?? 8,
+      dy: m.labelOffset?.[1] ?? -6,
+    };
+  })
+  .filter((m): m is NonNullable<typeof m> => m !== null);
+---
+
+<figure class="my-8 border border-rule bg-paper-soft/70 rounded-md overflow-hidden not-prose">
+  <div class="px-4 py-2.5 border-b border-rule bg-white flex items-center justify-between gap-2">
+    <span class="font-serif text-sm font-semibold text-ink">{title}</span>
+    <span class="text-[11px] uppercase tracking-wider text-ink-subtle font-sans">
+      Carta geográfica
+    </span>
+  </div>
+
+  <div class="bg-[#f2f6f9] relative">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      class="w-full h-auto block"
+      role="img"
+      aria-label={title}
+    >
+      <rect width={width} height={height} fill="#eef3f7" />
+      <path d={graticulePath} fill="none" stroke="#d9e3ec" stroke-width="0.7" />
+
+      {renderedCountries.map((country) => (
+        <path
+          d={country.d}
+          fill={country.isHighlight ? '#c9d9c8' : '#f7f5ef'}
+          stroke={country.isHighlight ? '#2d5a3c' : '#b7b2a6'}
+          stroke-width={country.isHighlight ? '1.35' : '0.75'}
+        />
+      ))}
+
+      {showNeighborLabels &&
+        renderedCountries
+          .filter((c) => c.centroid && !c.isHighlight)
+          .map((c) => (
+            <text
+              x={c.centroid![0]}
+              y={c.centroid![1]}
+              text-anchor="middle"
+              class="fill-[#6a665d] text-[10px] font-sans uppercase tracking-[0.08em] select-none"
+            >
+              {c.name}
+            </text>
+          ))}
+
+      {projectedMarkers.map((m) => (
+        <g transform={`translate(${m.x}, ${m.y})`}>
+          {m.kind === 'peak' ? (
+            <polygon points="0,-5 4.5,3.5 -4.5,3.5" fill="#1d3b58" stroke="#ffffff" stroke-width="1" />
+          ) : m.kind === 'capital' ? (
+            <>
+              <circle r="4.5" fill="#ffffff" stroke="#1d3b58" stroke-width="1.5" />
+              <circle r="2" fill="#1d3b58" />
+            </>
+          ) : (
+            <circle r="3.2" fill="#2d5a3c" stroke="#ffffff" stroke-width="1.1" />
+          )}
+          <text
+            x={m.dx}
+            y={m.dy}
+            class="fill-[#1a1917] text-[11px] font-sans font-medium"
+            style="paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round;"
+          >
+            {m.name}
+          </text>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <figcaption class="px-4 py-3 bg-white border-t border-rule text-xs font-sans text-ink-muted leading-relaxed">
+    <p class="text-ink">{caption}</p>
+    <p class="mt-1 text-ink-subtle">{source}</p>
+  </figcaption>
+</figure>

@@ -1,0 +1,291 @@
+---
+title: "Jamaica"
+subtitle: "Isla de las Antillas Mayores en el corazón del mar Caribe"
+category: "paises"
+slugName: "jamaica"
+status: "Publicado"
+featureType: "País"
+continent: "América"
+region: "Caribe"
+country: "Jamaica"
+iso2: "JM"
+iso3: "JAM"
+capital: "Kingston"
+officialName: "Jamaica"
+coordinates:
+  lat: 18.14
+  lng: -77.32
+areaKm2: 10991
+population: "≈ 2,8 millones de habitantes"
+languages: "Inglés (oficial), patois jamaicano"
+currency: "Dólar jamaicano (JMD)"
+independence: "6 de agosto de 1962 (del Reino Unido)"
+government: "Monarquía constitucional parlamentaria"
+summary: "Tercera mayor isla del mar Caribe y antigua encrucijada del mundo taíno, el Imperio español y el Imperio británico. Independiente desde 1962, Jamaica destaca por su geografía montañosa, su historia de resistencia cimarrona y su proyección cultural global."
+historicalThemes:
+  - "Pueblos originarios"
+  - "Colonización europea"
+  - "Esclavitud y cimarronaje"
+  - "Independencia"
+  - "Historia contemporánea"
+updatedAt: "2026"
+relatedPlaces:
+  - name: "Mar Caribe"
+    category: "mares"
+    slug: "caribe"
+    relation: "Cuenca marítima que rodea la isla"
+  - name: "Cuba"
+    category: "paises"
+    slug: "cuba"
+    relation: "Isla vecina a 150 km al norte"
+  - name: "Haití"
+    category: "paises"
+    slug: "haiti"
+    relation: "Territorio vecino a 160 km al este"
+  - name: "Reino Unido"
+    category: "paises"
+    slug: "reino-unido"
+    relation: "Antigua metrópoli colonial (1655–1962)"
+---
+
+import ArticleMap from '@/components/mdx/ArticleMap.astro';
+import Timeline from '@/components/mdx/Timeline.astro';
+import Figure from '@/components/mdx/Figure.astro';
+import PlaceLink from '@/components/mdx/PlaceLink.astro';
+
+## 1. Introducción
+
+**Jamaica** es un Estado insular soberano situado en el <PlaceLink category="mares" slug="caribe">mar Caribe</PlaceLink>, integrante del archipiélago de las Antillas Mayores. Con una superficie aproximada de 10 991 km², constituye la tercera isla más extensa del Caribe —después de <PlaceLink category="paises" slug="cuba">Cuba</PlaceLink> y La Española— y el mayor país anglófono de las Indias Occidentales.
+
+Su posición central en el mar Caribe, a unos 150 kilómetros al sur de Cuba y 160 kilómetros al oeste de <PlaceLink category="paises" slug="haiti">Haití</PlaceLink>, le otorgó un papel estratégico de primer orden desde la llegada de los navegantes europeos a finales del siglo XV. A lo largo de cinco siglos, Jamaica pasó de ser territorio habitado por el pueblo taíno (*Xaymaca*) a colonia española, núcleo de la economía azucarera esclavista británica, escenario de prolongadas luchas cimarronas y, desde 1962, república parlamentaria independiente en el seno de la Mancomunidad de Naciones (*Commonwealth*).
+
+<ArticleMap
+  title="Posición de Jamaica en las Antillas Mayores y el mar Caribe"
+  caption="Ubicación insular de Jamaica respecto a Cuba, Haití, República Dominicana, la península de Yucatán y América Central."
+  highlightIso3="JAM"
+  center={[-77.2, 18.4]}
+  scale={1750}
+  markers={[
+    { name: "Kingston", lat: 17.97, lng: -76.79, kind: "capital", labelOffset: [8, 12] },
+    { name: "Mar Caribe", lat: 15.6, lng: -75.8, kind: "region", labelOffset: [-25, 0] },
+  ]}
+/>
+
+## 2. Geografía física
+
+El territorio jamaicano se extiende aproximadamente 235 kilómetros de oeste a este y entre 35 y 82 kilómetros de norte a sur. Desde el punto de vista geomorfológico, la isla se organiza en tres grandes unidades de relieve:
+
+1. **Tierras altas interiores y cordilleras orientales:** Dominadas en el este por las **Montañas Azules** (*Blue Mountains*), que culminan en el **pico Blue Mountain** con **2 256 metros** de altitud. Sus laderas de barlovento reciben abundantes precipitaciones y albergan bosques nublados de gran biodiversidad.
+2. **Meseta caliza central y occidental:** Cubre cerca de dos tercios de la superficie insular. En el noroeste se desarrolla el notable paisaje kárstico de **Cockpit Country**, caracterizado por dolinas profundas, colinas cónicas, cavernas y drenaje subterráneo.
+3. **Llanuras costeras:** Estrechas y discontinuas en el litoral norte, y algo más amplias hacia el sur, donde se asientan las principales áreas urbanas y agrícolas, incluida la bahía natural de Kingston, protegida por la lengua de arena de Palisadoes.
+
+<ArticleMap
+  title="Relieve principal y asentamientos históricos de Jamaica"
+  caption="Distribución de la capital (Kingston), la antigua capital colonial (Spanish Town), Port Royal, Montego Bay, Morant Bay, Cockpit Country y el pico Blue Mountain."
+  highlightIso3="JAM"
+  center={[-77.28, 18.14]}
+  scale={13500}
+  showNeighborLabels={false}
+  markers={[
+    { name: "Kingston", lat: 17.97, lng: -76.79, kind: "capital", labelOffset: [8, 4] },
+    { name: "Spanish Town", lat: 17.99, lng: -76.96, kind: "historic", labelOffset: [-80, 14] },
+    { name: "Port Royal", lat: 17.93, lng: -76.84, kind: "historic", labelOffset: [-66, 15] },
+    { name: "Pico Blue Mountain (2 256 m)", lat: 18.05, lng: -76.58, kind: "peak", labelOffset: [-10, -10] },
+    { name: "Morant Bay", lat: 17.88, lng: -76.41, kind: "historic", labelOffset: [8, 6] },
+    { name: "Montego Bay", lat: 18.47, lng: -77.92, kind: "historic", labelOffset: [-30, -10] },
+    { name: "Cockpit Country", lat: 18.28, lng: -77.66, kind: "region", labelOffset: [8, 4] },
+  ]}
+/>
+
+El clima es tropical marítimo, moderado por los vientos alisios del noreste y por la altitud en el interior montañoso. La isla se encuentra dentro del cinturón de huracanes del Atlántico (especialmente entre junio y noviembre) y en una zona sísmicamente activa vinculada al límite entre la placa del Caribe y la placa norteamericana.
+
+<Figure
+  title="Perfil altitudinal esquemático oeste–este de Jamaica"
+  caption="Contraste entre las llanuras costeras, la meseta caliza kárstica del interior (Cockpit Country) y el macizo oriental de las Montañas Azules."
+  source="Síntesis didáctica basada en datos topográficos de Encyclopædia Britannica y del Servicio Geológico de Jamaica."
+>
+  <svg viewBox="0 0 720 190" class="w-full h-auto block" role="img" aria-label="Perfil altitudinal esquemático de Jamaica de oeste a este">
+    <line x1="40" y1="150" x2="680" y2="150" stroke="#9ea6ad" stroke-width="1" />
+    <line x1="40" y1="95" x2="680" y2="95" stroke="#e4e0d8" stroke-dasharray="4 4" stroke-width="1" />
+    <line x1="40" y1="40" x2="680" y2="40" stroke="#e4e0d8" stroke-dasharray="4 4" stroke-width="1" />
+    <path
+      d="M40,150 L75,146 L130,136 L195,112 L255,118 L315,108 L385,115 L455,126 L510,92 L560,34 L605,78 L645,134 L680,150 Z"
+      fill="#d7e2d6"
+      stroke="#2d5a3c"
+      stroke-width="1.6"
+    />
+    <text x="14" y="153" class="fill-[#6d6961] text-[10px] font-sans">0 m</text>
+    <text x="6" y="98" class="fill-[#6d6961] text-[10px] font-sans">1 100 m</text>
+    <text x="6" y="43" class="fill-[#6d6961] text-[10px] font-sans">2 256 m</text>
+    <text x="95" y="168" text-anchor="middle" class="fill-[#4d4a44] text-[10.5px] font-sans">Llanuras occidentales</text>
+    <text x="275" y="98" text-anchor="middle" class="fill-[#1a1917] text-[11px] font-sans font-medium">Meseta caliza y Cockpit Country</text>
+    <text x="560" y="24" text-anchor="middle" class="fill-[#1d3b58] text-[11px] font-sans font-semibold">Pico Blue Mountain (2 256 m)</text>
+    <text x="635" y="168" text-anchor="middle" class="fill-[#4d4a44] text-[10.5px] font-sans">Costa oriental</text>
+  </svg>
+</Figure>
+
+## 3. Pueblos originarios
+
+Antes del contacto europeo, la isla estuvo poblada por comunidades indígenas de filiación arawak procedentes del norte de América del Sur, que migraron progresivamente a través del arco antillano. Entre ellos destacaron los **taínos**, quienes denominaban a la isla ***Xaymaca***, topónimo usualmente traducido como «tierra de madera y agua» o «tierra de manantiales».
+
+Los taínos se organizaban en cacicazgos asentados preferentemente en zonas costeras y valles fértiles. Practicaban una agricultura sedentaria basada en la yuca (mandioca), el maíz, la batata y el algodón, complementada con la pesca y la recolección marina. Elaboraban cerámica, canoas talladas en troncos y objetos rituales vinculados a los *cemíes*. Tras el inicio de la colonización española a comienzos del siglo XVI, la población taína sufrió un colapso demográfico acelerado por las epidemias introducidas desde Europa, el trabajo forzado y la desarticulación de sus estructuras sociales.
+
+## 4. Historia antigua
+
+En el marco de la arqueología caribeña, el poblamiento prehispánico de Jamaica suele estudiarse a partir de sus fases cerámicas —como el estilo *Redware* (Ostionoide temprano, hacia el siglo VII d. C.) y la posterior tradición *Meillacan* / taína—. A diferencia de La Española o Puerto Rico, donde se han hallado plazas ceremoniales monumentales más extensas, las aldeas jamaicanas mantuvieron escalas más modestas, aunque plenamente integradas en las redes de navegación, intercambio y parentesco de las Antillas Mayores.
+
+## 5. Conquistas y colonización
+
+### Periodo español (1494–1655)
+
+Cristóbal Colón arribó a la costa norte de Jamaica en mayo de **1494**, durante su segundo viaje a América, y volvió a permanecer en la isla entre 1503 y 1504 tras el naufragio de sus naves en el cuarto viaje. La ocupación española efectiva comenzó en **1509** bajo el mando de Juan de Esquivel, quien fundó **Sevilla la Nueva** en la costa norte. En **1534** la capital se trasladó hacia el interior meridional, a **Villa de la Vega** (actual **Spanish Town**).
+
+Para la Corona española, Jamaica fue principalmente un enclave de abastecimiento ganadero y agrícola con escasa extracción minera y población europea reducida. Ante la drástica disminución de la población indígena, los colonizadores comenzaron a introducir personas africanas esclavizadas.
+
+### Dominio británico y economía de plantación (1655–1838)
+
+En **1655**, una expedición inglesa enviada por Oliver Cromwell y comandada por el almirante William Penn y el general Robert Venables capturó la isla tras fracasar en su intento de tomar Santo Domingo. España reconoció formalmente la soberanía inglesa sobre Jamaica mediante el **Tratado de Madrid de 1670**.
+
+Durante la segunda mitad del siglo XVII, **Port Royal** se convirtió en un próspero puerto comercial y base de corsarios y bucaneros hasta que un devastador terremoto y tsunami destruyó gran parte de la ciudad el **7 de junio de 1692**, impulsando el crecimiento de Kingston al otro lado de la bahía.
+
+En el siglo XVIII, Jamaica se transformó en una de las colonias azucareras más rentables del Imperio británico. Este auge descansó sobre la trata transatlántica y el trabajo forzado de cientos de miles de africanos esclavizados en plantaciones de caña de azúcar. Al mismo tiempo, la isla fue escenario de una resistencia constante que dio origen a las comunidades libres de **cimarrones** (*Maroons*) en las Montañas Azules y Cockpit Country.
+
+## 6. Guerras y conflictos
+
+La historia colonial de Jamaica estuvo marcada por conflictos militares internos y luchas antiesclavistas de gran alcance:
+
+- **Guerras Cimarronas:** Los descendientes de africanos que escaparon durante la transición de 1655 y de las plantaciones británicas sostuvieron una guerra de guerrillas altamente eficaz en el interior montañoso. La **Primera Guerra Cimarrona** culminó con los tratados de **1739** (firmados con líderes como Cudjoe en el oeste y Quao en el este, asociados también a la figura histórica de **Nanny of the Maroons**), que reconocieron la libertad y tierras autónomas de varias comunidades. Una **Segunda Guerra Cimarrona** estalló entre 1795 y 1796 en Trelawny Town.
+- **Rebelión de Tacky (1760):** Uno de los mayores levantamientos de esclavizados del siglo XVIII en el Caribe británico, iniciado en la parroquia de Saint Mary.
+- **Guerra Bautista o Rebelión de Navidad (1831–1832):** Encabezada por el predicador bautista **Samuel Sharpe**, movilizó a decenas de miles de trabajadores esclavizados en el oeste de la isla. Aunque fue reprimida con severidad, aceleró decisivamente el debate parlamentario británico que condujo a la Ley de Abolición de la Esclavitud de 1833 (vigente desde 1834, con emancipación plena el **1 de agosto de 1838** tras el periodo de «aprendizaje»).
+- **Rebelión de Morant Bay (octubre de 1865):** Desencadenada por la pobreza rural, los altos impuestos y la falta de acceso a la tierra y la justicia tras la emancipación. Liderada por el diácono **Paul Bogle**, fue reprimida violentamente bajo la ley marcial declarada por el gobernador Edward John Eyre, con cientos de ejecuciones —incluida la del político George William Gordon—. Como consecuencia directa, la Asamblea de Jamaica renunció a sus privilegios legislativos y en **1866** la isla pasó a ser una **Colonia de la Corona** administrada directamente desde Londres.
+
+<Timeline
+  title="Hitos fundamentales de la historia de Jamaica"
+  events={[
+    {
+      period: "Siglos VII–XV",
+      title: "Poblamiento arawak y sociedad taína",
+      description: "Consolidación de comunidades taínas en Xaymaca, dedicadas a la agricultura de la yuca, la pesca y la navegación interinsular.",
+    },
+    {
+      period: "1494 y 1509",
+      title: "Llegada de Colón y colonización española",
+      description: "Cristóbal Colón alcanza la isla en 1494; en 1509 se funda Sevilla la Nueva y en 1534 la capital se traslada a Villa de la Vega (Spanish Town).",
+    },
+    {
+      period: "1655–1670",
+      title: "Conquista inglesa y Tratado de Madrid",
+      description: "Fuerzas inglesas toman la isla en 1655; España cede formalmente la soberanía en 1670. Se inicia la expansión de las plantaciones azucareras.",
+    },
+    {
+      period: "1692",
+      title: "Terremoto de Port Royal",
+      description: "Un seísmo destruye gran parte del puerto comercial de Port Royal y favorece la consolidación urbana de Kingston.",
+    },
+    {
+      period: "1739",
+      title: "Tratados con las comunidades cimarronas",
+      description: "Tras la Primera Guerra Cimarrona, las autoridades británicas reconocen la libertad y autonomía territorial de los cimarrones de Barlovento y Sotavento.",
+    },
+    {
+      period: "1831–1838",
+      title: "Rebelión de Navidad y abolición de la esclavitud",
+      description: "El levantamiento liderado por Samuel Sharpe precede a la abolición legal de 1834 y a la emancipación plena el 1 de agosto de 1838.",
+    },
+    {
+      period: "1865–1866",
+      title: "Rebelión de Morant Bay y Colonia de la Corona",
+      description: "La protesta encabezada por Paul Bogle es reprimida por el gobernador Eyre; en 1866 Londres implanta el gobierno directo.",
+    },
+    {
+      period: "1938–1944",
+      title: "Huelgas obreras y sufragio universal",
+      description: "Las protestas laborales de 1938 dan origen a los partidos modernos (PNP y JLP) y conducen a la Constitución de 1944 con sufragio universal adulto.",
+    },
+    {
+      period: "6 de agosto de 1962",
+      title: "Independencia de Jamaica",
+      description: "Jamaica accede a la soberanía plena tras retirarse de la Federación de las Indias Occidentales; Alexander Bustamante asume como primer ministro.",
+    },
+  ]}
+/>
+
+## 7. Independencia
+
+Durante las primeras décadas del siglo XX, las penurias económicas de la Gran Depresión y la organización del movimiento obrero impulsaron una profunda transformación política. En **1938**, una oleada de huelgas y protestas en todo el Caribe británico catalizó en Jamaica la creación de sindicatos y de los dos grandes partidos que han estructurado su vida democrática: el **Partido Nacional del Pueblo (PNP)**, fundado por **Norman Manley**, y el **Partido Laborista de Jamaica (JLP)**, fundado por **Alexander Bustamante**. Paralelamente, las ideas panafricanistas de **Marcus Garvey** (nacido en Saint Ann’s Bay en 1887) dejaron una profunda impronta en la conciencia nacional.
+
+En **1944** se adoptó una nueva constitución que instauró el sufragio universal adulto y una Cámara de Representantes elegida por voto popular. Entre 1958 y 1962 Jamaica integró la breve **Federación de las Indias Occidentales**, pero en el referéndum de septiembre de **1961** el electorado votó mayoritariamente a favor de retirarse de la federación y procurar la independencia por separado.
+
+El **6 de agosto de 1962**, Jamaica obtuvo oficialmente su independencia del <PlaceLink category="paises" slug="reino-unido">Reino Unido</PlaceLink>, convirtiéndose en Estado soberano con **Sir Alexander Bustamante** como primer ministro.
+
+## 8. Historia contemporánea
+
+Desde 1962, Jamaica ha mantenido un sistema democrático bipartidista ininterrumpido, con alternancias periódicas entre el JLP y el PNP. Durante la década de 1970, bajo los gobiernos de Michael Manley (PNP), el país promovió reformas sociales y una política exterior de no alineamiento en el contexto de la Guerra Fría, en medio de fuertes tensiones económicas derivadas de la crisis petrolera internacional y la polarización política interna.
+
+A partir de la década de 1980, con el gobierno de Edward Seaga (JLP) y administraciones posteriores de ambos partidos, Jamaica emprendió procesos de apertura comercial, estabilización macroeconómica y acuerdos con organismos financieros internacionales. En el siglo XXI, el país ha buscado reducir su elevada deuda pública, modernizar infraestructuras portuarias y turísticas y debatir reformas constitucionales orientadas a una eventual transición hacia una república parlamentaria.
+
+## 9. Organización política
+
+Jamaica es una **monarquía constitucional parlamentaria** basada en el modelo de Westminster. El jefe de Estado es el monarca británico, representado localmente por un **Gobernador General** designado por recomendación del primer ministro. El poder ejecutivo recae efectivamente en el **Primer Ministro** y su gabinete, responsables ante el Parlamento.
+
+El Parlamento es bicameral y está integrado por:
+
+- **Cámara de Representantes:** 63 miembros elegidos por voto popular en circunscripciones uninominales para un mandato de hasta cinco años.
+- **Senado:** 21 miembros nombrados por el Gobernador General (13 a propuesta del primer ministro y 8 a propuesta del líder de la oposición).
+
+Territorialmente, el país se divide en **14 parroquias** (*parishes*), agrupadas tradicionalmente —sin funciones administrativas actuales— en tres condados históricos: **Cornwall** (oeste), **Middlesex** (centro) y **Surrey** (este).
+
+| Condado histórico | Parroquias incluidas | Principales centros urbanos |
+| --- | --- | --- |
+| **Surrey** (este) | Kingston, Saint Andrew, Portland, Saint Thomas | Kingston, Port Antonio, Morant Bay |
+| **Middlesex** (centro) | Saint Catherine, Clarendon, Manchester, Saint Ann, Saint Mary | Spanish Town, Portmore, Mandeville, Ocho Rios |
+| **Cornwall** (oeste) | Saint Elizabeth, Trelawny, Saint James, Hanover, Westmoreland | Montego Bay, Savanna-la-Mar, Negril |
+
+## 10. Economía
+
+La economía jamaicana está orientada principalmente hacia el **sector servicios**, que representa la mayor parte del producto interno bruto y del empleo. Sus pilares fundamentales son:
+
+- **Turismo:** Destino principal en costas como Montego Bay, Ocho Rios y Negril, fuente primordial de divisas.
+- **Remesas:** Los envíos de la numerosa diáspora jamaicana en Estados Unidos, el Reino Unido y Canadá constituyen un ingreso externo de enorme peso estructural.
+- **Minería:** Históricamente, Jamaica ha sido uno de los principales productores mundiales de **bauxita** y alúmina, aunque su peso relativo ha fluctuado según los precios internacionales y los costos energéticos.
+- **Agricultura e industria alimentaria:** Cultivo de caña de azúcar, banano, cítricos, especias y el célebre **café Blue Mountain**, cultivado en las laderas húmedas de las Montañas Azules.
+
+La economía enfrenta vulnerabilidades propias de los pequeños Estados insulares en desarrollo, como la dependencia de las importaciones energéticas y la exposición a huracanes tropicales.
+
+## 11. Demografía
+
+Jamaica cuenta con una población aproximada de **2,8 millones de habitantes**, concentrada especialmente en el área metropolitana de Kingston–Saint Andrew y el cercano núcleo urbano de Portmore. La población es mayoritariamente afrodescendiente —heredera de las poblaciones africanas trasladadas durante el periodo colonial—, junto con comunidades mestizas y minorías de origen indio, chino, europeo y levantino.
+
+El **inglés** es el idioma oficial utilizado en la administración, la educación y los medios formales, mientras que el **patois jamaicano** (*Jamaican Patois*), una lengua criolla de base léxica inglesa con sustrato de lenguas de África occidental, es la lengua vehicular cotidiana y un rasgo central de la identidad nacional.
+
+## 12. Cultura
+
+A pesar de su reducido tamaño geográfico y demográfico, Jamaica posee una influencia cultural desproporcionadamente amplia en el panorama mundial:
+
+- **Música:** En la segunda mitad del siglo XX surgieron en Kingston géneros como el **ska**, el **rocksteady**, el **reggae**, el **dub** y el **dancehall**, con figuras emblemáticas como Bob Marley, Jimmy Cliff, Toots Hibbert y Lee «Scratch» Perry. En **2018**, la UNESCO inscribió la música *reggae* de Jamaica en la Lista Representativa del Patrimonio Cultural Inmaterial de la Humanidad.
+- **Espiritualidad e identidad:** El movimiento **rastafari**, surgido en Jamaica en la década de 1930 en torno a la figura del emperador Haile Selassie I de Etiopía y a las ideas de reivindicación africana, influyó profundamente en la estética, el lenguaje y la música del país.
+- **Literatura y artes:** Destacan escritores como Claude McKay, Louise Bennett-Coverley (impulsora del reconocimiento literario del patois), Olive Senior y Marlon James.
+- **Deporte:** Jamaica es una potencia internacional en atletismo de velocidad, además de mantener una fuerte tradición en el críquet dentro de la selección regional de las Indias Occidentales.
+
+## 13. Relaciones internacionales
+
+Jamaica es miembro fundador de la **Comunidad del Caribe (CARICOM)**, integrante de la **Mancomunidad de Naciones**, de las **Naciones Unidas** (desde 1962) y de la **Organización de los Estados Americanos (OEA)**. Asimismo, Kingston es sede de la **Autoridad Internacional de los Fondos Marinos** (*International Seabed Authority*), organismo establecido en virtud de la Convención de las Naciones Unidas sobre el Derecho del Mar (firmada en Montego Bay en **1982**).
+
+Sus vínculos diplomáticos y económicos más estrechos se articulan con los países del Caribe anglófono, Estados Unidos, Canadá, el Reino Unido y América Latina, además de participar activamente en foros de pequeños Estados insulares frente al cambio climático.
+
+## 14. Curiosidades
+
+- **Patrimonio Mundial mixto:** El Parque Nacional de las **Montañas Azules y de John Crow** fue inscrito en **2015** por la UNESCO como sitio mixto (natural y cultural), al combinar un ecosistema de bosque montano con el legado histórico de los senderos y refugios cimarrones.
+- **Bandera nacional:** La bandera adoptada en 1962 (negro, verde y dorado en aspa) es una de las pocas banderas nacionales soberanas del mundo que no contiene los colores rojo, blanco ni azul.
+- **Convención del Mar:** El tratado jurídico internacional que regula los océanos del planeta, la Convención de las Naciones Unidas sobre el Derecho del Mar (CONVEMAR), fue abierto a la firma en Montego Bay el 10 de diciembre de 1982.
+
+## 15. Bibliografía y fuentes
+
+- Black, Clinton V. *History of Jamaica*. Londres: Collins, 1958 (y ediciones revisadas posteriores).
+- Campbell, Mavis C. *The Maroons of Jamaica, 1655–1796: A History of Resistance, Collaboration and Betrayal*. Granby (MA): Bergin & Garvey, 1988.
+- Heuman, Gad. *"The Killing Time": The Morant Bay Rebellion in Jamaica*. Knoxville: University of Tennessee Press / Londres: Macmillan, 1994.
+- Higman, B. W. *A Concise History of the Caribbean*. Cambridge: Cambridge University Press, 2011.
+- Morgan, Kenneth. *A Concise History of Jamaica*. Cambridge: Cambridge University Press, 2023.
+- Rouse, Irving. *The Tainos: Rise and Decline of the People Who Greeted Columbus*. New Haven: Yale University Press, 1992.
+- Encyclopædia Britannica. «Jamaica». Datos geográficos, físicos e históricos de referencia.
+- UNESCO World Heritage Centre. *Blue and John Crow Mountains* (inscripción de 2015) y *Reggae music of Jamaica* (Patrimonio Cultural Inmaterial, 2018).

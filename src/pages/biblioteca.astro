@@ -1,0 +1,78 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { LibraryExplorer } from '@/components/library/LibraryExplorer';
+import { getAllArticleSummaries } from '@/lib/catalog';
+import { GEOGRAPHIC_FEATURES } from '@/data/geographic-features';
+import type { ArticleSummary } from '@/types/atlas';
+
+const mdxArticles = await getAllArticleSummaries();
+const baseUrl = import.meta.env.BASE_URL;
+
+// Complementar con una selección representativa de accidentes geográficos pendientes
+// para que todos los filtros geográficos (continente, región, accidente) sean explorables.
+const existingKeys = new Set(mdxArticles.map((a) => `${a.category}:${a.slug}`));
+const curatedPendingSlugs = new Set([
+  'atlantico',
+  'mediterraneo',
+  'gibraltar',
+  'andes',
+  'himalaya',
+  'sahara',
+  'nilo',
+  'amazonas',
+  'titicaca',
+  'panama',
+  'suez',
+  'iberica',
+  'galapagos',
+  'golfo-mexico',
+  'mexico',
+]);
+
+const pendingFromAtlas: ArticleSummary[] = GEOGRAPHIC_FEATURES.filter(
+  (f) => curatedPendingSlugs.has(f.slug) && !existingKeys.has(`${f.category}:${f.slug}`),
+).map((f) => ({
+  id: f.id,
+  slug: f.slug,
+  category: f.category,
+  url: '',
+  title: f.name,
+  summary: f.summary || 'Lugar catalogado en Orbis, pendiente de investigación histórica y geográfica.',
+  status: 'Pendiente',
+  featureType: f.featureType,
+  continent: f.continent,
+  region: f.region,
+  country: f.country,
+  iso2: f.iso2,
+  iso3: f.iso3,
+  capital: f.capital,
+  lat: f.lat,
+  lng: f.lng,
+  historicalThemes: [],
+}));
+
+const allEntries: ArticleSummary[] = [...mdxArticles, ...pendingFromAtlas];
+---
+
+<BaseLayout
+  title="Biblioteca de investigaciones — Orbis"
+  description="Consulta todas las investigaciones publicadas, en progreso y pendientes del atlas Orbis."
+  activeNav="biblioteca"
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16">
+    <header class="max-w-2xl mb-10">
+      <p class="text-xs uppercase tracking-widest text-ink-subtle font-medium mb-2">
+        Archivo de Orbis
+      </p>
+      <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink tracking-tight">
+        Biblioteca de investigaciones
+      </h1>
+      <p class="font-serif text-base text-ink-muted mt-3 leading-relaxed">
+        Índice general de países y accidentes geográficos documentados en el atlas. Filtra por
+        continente, país, región, tipo de accidente geográfico, tema histórico o estado de avance.
+      </p>
+    </header>
+
+    <LibraryExplorer client:load entries={allEntries} baseUrl={baseUrl} />
+  </div>
+</BaseLayout>

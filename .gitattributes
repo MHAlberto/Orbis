@@ -1,0 +1,5 @@
+# Configuración de GitHub Linguist para estadísticas precisas de lenguajes (TypeScript, Astro, CSS, JS)
+public/data/** linguist-vendored
+public/textures/** binary
+package-lock.json linguist-generated=true
+*.geojson linguist-vendored
