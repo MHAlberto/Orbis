@@ -1,6 +1,6 @@
 ---
 title: "Jamaica"
-subtitle: "Isla de las Antillas Mayores en el corazón del mar Caribe"
+subtitle: "Geografía, historia, poder e identidad de una encrucijada caribeña"
 category: "paises"
 slugName: "jamaica"
 status: "Publicado"
@@ -13,22 +13,24 @@ iso3: "JAM"
 capital: "Kingston"
 officialName: "Jamaica"
 coordinates:
-  lat: 18.14
-  lng: -77.32
-areaKm2: 10991
-population: "≈ 2,8 millones de habitantes"
-languages: "Inglés (oficial), patois jamaicano"
-currency: "Dólar jamaicano (JMD)"
+  lat: 18.15
+  lng: -77.30
+areaKm2: 10967
+population: "2.774.538 hab. (censo 2022) · 2,76 mill. (proy. 2026)"
+languages: "Inglés (oficial); patois jamaicano"
+currency: "Dólar jamaicano (JMD; J$)"
 independence: "6 de agosto de 1962 (del Reino Unido)"
-government: "Monarquía constitucional parlamentaria"
-summary: "Tercera mayor isla del mar Caribe y antigua encrucijada del mundo taíno, el Imperio español y el Imperio británico. Independiente desde 1962, Jamaica destaca por su geografía montañosa, su historia de resistencia cimarrona y su proyección cultural global."
+government: "Monarquía constitucional parlamentaria unitaria"
+summary: "Tercera isla más extensa del mar Caribe y el Estado independiente de habla inglesa más poblado de la región. Análisis integral de su geografía física y humana, historia, conflictos, sistema político, geopolítica, economía, cultura, ciencia, medio ambiente y perspectivas al cierre de 2026."
 historicalThemes:
   - "Pueblos originarios"
   - "Colonización europea"
   - "Esclavitud y cimarronaje"
+  - "Guerras y conflictos"
   - "Independencia"
+  - "Geopolítica y comercio"
   - "Historia contemporánea"
-updatedAt: "2026"
+updatedAt: "25 de diciembre de 2026"
 relatedPlaces:
   - name: "Mar Caribe"
     category: "mares"
@@ -37,51 +39,96 @@ relatedPlaces:
   - name: "Cuba"
     category: "paises"
     slug: "cuba"
-    relation: "Isla vecina a 150 km al norte"
+    relation: "Vecino a 145 km al norte; frontera marítima de 1994"
   - name: "Haití"
     category: "paises"
     slug: "haiti"
-    relation: "Territorio vecino a 160 km al este"
+    relation: "Vecino a 160 km al este en el Canal de Jamaica y la falla Enriquillo-Plantain Garden"
   - name: "Reino Unido"
     category: "paises"
     slug: "reino-unido"
-    relation: "Antigua metrópoli colonial (1655–1962)"
+    relation: "Antigua potencia colonial (1655–1962), debate republicano y reparaciones"
+  - name: "España"
+    category: "paises"
+    slug: "espana"
+    relation: "Primera potencia colonial (1494–1655), fundadora de Sevilla la Nueva y Villa de la Vega"
+  - name: "Colombia"
+    category: "paises"
+    slug: "colombia"
+    relation: "Tratado marítimo de 1993 y Área de Régimen Conjunto"
+  - name: "Estados Unidos"
+    category: "paises"
+    slug: "estados-unidos"
+    relation: "Principal socio comercial, destino del 73 % de la diáspora y firmante del SOFA de 2026"
+  - name: "Montañas Azules"
+    category: "cordilleras"
+    slug: "montanas-azules"
+    relation: "Macizo oriental (pico Blue Mountain, 2.256 m), Patrimonio Mundial UNESCO"
 ---
 
 import ArticleMap from '@/components/mdx/ArticleMap.astro';
-import Timeline from '@/components/mdx/Timeline.astro';
 import Figure from '@/components/mdx/Figure.astro';
 import PlaceLink from '@/components/mdx/PlaceLink.astro';
 
+> **Fecha de corte de la investigación:** 25 de diciembre de 2026.
+
 ## 1. Introducción
 
-**Jamaica** es un Estado insular soberano situado en el <PlaceLink category="mares" slug="caribe">mar Caribe</PlaceLink>, integrante del archipiélago de las Antillas Mayores. Con una superficie aproximada de 10 991 km², constituye la tercera isla más extensa del Caribe —después de <PlaceLink category="paises" slug="cuba">Cuba</PlaceLink> y La Española— y el mayor país anglófono de las Indias Occidentales.
+**Jamaica** es la tercera isla más extensa del <PlaceLink category="mares" slug="caribe">mar Caribe</PlaceLink> —después de <PlaceLink category="paises" slug="cuba">Cuba</PlaceLink> y La Española— y el Estado independiente de habla inglesa más poblado de la región, con 2.774.538 habitantes censados en 2022 y una proyección demográfica de 2,76 millones en 2026. Ubicada en el centro geográfico de la cuenca caribeña, a 145 kilómetros al sur de Cuba y 160 kilómetros al oeste de <PlaceLink category="paises" slug="haiti">Haití</PlaceLink>, la isla encierra una notable paradoja histórica y contemporánea: un territorio compacto de 10.967 kilómetros cuadrados de superficie terrestre parroquial (en torno a 10.990 km² incluyendo cayos y aguas interiores en referencias geográficas generales) cuya proyección cultural, diplomática y simbólica supera ampliamente su escala demográfica y económica. Desde la conformación del sistema atlántico de plantación azucarera y las guerras de resistencia cimarrona en los siglos XVII y XVIII hasta el surgimiento del panafricanismo moderno, la espiritualidad rastafari y la expansión planetaria del reggae, Jamaica ha actuado como un laboratorio clave del mundo poscolonial.
 
-Su posición central en el mar Caribe, a unos 150 kilómetros al sur de Cuba y 160 kilómetros al oeste de <PlaceLink category="paises" slug="haiti">Haití</PlaceLink>, le otorgó un papel estratégico de primer orden desde la llegada de los navegantes europeos a finales del siglo XV. A lo largo de cinco siglos, Jamaica pasó de ser territorio habitado por el pueblo taíno (*Xaymaca*) a colonia española, núcleo de la economía azucarera esclavista británica, escenario de prolongadas luchas cimarronas y, desde 1962, república parlamentaria independiente en el seno de la Mancomunidad de Naciones (*Commonwealth*).
+Comprender Jamaica permite analizar en detalle las tensiones estructurales del Caribe y de los pequeños Estados insulares en el siglo XXI. En el ámbito macroeconómico, el país protagonizó entre 2012 y 2024 una de las consolidaciones fiscales más sobresalientes a escala internacional al reducir su deuda pública del 140 % al 62,5 % del producto interno bruto (PIB), mientras llevaba el desempleo (3,3 % en abril–julio de 2025) y la pobreza nacional (7,8 % en 2024) a mínimos históricos en más de tres décadas. Sin embargo, esa trayectoria enfrentó una prueba extrema el 28 de octubre de 2025, cuando el huracán Melissa —un ciclón de categoría 5 con vientos sostenidos de hasta 305 km/h— azotó el occidente de la isla, causando daños estimados por reportes secundarios entre 8.800 millones y cerca de 10.000 millones de dólares estadounidenses (más del 40 % del PIB anual) y exponiendo la vulnerabilidad existencial del país frente al cambio climático.
+
+Lo que distingue a Jamaica de sus vecinos antillanos es una combinación particular de herencias imperiales, relieve montañoso e institucionalidad política. A diferencia de Cuba, República Dominicana y Puerto Rico —marcados por siglos de colonización hispana—, Jamaica pasó en 1655 del dominio español al inglés y se convirtió en la única colonia británica de las Antillas Mayores. Frente a Haití, con el que comparte la falla tectónica Enriquillo-Plantain Garden y una profunda matriz africana, Jamaica ha mantenido desde su independencia en 1962 una democracia parlamentaria bipartidista ininterrumpida, con diecinueve elecciones generales desde la introducción del sufragio universal adulto en 1944, aunque atravesada históricamente por la violencia política clientelar y criminal. Y a diferencia de vecinos anglófonos como Barbados —que adoptó la forma republicana en 2021 sin referéndum—, Jamaica seguía siendo al cierre de 2026 una monarquía constitucional bajo el rey Carlos III, inmersa en un intenso debate jurídico sobre la reforma constitucional, el reemplazo del Consejo Privado británico por la Corte Caribeña de Justicia y las reparaciones por la esclavitud.
+
+## 2. Ficha general
+
+| Indicador | Dato | Año y fuente |
+| --- | --- | --- |
+| **Nombre oficial** | Jamaica | 2026; Constitución de Jamaica de 1962 |
+| **Capital** | Kingston | 2026; Gobierno de Jamaica |
+| **Continente y región geográfica** | América (América del Norte / Caribe, Antillas Mayores) | 2026; clasificación geográfica estándar |
+| **Superficie territorial** | 10.967 km² (suma terrestre censal de las 14 parroquias); ~10.990–10.991 km² en referencias geográficas generales | 2022–2026; STATIN vía CityPopulation / compilaciones geográficas |
+| **Población** | 2.774.538 habitantes (censo); 2,76 millones (estimación FMI) | Censo 2022 (publicado oct. 2025, STATIN); proyección 2026 (FMI) |
+| **Densidad demográfica** | 253,0 hab./km² | 2022; calculada sobre censo STATIN y 10.967 km² |
+| **Idiomas oficiales** | Inglés (oficial); el patois jamaicano (*Jamaican Patois*) es la lengua criolla mayoritaria, sin estatus cooficial | 2026; normativa constitucional / CIA World Factbook |
+| **Moneda** | Dólar jamaicano (JMD; J$) | 2025–2026; promedio 2025: 159,1 JMD por USD (Qoovee) |
+| **Gentilicio** | Jamaicano, jamaicana (también jamaiquino, jamaiquina) | Uso general en español |
+| **Forma de gobierno** | Monarquía constitucional parlamentaria unitaria (reino de la Mancomunidad) | 2026; Constitución de 1962 |
+| **Jefe de Estado y Jefe de Gobierno** | Jefe de Estado: Rey Carlos III (representado por el Gobernador General, Sir Patrick Allen). Jefe de Gobierno: Primer Ministro Andrew Holness (JLP) | 2026 (reelegido el 3 de septiembre de 2025); JIS / UIP |
+| **Fecha de independencia** | 6 de agosto de 1962 (del Reino Unido) | Histórico; instrumentos de independencia |
+| **Producto interno bruto nominal** | US$ 23,91 mil millones (proyección 2026); US$ 22,01 mil millones (2024) y US$ 23,14 mil millones (2025) | 2024–2026; FMI DataMapper y DebtHub CPDC |
+| **PIB per cápita** | US$ 8.670 nominales / US$ 14.150 PPA (proyección 2026); US$ 7.888 (2025, FMI) | 2025–2026; FMI DataMapper y revisión FMI 2026 |
+| **Índice de Desarrollo Humano (IDH)** | 0,720 (puesto 117, «Desarrollo humano alto»; IDH ajustado por desigualdad: 0,590) | Informe PNUD 2025 (datos 2023); compilación posterior 2026 vía OWID: 0,730 (puesto 116) |
+| **Esperanza de vida al nacer** | 71,5 años (71,48 años) | Informe PNUD 2025 (datos 2023) |
+
+## 3. Geografía física
+
+Jamaica se localiza alrededor de los 18°15′ de latitud norte y 77°30′ de longitud oeste, en el corazón del mar Caribe. La isla principal mide aproximadamente 235 kilómetros de este a oeste (hasta 248 km en algunas mediciones costeras) y varía entre 35 y 82 kilómetros de norte a sur, con una línea de costa de 1.022 kilómetros. Al constituir un Estado insular y archipelágico —condición formalizada en la *Maritime Areas Act* de 1996 bajo la Convención de las Naciones Unidas sobre el Derecho del Mar (CONVEMAR), con una relación agua-tierra de 2,00 a 1—, Jamaica no posee fronteras terrestres. Sus espacios marítimos la rodean de vecinos cercanos: Cuba al norte (a 145 km), Haití al este (a 160 km), las Islas Caimán (territorio británico de ultramar) al noroeste, <PlaceLink category="paises" slug="colombia">Colombia</PlaceLink> al sur, <PlaceLink category="paises" slug="honduras">Honduras</PlaceLink> al suroeste y <PlaceLink category="paises" slug="estados-unidos">Estados Unidos</PlaceLink> al noreste. Sin contar la zona compartida con Colombia, su Zona Económica Exclusiva (ZEE) abarca unas 52.826 millas náuticas cuadradas, más de dieciocho veces la extensión terrestre de la isla.
 
 <ArticleMap
   title="Posición de Jamaica en las Antillas Mayores y el mar Caribe"
-  caption="Ubicación insular de Jamaica respecto a Cuba, Haití, República Dominicana, la península de Yucatán y América Central."
+  caption="Ubicación insular de Jamaica respecto a Cuba, Haití, República Dominicana, la península de Yucatán, América Central y el mar Caribe."
   highlightIso3="JAM"
   center={[-77.2, 18.4]}
   scale={1750}
   markers={[
     { name: "Kingston", lat: 17.97, lng: -76.79, kind: "capital", labelOffset: [8, 12] },
+    { name: "Canal de Jamaica", lat: 18.2, lng: -75.3, kind: "region", labelOffset: [-34, -8] },
     { name: "Mar Caribe", lat: 15.6, lng: -75.8, kind: "region", labelOffset: [-25, 0] },
   ]}
 />
 
-## 2. Geografía física
+El archipiélago jamaicano comprende, además de la isla principal, varios cayos e islotes coralinos clave para la pesca y las líneas de base marítimas. Destacan los <PlaceLink category="archipielagos" slug="cayos-morant">Cayos Morant</PlaceLink> (cuatro islotes situados sobre un banco en media luna a 51–55 kilómetros al sureste de Morant Point), los <PlaceLink category="archipielagos" slug="cayos-pedro">Cayos Pedro</PlaceLink> (cuatro cayos sobre el extenso banco Pedro, a unos 66 kilómetros al sur de Portland Point) y los Cayos de Port Royal, frente a la entrada de la bahía de Kingston. Más al suroeste, a 260 kilómetros de la isla principal, el banco sumergido de Alice Shoal se ubica dentro del Área de Régimen Conjunto colombo-jamaicana.
 
-El territorio jamaicano se extiende aproximadamente 235 kilómetros de oeste a este y entre 35 y 82 kilómetros de norte a sur. Desde el punto de vista geomorfológico, la isla se organiza en tres grandes unidades de relieve:
+Desde el punto de vista geológico, Jamaica emergió por primera vez hace unos 140 millones de años, volvió a quedar cubierta por el mar y resurgió hace alrededor de 20 millones de años revestida por un grueso manto de caliza marina, posteriormente fracturado y elevado por fuerzas tectónicas en el borde entre la placa del Caribe y la microplaca de Gonâve. De allí procede la célebre metáfora atribuida a Cristóbal Colón, quien habría descrito la isla como una «hoja de papel arrugado». Casi la mitad —y según algunas fuentes más de la mitad— de su territorio se sitúa por encima de los 300 metros sobre el nivel del mar. Su relieve se organiza en tres grandes conjuntos:
 
-1. **Tierras altas interiores y cordilleras orientales:** Dominadas en el este por las **Montañas Azules** (*Blue Mountains*), que culminan en el **pico Blue Mountain** con **2 256 metros** de altitud. Sus laderas de barlovento reciben abundantes precipitaciones y albergan bosques nublados de gran biodiversidad.
-2. **Meseta caliza central y occidental:** Cubre cerca de dos tercios de la superficie insular. En el noroeste se desarrolla el notable paisaje kárstico de **Cockpit Country**, caracterizado por dolinas profundas, colinas cónicas, cavernas y drenaje subterráneo.
-3. **Llanuras costeras:** Estrechas y discontinuas en el litoral norte, y algo más amplias hacia el sur, donde se asientan las principales áreas urbanas y agrícolas, incluida la bahía natural de Kingston, protegida por la lengua de arena de Palisadoes.
+- **El bloque oriental (Montañas Azules y Montañas John Crow):** Las <PlaceLink category="cordilleras" slug="montanas-azules">Montañas Azules</PlaceLink> (*Blue Mountains*) forman una cordillera abrupta de rocas metamórficas e ígneas del Cretácico que se extiende unos 75 kilómetros y culmina en el **pico Blue Mountain (2.256 metros)** a apenas 16 kilómetros en línea recta del litoral. Hacia el sur se desprenden las Montañas de Port Royal (con Catherine's Peak, 1.537 metros) y hacia el noreste se alza la meseta caliza inclinada de las Montañas John Crow, que alcanza los 1.140 metros y separa el valle del Río Grande del mar.
+- **La meseta caliza central y el Cockpit Country:** Cerca de dos tercios de la superficie descansan sobre roca caliza blanca, creando un vasto relieve kárstico de simas, cuevas y drenajes subterráneos. Desde Stony Hill (400 metros) y Mount Diablo hacia el oeste, el relieve culmina en **Cockpit Country** (unos 1.300 km² entre Trelawny, St. Elizabeth y St. James), reconocido internacionalmente como el «área tipo» del karst poligonal o «en cartón de huevos», con colinas cónicas de pendientes de 30° a 40° rodeando depresiones circulares de hasta 150 metros de profundidad y un kilómetro de diámetro. En esta franja también sobresalen las montañas Dry Harbour/Pedro en St. Ann y las sierras de Mocho y Bull Head en Clarendon.
+- **Las elevaciones occidentales, valles interiores y llanuras costeras:** En el oeste se levantan cadenas menores en torno a Dolphin Head y Birch's Hill (unos 600 metros). Los grandes valles interiores de disolución kárstica y rellenos aluviales (*poljes*) —encabezados por el Valle de Clarendon (80 kilómetros de largo por 32 de ancho), el Valle de Nassau, el Valle de Queen of Spains y Cave Valley— albergan importantes áreas agrícolas. Las llanuras costeras son estrechas en el norte (con playas de arena blanca protegidas por arrecifes de coral y terrazas arrecifales elevadas) y más anchas en el suroeste, donde los humedales del Great Morass y el Upper Morass en St. Elizabeth forman el mayor sistema pantanoso de agua dulce de la isla; en contraste, tramos de la costa sur presentan playas de arena negra y acantilados calizos que caen 300 metros directamente al mar. Jamaica carece de desiertos verdaderos, aunque la sombra pluviométrica meridional origina enclaves semiáridos de bosque seco tropical con cactáceas, como las Hellshire Hills.
 
 <ArticleMap
-  title="Relieve principal y asentamientos históricos de Jamaica"
-  caption="Distribución de la capital (Kingston), la antigua capital colonial (Spanish Town), Port Royal, Montego Bay, Morant Bay, Cockpit Country y el pico Blue Mountain."
+  title="Relieve principal, hidrografía y enclaves históricos de Jamaica"
+  caption="Distribución de Kingston, Spanish Town, Port Royal, Montego Bay, Morant Bay, Black River, Cockpit Country y el pico Blue Mountain."
   highlightIso3="JAM"
   center={[-77.28, 18.14]}
   scale={13500}
@@ -94,15 +141,16 @@ El territorio jamaicano se extiende aproximadamente 235 kilómetros de oeste a e
     { name: "Morant Bay", lat: 17.88, lng: -76.41, kind: "historic", labelOffset: [8, 6] },
     { name: "Montego Bay", lat: 18.47, lng: -77.92, kind: "historic", labelOffset: [-30, -10] },
     { name: "Cockpit Country", lat: 18.28, lng: -77.66, kind: "region", labelOffset: [8, 4] },
+    { name: "Black River", lat: 18.03, lng: -77.84, kind: "historic", labelOffset: [-58, 13] },
   ]}
 />
 
-El clima es tropical marítimo, moderado por los vientos alisios del noreste y por la altitud en el interior montañoso. La isla se encuentra dentro del cinturón de huracanes del Atlántico (especialmente entre junio y noviembre) y en una zona sísmicamente activa vinculada al límite entre la placa del Caribe y la placa norteamericana.
+Entre los rasgos costeros y marinos principales destacan la bahía de Kingston —resguardada por la lengua arenosa (*spit*) de Palisadoes—, las bahías de Montego, Ocho Ríos, St. Ann's, Discovery y Carlisle, los cabos orientales y meridionales de Morant Point y Portland Point, y el Paso o <PlaceLink category="canales" slug="canal-de-jamaica">Canal de Jamaica</PlaceLink> (*Jamaica Passage*), una fosa submarina de 3.000 metros de profundidad, 200 kilómetros de largo y 15 de ancho entre Jamaica y Haití que enlaza hacia el oeste con la Fosa de las Caimán. La red hidrográfica irradia desde la divisoria montañosa hacia ambas costas: el <PlaceLink category="rios" slug="rio-minho">Río Minho</PlaceLink> (92,8 kilómetros en Clarendon hasta Carlisle Bay) es el más largo de la isla, mientras que el <PlaceLink category="rios" slug="black-river">Black River</PlaceLink> (53,4 kilómetros navegables y hasta 70 kilómetros en su recorrido por la llanura pantanosa) es el mayor río navegable y drena parte del acuífero de Cockpit Country. Otros cursos relevantes son el Río Grande, el Río Cobre, el Milk River y el Yallahs River. Aunque no existen grandes lagos naturales, la isla posee importantes humedales y manantiales termales sulfurosos en St. Thomas, vestigio de su pasado volcánico y tectónico.
 
 <Figure
   title="Perfil altitudinal esquemático oeste–este de Jamaica"
-  caption="Contraste entre las llanuras costeras, la meseta caliza kárstica del interior (Cockpit Country) y el macizo oriental de las Montañas Azules."
-  source="Síntesis didáctica basada en datos topográficos de Encyclopædia Britannica y del Servicio Geológico de Jamaica."
+  caption="Contraste entre las elevaciones occidentales, la meseta caliza kárstica del interior (Cockpit Country) y el macizo oriental de las Montañas Azules."
+  source="Síntesis didáctica basada en datos topográficos de referencia."
 >
   <svg viewBox="0 0 720 190" class="w-full h-auto block" role="img" aria-label="Perfil altitudinal esquemático de Jamaica de oeste a este">
     <line x1="40" y1="150" x2="680" y2="150" stroke="#9ea6ad" stroke-width="1" />
@@ -117,175 +165,481 @@ El clima es tropical marítimo, moderado por los vientos alisios del noreste y p
     <text x="14" y="153" class="fill-[#6d6961] text-[10px] font-sans">0 m</text>
     <text x="6" y="98" class="fill-[#6d6961] text-[10px] font-sans">1 100 m</text>
     <text x="6" y="43" class="fill-[#6d6961] text-[10px] font-sans">2 256 m</text>
-    <text x="95" y="168" text-anchor="middle" class="fill-[#4d4a44] text-[10.5px] font-sans">Llanuras occidentales</text>
+    <text x="95" y="168" text-anchor="middle" class="fill-[#4d4a44] text-[10.5px] font-sans">Oeste y humedales</text>
     <text x="275" y="98" text-anchor="middle" class="fill-[#1a1917] text-[11px] font-sans font-medium">Meseta caliza y Cockpit Country</text>
     <text x="560" y="24" text-anchor="middle" class="fill-[#1d3b58] text-[11px] font-sans font-semibold">Pico Blue Mountain (2 256 m)</text>
     <text x="635" y="168" text-anchor="middle" class="fill-[#4d4a44] text-[10.5px] font-sans">Costa oriental</text>
   </svg>
 </Figure>
 
-## 3. Pueblos originarios
+El clima es tropical marítimo, fuertemente modulado por los vientos alisios del noreste y la altitud. Las tierras bajas registran medias anuales de 26 a 27 °C, frente a 13 °C en el pico Blue Mountain. La lluvia media nacional ronda los 196 centímetros anuales (concentrada sobre todo entre mayo y octubre, coincidiendo parcialmente con la temporada de huracanes de junio a noviembre), pero con contrastes extremos: supera los 500 centímetros en las laderas de barlovento de las Montañas John Crow —donde crecen bosques nubosos y selvas enanas (*elfin forest*)—, ronda los 250 centímetros en las partes altas de Cockpit Country y desciende a menos de 75 centímetros en las Hellshire Hills. Esta variedad de microclimas convierte a Jamaica en la quinta isla del mundo en plantas endémicas. Su fauna incluye más de 300 especies de aves (30 endémicas, entre ellas el colibrí nacional Doctor Bird, *Trochilus polytmus*, y el Jamaican Tody, *Todus todus*), 33 especies endémicas de reptiles (como la iguana jamaicana *Cyclura collei* y la boa jamaicana *Chilabothrus subflavus*), 21 especies de murciélagos (5 endémicas, más del 75 % de los mamíferos terrestres nativos), la mariposa gigante *Papilio homerus* —la mayor de América, con hasta 15 cm de envergadura—, fauna cavernícola única (*Sesarma verleyi* y *Speleoperipatus spelaeus*) y poblaciones de cocodrilo americano.
 
-Antes del contacto europeo, la isla estuvo poblada por comunidades indígenas de filiación arawak procedentes del norte de América del Sur, que migraron progresivamente a través del arco antillano. Entre ellos destacaron los **taínos**, quienes denominaban a la isla ***Xaymaca***, topónimo usualmente traducido como «tierra de madera y agua» o «tierra de manantiales».
+En recursos naturales, el subsuelo calizo alberga grandes depósitos de bauxita (base de la industria de la alúmina), piedra caliza y fértiles suelos de valle y ladera (idóneos para cultivos de alto valor como el café Blue Mountain), además de bancos pesqueros marinos. En cambio, la isla carece de reservas de carbón y depende casi por completo de combustibles fósiles importados. A ello se suman dos grandes riesgos naturales: los huracanes atlánticos y la actividad sísmica de la zona de falla Enriquillo-Plantain Garden (EPGFZ), responsable de la destrucción de Port Royal en 1692 y de Kingston en 1907, así como de frecuentes temblores menores (un promedio de 5,7 sismos anuales registrados).
 
-Los taínos se organizaban en cacicazgos asentados preferentemente en zonas costeras y valles fértiles. Practicaban una agricultura sedentaria basada en la yuca (mandioca), el maíz, la batata y el algodón, complementada con la pesca y la recolección marina. Elaboraban cerámica, canoas talladas en troncos y objetos rituales vinculados a los *cemíes*. Tras el inicio de la colonización española a comienzos del siglo XVI, la población taína sufrió un colapso demográfico acelerado por las epidemias introducidas desde Europa, el trabajo forzado y la desarticulación de sus estructuras sociales.
+### Influencia de la geografía en el desarrollo histórico, económico, militar y cultural
 
-## 4. Historia antigua
+La geografía física ha sido un agente decisivo en la historia jamaicana. En el plano militar y político, el contraste entre las llanuras costeras accesibles y el interior abrupto dividió la isla durante el periodo colonial: mientras el dominio británico se consolidó en las tierras bajas de plantación, el «laberinto» kárstico de Cockpit Country (en el centro-oeste) y el «muro» montañoso de las Montañas Azules y John Crow (en el este) funcionaron como fortalezas naturales para los cimarrones (*Maroons*), cuya guerra de guerrillas obligó a la Corona británica a negociar los tratados de 1739 y 1740. A escala marítima, el puerto protegido de Port Royal y Kingston convirtió a Jamaica en un bastión corsario y naval en el siglo XVII y, en el siglo XXI, en un centro líder de transbordo de contenedores para buques que atraviesan el <PlaceLink category="canales" slug="panama">Canal de Panamá</PlaceLink> hacia Norteamérica.
 
-En el marco de la arqueología caribeña, el poblamiento prehispánico de Jamaica suele estudiarse a partir de sus fases cerámicas —como el estilo *Redware* (Ostionoide temprano, hacia el siglo VII d. C.) y la posterior tradición *Meillacan* / taína—. A diferencia de La Española o Puerto Rico, donde se han hallado plazas ceremoniales monumentales más extensas, las aldeas jamaicanas mantuvieron escalas más modestas, aunque plenamente integradas en las redes de navegación, intercambio y parentesco de las Antillas Mayores.
+En el plano económico y cultural, las llanuras aluviales y valles interiores sostuvieron sucesivamente la economía azucarera, el banano y la agricultura campesina, las mesetas calizas alimentaron el auge minero de la bauxita, las alturas orientales permitieron el cultivo del café Blue Mountain y las playas coralinas del norte impulsaron el turismo masivo. Al mismo tiempo, la cordillera central encareció históricamente la conexión vial entre el sur administrativo y el norte turístico, un obstáculo aliviado solo parcialmente con la construcción de la Autopista Norte-Sur en 2016.
 
-## 5. Conquistas y colonización
+### Accidentes geográficos prioritarios para un atlas interactivo
 
-### Periodo español (1494–1655)
+Para representar fielmente a Jamaica en el atlas interactivo Orbis, deberían figurar como capas y puntos clave: el pico Blue Mountain (2.256 m) y el Parque Nacional Montañas Azules y John Crow; el paisaje kárstico de Cockpit Country; la lengua de Palisadoes, la bahía de Kingston y el enclave sumergido de Port Royal; el Río Minho y el sistema del Black River y Great Morass; el Valle de Clarendon; los bosques secos de las Hellshire Hills; las Cascadas del Río Dunn (Ocho Ríos); la traza tectónica de la falla Enriquillo-Plantain Garden, el Canal de Jamaica y la Fosa de las Caimán; y los archipiélagos exteriores de los Cayos Pedro, Cayos Morant y Alice Shoal (dentro del Área de Régimen Conjunto).
 
-Cristóbal Colón arribó a la costa norte de Jamaica en mayo de **1494**, durante su segundo viaje a América, y volvió a permanecer en la isla entre 1503 y 1504 tras el naufragio de sus naves en el cuarto viaje. La ocupación española efectiva comenzó en **1509** bajo el mando de Juan de Esquivel, quien fundó **Sevilla la Nueva** en la costa norte. En **1534** la capital se trasladó hacia el interior meridional, a **Villa de la Vega** (actual **Spanish Town**).
+## 4. Geografía humana
 
-Para la Corona española, Jamaica fue principalmente un enclave de abastecimiento ganadero y agrícola con escasa extracción minera y población europea reducida. Ante la drástica disminución de la población indígena, los colonizadores comenzaron a introducir personas africanas esclavizadas.
+Según el Censo de Población y Vivienda de 2022 —cuyos resultados fueron divulgados por el Instituto de Estadística de Jamaica (STATIN) en octubre de 2025—, el país cuenta con 2.774.538 habitantes. La demografía jamaicana atraviesa un acelerado freno en su crecimiento: la tasa anual intercensal entre 2011 y 2022 fue de apenas 0,24 %, la más baja registrada por STATIN desde 1970 (y, según compilaciones demográficas secundarias, la menor desde al menos 1911). Entre 1970–1982 y 2011–2022, los nacimientos cayeron un 42 % (de 747.788 a 432.018), las defunciones aumentaron de 188.993 a 236.687 y la emigración neta restó 118.776 habitantes en el último periodo intercensal. En 2025, la población habría crecido en apenas 600 personas (hasta 2.764.200 según estimaciones reseñadas en prensa regional), y el FMI proyecta 2,76 millones para 2026.
 
-### Dominio británico y economía de plantación (1655–1838)
+La geografía humana jamaicana se define por una doble asimetría espacial: una fuerte concentración interna en el corredor sur y una inmensa proyección diaspórica hacia el exterior. Dentro de la isla —dividida tradicionalmente en tres condados históricos sin funciones administrativas (Cornwall, Middlesex y Surrey) y en 14 parroquias—, el área contigua de Kingston y St. Andrew (672.904 habitantes), St. Catherine (542.763) y Clarendon (258.643) agrupa al 53 % de la población nacional. St. Catherine y Clarendon aportaron juntas más de la mitad de todo el crecimiento demográfico entre 2011 y 2022, mientras que ocho parroquias mayoritariamente rurales registran densidades de 200 hab./km² o menos (frente a más de 500 hab./km² en Kingston y St. Andrew y 401–500 hab./km² en St. Catherine y St. James). Fuera de la isla, la División de Población de la ONU (2024) contabilizaba 1.248.512 personas nacidas en Jamaica viviendo en el extranjero —equivalentes al 44 % de la población residente—, concentradas en un 96 % en Estados Unidos (72,9 %), Reino Unido (11,7 %) y Canadá (11,6 %).
 
-En **1655**, una expedición inglesa enviada por Oliver Cromwell y comandada por el almirante William Penn y el general Robert Venables capturó la isla tras fracasar en su intento de tomar Santo Domingo. España reconoció formalmente la soberanía inglesa sobre Jamaica mediante el **Tratado de Madrid de 1670**.
+### Urbanización, divisiones administrativas y principales ciudades
 
-Durante la segunda mitad del siglo XVII, **Port Royal** se convirtió en un próspero puerto comercial y base de corsarios y bucaneros hasta que un devastador terremoto y tsunami destruyó gran parte de la ciudad el **7 de junio de 1692**, impulsando el crecimiento de Kingston al otro lado de la bahía.
+La urbanización avanza mediante la expansión suburbana hacia antiguas tierras agrícolas: entre 2011 y 2022, la proporción de distritos censales clasificados como urbanos subió del 50 % al 61 %, y el Departamento Forestal calculaba en 2024 que alrededor del 60 % de los jamaicanos habitaba áreas urbanas y periurbanas. De acuerdo con el censo de 2022, las principales ciudades son Kingston (611.154 habitantes en el área urbana de Kingston/St. Andrew), Spanish Town (168.900), Portmore (161.442), Montego Bay (118.013, declarada oficialmente ciudad en 1980 y reconocida como segunda ciudad del país en 1981), May Pen (75.491), Mandeville (54.082), Old Harbour (52.294) y Ocho Ríos (26.503). En febrero de 2025, el Parlamento aprobó la *Counties and Parishes (Amendment) Act, 2025* para convertir al municipio de Portmore en la decimoquinta parroquia —el primer cambio parroquial en casi 160 años—, medida sujeta a controversias políticas y litigios constitucionales a lo largo de 2025 y 2026.
 
-En el siglo XVIII, Jamaica se transformó en una de las colonias azucareras más rentables del Imperio británico. Este auge descansó sobre la trata transatlántica y el trabajo forzado de cientos de miles de africanos esclavizados en plantaciones de caña de azúcar. Al mismo tiempo, la isla fue escenario de una resistencia constante que dio origen a las comunidades libres de **cimarrones** (*Maroons*) en las Montañas Azules y Cockpit Country.
+| Parroquia | Capital | Superficie (km²) | Población (Censo 2011) | Población (Censo 2022) | Variación 2011–2022 (%) |
+| --- | --- | --- | --- | --- | --- |
+| St. Andrew | Half Way Tree (área urbana de Kingston) | 435 | 573.369 | 583.718 | +1,8 % |
+| St. Catherine | Spanish Town | 1.194 | 516.218 | 542.763 | +5,1 % |
+| Clarendon | May Pen | 1.198 | 245.103 | 258.643 | +5,5 % |
+| Manchester | Mandeville | 837 | 189.797 | 193.694 | +2,1 % |
+| St. James | Montego Bay | 593 | 183.811 | 188.656 | +2,6 % |
+| St. Ann | St. Ann's Bay | 1.205 | 172.362 | 175.310 | +1,7 % |
+| St. Elizabeth | Black River | 1.204 | 150.205 | 153.201 | +2,0 % |
+| Westmoreland | Savanna-la-Mar | 788 | 144.103 | 146.205 | +1,5 % |
+| St. Mary | Port Maria | 612 | 113.615 | 116.498 | +2,5 % |
+| St. Thomas | Morant Bay | 743 | 93.902 | 94.485 | +0,6 % |
+| Kingston | Kingston | 22 | 89.057 | 89.186 | +0,1 % |
+| Portland | Port Antonio | 814 | 81.744 | 84.972 | +3,9 % |
+| Trelawny | Falmouth | 871 | 75.164 | 77.427 | +3,0 % |
+| Hanover | Lucea | 451 | 69.533 | 69.780 | +0,4 % |
+| **Total nacional** | **Kingston** | **10.967** | **2.697.983** | **2.774.538** | **+2,8 %** |
+
+*Fuente: Cálculos sobre tablas censales de STATIN (2011 y 2022) vía CityPopulation y JIS.*
+
+### Composición étnica, idiomas y diversidad religiosa
+
+La sociedad actual es resultado directo de la esclavitud colonial y las migraciones posteriores, resumidas en el lema nacional *Out of Many, One People* («De muchos, un solo pueblo»). Dado que STATIN no había publicado aún los desgloses étnicos y religiosos del censo de 2022 al cierre de 2026, los datos censales oficiales más recientes provienen del censo de 2011: 92,1 % de la población se identificó como negra o afrodescendiente, 6,1 % como mixta, 0,8 % como indojamaicana (descendientes de trabajadores contratados llegados desde la India tras la abolición), 0,4 % en otras categorías (donde se incluyen las comunidades china y blanca) y 0,7 % sin especificar. Históricamente, la estratificación socioeconómica ha conservado huellas de la jerarquía racial y de clase heredada del periodo colonial.
+
+En el plano lingüístico coexisten el inglés estándar jamaicano —lengua oficial del Estado, la educación formal y el sistema legal— y el patois jamaicano (*Jamaican Patois*), idioma criollo mayoritario en la vida cotidiana y la expresión cultural. También se emplean lenguas de señas locales (*Jamaican Sign Language* y *Jamaican Country Sign Language*) y, en comunidades minoritarias, chino hakka y mandarín.
+
+El panorama religioso (censo de 2011) muestra un 68,9 % de población cristiana —predominantemente protestante (64,8 %) frente a un 2,2 % católico romano—. La tendencia más marcada de las últimas décadas es el retroceso de las iglesias históricas coloniales (bautistas 6,7 %, anglicanos 2,8 %, metodistas 1,6 %, moravos 0,7 %) ante el crecimiento sostenido de las denominaciones evangélicas, adventistas y pentecostales: las ramas de la Iglesia de Dios agrupan juntas el 25,7 %, los adventistas del séptimo día el 12,0 % (la mayor denominación individual) y los pentecostales el 11,0 %. Al mismo tiempo, el 21,3 % declaró no tener afiliación religiosa, con fuerte presencia de jóvenes de entre 10 y 29 años. Entre las tradiciones autóctonas y afrocaribeñas figuran el Revivalismo (1,35 %; 36.296 personas), el movimiento Rastafari (1,08 %; 29.026 personas censadas en 2011, con una influencia cultural mucho mayor que su peso estadístico) y prácticas tradicionales como el Myalism y el Obeah (este último aún formalmente ilegal bajo leyes coloniales que hoy no se aplican). Existen asimismo pequeñas comunidades históricas de musulmanes (1.513 censados; estimación comunitaria de unos 6.500), hindúes (~1.453), bahá'ís y judíos (unos 350 miembros, articulados en torno a la histórica sinagoga Shaare Shalom de Kingston).
+
+### Diáspora, migraciones y condiciones sociales
+
+La emigración persistente constituye un rasgo definitorio de la sociedad jamaicana contemporánea. Los 1,25 millones de emigrantes nacidos en Jamaica contabilizados por la ONU en 2024 residen principalmente en Estados Unidos (910.748), Reino Unido (146.646), Canadá (144.301), Islas Caimán (12.602, donde representan el 40 % de la población inmigrante) y Bahamas (8.510). Si se incluyen descendientes nacidos en el exterior, estimaciones secundarias sitúan a la diáspora global por encima de los dos millones de personas —solo el censo canadiense de 2021 registró 249.070 residentes con raíces jamaicanas, además de 8.685 trabajadores agrícolas temporales jamaicanos ese año—. Aunque esta red transnacional sostiene el consumo interno mediante remesas masivas, la salida continua de residentes hacia Estados Unidos, Canadá y Reino Unido explica el estancamiento demográfico de la isla.
+
+En calidad de vida, Jamaica se ubica en la categoría de desarrollo humano alto (IDH de 0,720 en 2023 según el Informe PNUD 2025), si bien ocupa el puesto más rezagado entre los países caribeños de esa franja. Al descontar la desigualdad, su IDH ajustado (IHDI) cae un 18,1 % hasta 0,590. Las brechas territoriales siguen siendo visibles: en 2024, la tasa de pobreza en el área metropolitana de Kingston descendió a 2,5 %, pero se mantuvo en 9,4 % en otros centros urbanos y en 11,0 % en zonas rurales. El índice de Gini se redujo de 48,3 en 2002 a 39,9 en 2021 (último dato comparable del Banco Mundial), mientras que un 26,4 % de la población seguía sin poder costear una dieta saludable en 2025, problema agudizado por el alza de alimentos tras el huracán Melissa.
+
+## 5. Historia del territorio
+
+### 5.1. Primeros habitantes
+
+En contraste con Cuba y La Española —habitadas desde hace varios milenios—, la evidencia arqueológica demuestra que Jamaica fue poblada de manera comparativamente tardía, menos de mil años antes del contacto europeo. Los primeros asentamientos humanos permanentes datan de alrededor del 650 d. C., cuando grupos navegantes de tradición cerámica ostionoide (*Redware*) cruzaron el canal de Jamaica desde La Española hacia la costa meridional.
+
+A partir de los siglos IX y X (c. 880–950 d. C.), una nueva fase vinculada a migraciones desde el occidente de Puerto Rico y oriente dominicano consolidó la cultura meillacoide (*Meillacan Ostionoid*) de los llamados **taínos occidentales**, representada por el estilo cerámico White Marl (c. 950–1500 d. C.). Aunque las publicaciones antiguas los llamaban «arahuacos» (término reservado hoy para la familia lingüística más amplia), la arqueología contemporánea utiliza el gentilicio taínos. La población indígena hacia 1494 se calcula en al menos 60.000 habitantes, aunque varios antropólogos proponen una base demográfica de 100.000 o más personas.
+
+Los taínos denominaban a la isla *Xaymaca* («tierra de madera y agua»). Excavaciones sistemáticas en White Marl (St. Catherine, el mayor conchero y poblado precolombino de la isla) y en Maima (en las colinas sobre St. Ann's Bay) revelan un patrón de asentamiento muy característico: poblados emplazados en laderas y cimas panorámicas mediante terrazas artificiales y plataformas de roca caliza con control de drenaje, donde levantaban viviendas circulares compactas de 13 a 15 m². Practicaban una agricultura de policultivo centrada en la yuca (*cassava*, base del *bammy*), complementada con pesca con redes lastradas, recolección de moluscos y caza de jutía (*hutia*). Se organizaban en cacicazgos encabezados por un cacique, rendían culto a los *cemís*, empleaban ocre rojo en contextos rituales y realizaban enterramientos flexionados o en cuevas, en ocasiones junto a restos de perros.
+
+### 5.2. Formación histórica
+
+Antes de la llegada europea, el territorio jamaicano no constituyó un imperio ni un Estado centralizado, sino una red descentralizada de aldeas y cacicazgos regionales —como el centro de White Marl entre el río Cobre y el Fresh River— enlazados por caminos interiores y rutas de canoas. Los análisis de composición de arcillas demuestran que la producción cerámica era mayoritariamente local, pero ciertas vasijas especializadas, como cántaros de agua, circulaban por distintas regiones de la isla. A escala antillana, los taínos jamaicanos mantenían afinidades lingüísticas y culturales con los taínos clásicos de La Española y Puerto Rico, al tiempo que desarrollaban estilos materiales propios como las variantes cerámicas White Marl y Montego Bay.
+
+### 5.3. Conquistas y colonización
+
+#### La Jamaica española (1494–1655)
+
+Cristóbal Colón arribó a Jamaica el 5 de mayo de 1494 durante su segundo viaje a América. En su cuarto viaje, el 25 de junio de 1503, sus barcos deteriorados quedaron varados en St. Ann's Bay; durante un año entero, Colón y su tripulación sobrevivieron gracias al abastecimiento de la aldea taína de Maima, hasta ser rescatados en 1504 tras crecientes fricciones con la población local.
+
+La colonización efectiva comenzó en 1509, cuando Juan de Esquivel fundó Sevilla la Nueva junto a Maima. Los españoles concibieron el asentamiento como una colonia agrícola y ganadera sostenida por la encomienda, que sometió de inmediato a los taínos al trabajo forzado. Al descubrir hacia 1511 que la isla carecía de depósitos auríferos ricos, Jamaica pasó a ocupar un lugar marginal en el Imperio español como base de abastecimiento de alimentos, ganado y cueros para colonias continentales más prósperas. En 1534, la capital fue trasladada tierra adentro a Villa de la Vega (hoy Spanish Town), que retendría la sede de gobierno hasta 1872.
+
+El impacto sobre los taínos fue devastador: la explotación laboral, las enfermedades introducidas y la violencia —incluida la violencia sexual sistemática contra mujeres indígenas en una colonia casi sin mujeres europeas— diezmaron a la población originaria. Aunque las crónicas coloniales proclamaron su desaparición temprana en el siglo XVII, la arqueología ha hallado indicios de persistencia y contacto cultural híbrido en cerámicas coloniales locales (*colonoware*). Ante el colapso indígena, los colonos españoles comenzaron a importar africanos esclavizados. Escasamente poblada —unos 1.500 colonos— y mal defendida, la isla sufrió incursiones corsarias como el saqueo de Spanish Town por el inglés William Jackson en 1643.
+
+#### Conquista inglesa y era de Port Royal (1655–1692)
+
+Dentro del *Western Design* (Diseño Occidental) de Oliver Cromwell contra el Imperio español, una fuerza inglesa de 7.000 hombres y 30 barcos al mando del almirante William Penn y el general Robert Venables fracasó en La Española y desvió su ataque hacia Jamaica en mayo de 1655. Guiada por Campoe Sabbatha, un judío sefardí conocedor del litoral, la expedición ocupó Villa de la Vega con poca oposición inicial. No obstante, el último gobernador español, Cristóbal Arnaldo de Isasi, junto a Francisco de Proenza y núcleos de africanos liberados o fugados que formaron los primeros grupos cimarrones (liderados por Juan de Bolas y Juan de Serras), mantuvieron cinco años de guerra de guerrillas con refuerzos desde Cuba y Nueva España. La victoria decisiva inglesa en la Batalla de Río Nuevo (junio de 1658) y el posterior paso de Juan de Bolas al bando inglés quebraron la resistencia: Isasi escapó a Cuba en 1660 y España cedió formalmente Jamaica y las Islas Caimán a Inglaterra en el Tratado de Madrid de 1670.
+
+Para proteger la isla antes de 1670, las autoridades inglesas invitaron a bucaneros y corsarios —entre ellos Henry Morgan— a establecerse en Port Royal, en la punta de Palisadoes. Port Royal creció vertiginosamente como emporio naval, corsario y esclavista hasta el 7 de junio de 1692, cuando un terremoto estimado en magnitud 7,5 hundió buena parte de la ciudad bajo el mar y la arena y causó al menos 2.000 muertes (muchas por el brote posterior de fiebre amarilla). Los sobrevivientes fundaron Kingston al otro lado de la bahía.
+
+#### Azúcar, trata esclavista y rebeliones (1670–1838)
+
+Con el reconocimiento diplomático de 1670, Jamaica se transformó en el corazón de la economía azucarera británica, sostenida por la trata transatlántica de personas africanas esclavizadas. Dentro de los cerca de 12,5 millones de africanos embarcados y 10,7 millones desembarcados con vida en las Américas (de los cuales 3,8 millones llegaron al Caribe), Jamaica figuró entre los mayores destinos del hemisferio. Los registros históricos y los estudios de ADN mitocondrial de la población jamaicana actual revelan una ascendencia materna casi enteramente de África occidental, con marcada afinidad con pueblos de la Costa de Oro (actual <PlaceLink category="paises" slug="ghana">Ghana</PlaceLink>, grupos akan o «coromantee») y el Golfo de Benín, junto con grandes contingentes llegados del Golfo de Biafra y África centro-occidental.
+
+Una minoría blanca concentraba el poder político, judicial y económico sobre una mayoría esclavizada enormemente superior en número, sometida a tasas extremas de mortalidad que alimentaban la demanda continua de tráfico humano hasta la prohibición británica de la trata en 1807. La resistencia adoptó dos expresiones principales. En el interior montañoso, los cimarrones (*Maroons*) —divididos entre los de Barlovento en el este (liderados por Nanny of the Maroons y el capitán Quao) y los de Sotavento en el oeste (bajo Cudjoe)— libraron la Primera Guerra Cimarrona (1728–1739) empleando emboscadas y señales con el cuerno *abeng*. Incapaz de derrotarlos, el gobernador Edward Trelawny firmó los tratados de 1739 y 1740, concediendo tierras (Accompong, Trelawny Town, Moore Town) y autonomía a cambio de cooperación militar y captura de esclavos fugitivos. Paralelamente, las plantaciones registraron más de una docena de grandes insurrecciones durante el siglo XVIII, destacando la Revuelta de Tacky (1760–1761), y culminando en diciembre de 1831 con la Guerra Bautista o Rebelión de Navidad, la mayor sublevación de esclavizados de la historia jamaicana (más de 20.000 participantes), organizada por el diácono bautista Samuel Sharpe inicialmente como una huelga pacífica que derivó en incendios en más de 200 propiedades.
+
+Aunque Sharpe fue ahorcado en mayo de 1832 junto a más de 500 rebeldes muertos o ejecutados, la conmoción aceleró la Ley de Abolición de 1833 (en vigor el 1 de agosto de 1834), que impuso cuatro años de trabajo obligatorio bajo el régimen de «aprendizaje» (*Apprenticeship*) mientras compensaba financieramente a los esclavistas. La emancipación plena llegó el 1 de agosto de 1838.
+
+#### Posabolición, Morant Bay y Colonia de la Corona (1838–1938)
+
+Tras 1838, miles de libertos abandonaron las haciendas para cultivar tierras propias y fundar aldeas libres, generando escasez de mano de obra que los plantadores intentaron compensar —con resultados limitados— mediante trabajadores contratados importados. La élite plantadora controlaba la Asamblea y excluía del sufragio a la inmensa mayoría negra (en St. Thomas solo 104 personas podían votar). En octubre de 1865, la pobreza y la injusticia judicial detonaron la Rebelión de Morant Bay, liderada por el diácono bautista Paul Bogle. El gobernador Edward John Eyre declaró la ley marcial y desató una represión implacable que dejó cerca de 500 muertos, incluidos el propio Bogle y el legislador reformista George William Gordon, arrestado en Kingston y juzgado por un tribunal militar. En 1866, la Asamblea local fue abolida y Jamaica pasó a regirse como Colonia de la Corona bajo control directo británico. En las décadas siguientes, el gobierno colonial trasladó la capital a Kingston (1872), mejoró la salud pública, la educación elemental y los tribunales, y acompañó el ascenso de la industria bananera y de una clase media profesional mestiza y negra. En 1914, Marcus Mosiah Garvey fundó en Kingston la *Universal Negro Improvement Association* (UNIA), irradiando desde Jamaica el mayor movimiento panafricanista del siglo XX.
+
+### 5.4. Independencia y formación del Estado
+
+A diferencia de otras colonias, Jamaica alcanzó la soberanía mediante negociaciones constitucionales pacíficas impulsadas por una profunda movilización laboral. En mayo de 1938, las precarias condiciones de vida detonaron una ola de disturbios obreros desde la hacienda Frome (Westmoreland) hasta los muelles de Kingston, llevando a Londres a designar la Comisión Moyne. De ese estallido emergieron dos primos hermanos que moldearían la política nacional: Sir Alexander Bustamante, líder del sindicato BITU y fundador del *Jamaica Labour Party* (JLP), y el jurista Norman Washington Manley, fundador del *People's National Party* (PNP) en 1938.
+
+La presión de ambos movimientos obtuvo la Constitución de 1944, que instauró el sufragio universal adulto y dio el primer gobierno electo a Bustamante (Jefe de Ministros, 1944–1955), seguido por Norman Manley (Jefe de Ministros y luego Premier, 1955–1962). En 1958, Jamaica se integró en la Federación de las Indias Occidentales, proyecto británico para emancipar conjuntamente a sus territorios caribeños. Sin embargo, en mayo de 1960 Bustamante anunció la oposición frontal del JLP a la Federación, llevando a Manley a convocar un referéndum el 19 de septiembre de 1961: el 54 % votó por retirarse y el 46 % por permanecer. El retiro jamaicano abrió paso a acuerdos directos con Londres y, el 6 de agosto de 1962, Jamaica se proclamó Estado independiente dentro de la Mancomunidad, con la reina Isabel II como Jefa de Estado y Bustamante como primer Primer Ministro (1962–1967), siendo admitida en la Organización de las Naciones Unidas el 18 de septiembre de 1962. Desde sus primeros años, la joven nación enfrentó la herencia de una economía dependiente, desigualdad estructural y una temprana militarización partidista de las barriadas urbanas.
+
+### 5.5. Historia moderna y contemporánea
+
+Durante los años setenta, el panorama político se polarizó drásticamente bajo los gobiernos socialistas democráticos del PNP (iniciados en 1972 y formalizados en 1974), en un contexto de crisis económica internacional y tensiones de la Guerra Fría. Al mismo tiempo, la competencia electoral entre el PNP y el JLP profundizó el recurso a pandillas armadas locales vinculadas a circunscripciones clientelares, desembocando en las elecciones generales de octubre de 1980, cuando tres años de enfrentamientos partidistas culminaron con entre 600 y 800 muertes —incluidos episodios como la masacre de Gold Street y el asesinato del candidato Roy McGann—.
+
+El triunfo conservador del JLP encabezado por Edward Seaga en 1980 reorientó la política hacia la apertura al capital extranjero y el ajuste económico. Sin embargo, las dificultades estructurales dispararon la deuda pública hasta su máximo histórico de 212,4 % del PIB en 1984, un periodo difícil agravado además por el impacto del huracán Gilbert (1988). En las décadas de 1990 y 2000, pese a la alternancia pacífica en el poder entre el PNP y el JLP, las antiguas pandillas políticas ganaron autonomía financiera y territorial bajo líderes criminales conocidos como *dons*, debilitando la autoridad del Estado en sectores urbanos. Esta crisis estalló en mayo de 2010 bajo el gobierno de Bruce Golding (JLP): tras meses de dilaciones ante una orden de extradición estadounidense contra el poderoso *don* de Tivoli Gardens, Christopher «Dudus» Coke, las fuerzas de seguridad ejecutaron un asalto armado en West Kingston que dejó al menos 73–76 fallecidos y provocó la renuncia de Golding en 2011, cuando fue sucedido por Andrew Holness.
+
+Con una deuda pública que alcanzó el 140 % del PIB en 2012, Jamaica inició desde 2013 un giro bipartidista histórico hacia la disciplina macroeconómica, institucionalizando reglas fiscales y la autonomía del banco central para reducir su deuda a la mitad hacia 2024. Bajo el liderazgo de Holness, el JLP consolidó su hegemonía electoral y obtuvo el 3 de septiembre de 2025 un histórico tercer mandato consecutivo. El bienio 2025–2026 condensó contrastes dramáticos: la inscripción de Port Royal como Patrimonio Mundial de la UNESCO (julio de 2025) y una caída sin precedentes de los homicidios en tres décadas coexistieron con la devastación causada por el huracán Melissa en octubre de 2025.
 
 ## 6. Guerras y conflictos
 
-La historia colonial de Jamaica estuvo marcada por conflictos militares internos y luchas antiesclavistas de gran alcance:
+Jamaica no ha protagonizado guerras de independencia, guerras civiles convencionales ni conflictos fronterizos armados desde 1962. Sin embargo, su historia territorial estuvo marcada por guerras imperiales, largas campañas antiesclavistas y episodios graves de violencia política interna.
 
-- **Guerras Cimarronas:** Los descendientes de africanos que escaparon durante la transición de 1655 y de las plantaciones británicas sostuvieron una guerra de guerrillas altamente eficaz en el interior montañoso. La **Primera Guerra Cimarrona** culminó con los tratados de **1739** (firmados con líderes como Cudjoe en el oeste y Quao en el este, asociados también a la figura histórica de **Nanny of the Maroons**), que reconocieron la libertad y tierras autónomas de varias comunidades. Una **Segunda Guerra Cimarrona** estalló entre 1795 y 1796 en Trelawny Town.
-- **Rebelión de Tacky (1760):** Uno de los mayores levantamientos de esclavizados del siglo XVIII en el Caribe británico, iniciado en la parroquia de Saint Mary.
-- **Guerra Bautista o Rebelión de Navidad (1831–1832):** Encabezada por el predicador bautista **Samuel Sharpe**, movilizó a decenas de miles de trabajadores esclavizados en el oeste de la isla. Aunque fue reprimida con severidad, aceleró decisivamente el debate parlamentario británico que condujo a la Ley de Abolición de la Esclavitud de 1833 (vigente desde 1834, con emancipación plena el **1 de agosto de 1838** tras el periodo de «aprendizaje»).
-- **Rebelión de Morant Bay (octubre de 1865):** Desencadenada por la pobreza rural, los altos impuestos y la falta de acceso a la tierra y la justicia tras la emancipación. Liderada por el diácono **Paul Bogle**, fue reprimida violentamente bajo la ley marcial declarada por el gobernador Edward John Eyre, con cientos de ejecuciones —incluida la del político George William Gordon—. Como consecuencia directa, la Asamblea de Jamaica renunció a sus privilegios legislativos y en **1866** la isla pasó a ser una **Colonia de la Corona** administrada directamente desde Londres.
+### Conquista inglesa y guerra anglo-española en Jamaica (1655–1660)
 
-<Timeline
-  title="Hitos fundamentales de la historia de Jamaica"
-  events={[
-    {
-      period: "Siglos VII–XV",
-      title: "Poblamiento arawak y sociedad taína",
-      description: "Consolidación de comunidades taínas en Xaymaca, dedicadas a la agricultura de la yuca, la pesca y la navegación interinsular.",
-    },
-    {
-      period: "1494 y 1509",
-      title: "Llegada de Colón y colonización española",
-      description: "Cristóbal Colón alcanza la isla en 1494; en 1509 se funda Sevilla la Nueva y en 1534 la capital se traslada a Villa de la Vega (Spanish Town).",
-    },
-    {
-      period: "1655–1670",
-      title: "Conquista inglesa y Tratado de Madrid",
-      description: "Fuerzas inglesas toman la isla en 1655; España cede formalmente la soberanía en 1670. Se inicia la expansión de las plantaciones azucareras.",
-    },
-    {
-      period: "1692",
-      title: "Terremoto de Port Royal",
-      description: "Un seísmo destruye gran parte del puerto comercial de Port Royal y favorece la consolidación urbana de Kingston.",
-    },
-    {
-      period: "1739",
-      title: "Tratados con las comunidades cimarronas",
-      description: "Tras la Primera Guerra Cimarrona, las autoridades británicas reconocen la libertad y autonomía territorial de los cimarrones de Barlovento y Sotavento.",
-    },
-    {
-      period: "1831–1838",
-      title: "Rebelión de Navidad y abolición de la esclavitud",
-      description: "El levantamiento liderado por Samuel Sharpe precede a la abolición legal de 1834 y a la emancipación plena el 1 de agosto de 1838.",
-    },
-    {
-      period: "1865–1866",
-      title: "Rebelión de Morant Bay y Colonia de la Corona",
-      description: "La protesta encabezada por Paul Bogle es reprimida por el gobernador Eyre; en 1866 Londres implanta el gobierno directo.",
-    },
-    {
-      period: "1938–1944",
-      title: "Huelgas obreras y sufragio universal",
-      description: "Las protestas laborales de 1938 dan origen a los partidos modernos (PNP y JLP) y conducen a la Constitución de 1944 con sufragio universal adulto.",
-    },
-    {
-      period: "6 de agosto de 1962",
-      title: "Independencia de Jamaica",
-      description: "Jamaica accede a la soberanía plena tras retirarse de la Federación de las Indias Occidentales; Alexander Bustamante asume como primer ministro.",
-    },
-  ]}
-/>
+En el contexto de la guerra entre el Protectorado inglés y la Corona española, las fuerzas inglesas de William Penn y Robert Venables (7.000 efectivos) invadieron la Jamaica española (unos 1.500 colonos) en mayo de 1655. Las guerrillas dirigidas por el gobernador Cristóbal Arnaldo de Isasi y sus aliados cimarrones resistieron cinco años con refuerzos de Cuba y el Tercio Mexicano de Nueva España. Tras la derrota española en Ocho Ríos (1657), el clímax fue la **Batalla de Río Nuevo** (25–27 de junio de 1658, St. Mary), la mayor batalla campal librada en la isla: 700 soldados y milicianos ingleses bajo Edward D'Oyley vencieron a 560 soldados españoles y 50 insurgentes locales, causando más de 300 muertos o heridos y 150 prisioneros frente a 60 bajas inglesas. Isasi se retiró a Cuba en 1660 y el Tratado de Madrid de 1670 cedió formalmente Jamaica y las Islas Caimán a Inglaterra.
 
-## 7. Independencia
+### Invasión francesa de 1694
 
-Durante las primeras décadas del siglo XX, las penurias económicas de la Gran Depresión y la organización del movimiento obrero impulsaron una profunda transformación política. En **1938**, una oleada de huelgas y protestas en todo el Caribe británico catalizó en Jamaica la creación de sindicatos y de los dos grandes partidos que han estructurado su vida democrática: el **Partido Nacional del Pueblo (PNP)**, fundado por **Norman Manley**, y el **Partido Laborista de Jamaica (JLP)**, fundado por **Alexander Bustamante**. Paralelamente, las ideas panafricanistas de **Marcus Garvey** (nacido en Saint Ann’s Bay en 1887) dejaron una profunda impronta en la conciencia nacional.
+En el marco de las guerras europeas de fines del siglo XVII y aprovechando la vulnerabilidad de la isla tras el terremoto de Port Royal de 1692, fuerzas francesas invadieron Jamaica en 1694, poniendo al límite las defensas coloniales y obligando a las autoridades británicas a fortalecer permanentemente sus fortificaciones.
 
-En **1944** se adoptó una nueva constitución que instauró el sufragio universal adulto y una Cámara de Representantes elegida por voto popular. Entre 1958 y 1962 Jamaica integró la breve **Federación de las Indias Occidentales**, pero en el referéndum de septiembre de **1961** el electorado votó mayoritariamente a favor de retirarse de la federación y procurar la independencia por separado.
+### Primera y Segunda Guerras Cimarronas (1728–1739/1740 y 1795–1796)
 
-El **6 de agosto de 1962**, Jamaica obtuvo oficialmente su independencia del <PlaceLink category="paises" slug="reino-unido">Reino Unido</PlaceLink>, convirtiéndose en Estado soberano con **Sir Alexander Bustamante** como primer ministro.
+El choque entre la expansión de las plantaciones británicas y las comunidades libres afrodescendientes del interior originó la Primera Guerra Cimarrona (1728–1739). Aunque los británicos tomaron y destruyeron Nanny Town en 1734, el dominio táctico de los guerrilleros de Cudjoe, Nanny y Quao en Cockpit Country y las Montañas Azules condujo a un empate militar resuelto mediante los Tratados de 1739 y 1740, que reconocieron tierras y autogobierno a unos 600 cimarrones a cambio de asistencia militar y devolución de fugitivos. En 1795–1796, disputas con el gobernador conde de Balcarres —quien temía que una rebelión desatara una segunda Revolución Haitiana— desencadenaron la Segunda Guerra Cimarrona en Trelawny Town. Tras ocho meses de combate y una tregua bajo promesas incumplidas de clemencia, entre 543 y casi 600 cimarrones fueron deportados a Halifax (Nueva Escocia, 1796) y unos 550 reasentados en Freetown (Sierra Leona, 1800). *Interpretación controvertida:* mientras muchos historiadores destacan los tratados de 1739–1740 como una conquista de libertad comunal sin parangón frente al Imperio británico, la cláusula que obligó a los cimarrones a cazar esclavos fugitivos y reprimir revueltas sigue generando una compleja tensión en la memoria histórica afrocaribeña.
 
-## 8. Historia contemporánea
+### Insurrecciones esclavas y posabolición (1760, 1831–1832 y 1865)
 
-Desde 1962, Jamaica ha mantenido un sistema democrático bipartidista ininterrumpido, con alternancias periódicas entre el JLP y el PNP. Durante la década de 1970, bajo los gobiernos de Michael Manley (PNP), el país promovió reformas sociales y una política exterior de no alineamiento en el contexto de la Guerra Fría, en medio de fuertes tensiones económicas derivadas de la crisis petrolera internacional y la polarización política interna.
+La Revuelta de Tacky (1760–1761) movilizó a más de mil esclavizados —principalmente akan— en St. Mary, Westmoreland y otras parroquias; fue sofocada tras más de un año con participación de cimarrones de Scott's Hall (un tirador cimarrón abatió a Tacky), con un saldo de unos 400 ejecutados y 600 deportados a la Bahía de Honduras. La Guerra Bautista (diciembre de 1831–enero de 1832), encabezada por Samuel Sharpe, involucró a más de 20.000 personas y costó la vida a más de 500 esclavizados (frente a 14 blancos), precipitando la abolición imperial de 1833. *Debate historiográfico:* frente a la tesis clásica de Eric Williams —que vinculaba la abolición británica sobre todo al declive económico del azúcar y al auge industrial—, historiadores contemporáneos como Vincent Brown y Tom Zoellner subrayan que las insurgencias esclavas como las de 1760 y 1831 hicieron políticamente inviable el sostenimiento de la esclavitud. Posteriormente, la Rebelión de Morant Bay (octubre de 1865) enfrentó a campesinos libres empobrecidos bajo Paul Bogle contra el orden colonial, saldándose con casi 500 muertos y la disolución de la Asamblea local en 1866.
 
-A partir de la década de 1980, con el gobierno de Edward Seaga (JLP) y administraciones posteriores de ambos partidos, Jamaica emprendió procesos de apertura comercial, estabilización macroeconómica y acuerdos con organismos financieros internacionales. En el siglo XXI, el país ha buscado reducir su elevada deuda pública, modernizar infraestructuras portuarias y turísticas y debatir reformas constitucionales orientadas a una eventual transición hacia una república parlamentaria.
+### Participación en las Guerras Mundiales (siglo XX)
 
-## 9. Organización política
+Como colonia británica, Jamaica aportó voluntarios al esfuerzo aliado, destacándose en la Segunda Guerra Mundial la contribución caribeña a la Real Fuerza Aérea británica (RAF), marcada al mismo tiempo por episodios documentados de racismo institucional. Geopolíticamente, Londres empleó la defensa de sus territorios caribeños —y el suministro estratégico de petróleo y bauxita regional— como palanca para atraer a Estados Unidos al esfuerzo bélico incluso antes de Pearl Harbor.
 
-Jamaica es una **monarquía constitucional parlamentaria** basada en el modelo de Westminster. El jefe de Estado es el monarca británico, representado localmente por un **Gobernador General** designado por recomendación del primer ministro. El poder ejecutivo recae efectivamente en el **Primer Ministro** y su gabinete, responsables ante el Parlamento.
+### Violencia política de 1980, incursión de Tivoli Gardens (2010) y misiones contemporáneas
 
-El Parlamento es bicameral y está integrado por:
+La violencia político-partidista alcanzó su punto máximo en las elecciones de 1980 con entre 600 y 800 muertos. *Interpretaciones divergentes:* mientras estudios académicos documentan cómo la dependencia de ambos partidos locales respecto a pandillas armadas derivó en una militarización autónoma de la política urbana, otros analistas y activistas atribuyen un papel decisivo a presuntas operaciones encubiertas de desestabilización económica y política de la CIA contra el gobierno socialista democrático; el peso relativo de los factores internos y externos continúa siendo motivo de debate historiográfico. En mayo de 2010, la incursión de Tivoli Gardens movilizó a unos 800 militares de la Fuerza de Defensa de Jamaica (JDF) y 370 agentes de la policía (JCF) contra cientos de hombres fuertemente armados (fusiles M16, AK-47, granadas y barricadas con explosivos) que impedían la captura de Christopher Coke. El operativo dejó al menos 73–76 muertos, y la Comisión de Investigación concluyó que existía evidencia de al menos 15 ejecuciones extrajudiciales. En el plano internacional contemporáneo, Jamaica ha comprometido participación en las misiones multinacionales de seguridad en Haití autorizadas por la ONU —la Misión Multinacional de Apoyo a la Seguridad (MSS) y la posterior Fuerza de Supresión de Pandillas (GSF) desplegada en abril de 2026—.
 
-- **Cámara de Representantes:** 63 miembros elegidos por voto popular en circunscripciones uninominales para un mandato de hasta cinco años.
-- **Senado:** 21 miembros nombrados por el Gobernador General (13 a propuesta del primer ministro y 8 a propuesta del líder de la oposición).
+## 7. Sistema político
 
-Territorialmente, el país se divide en **14 parroquias** (*parishes*), agrupadas tradicionalmente —sin funciones administrativas actuales— en tres condados históricos: **Cornwall** (oeste), **Middlesex** (centro) y **Surrey** (este).
+Jamaica es una monarquía constitucional parlamentaria unitaria heredera del modelo Westminster, regida por la Constitución de 1962 (*Jamaica (Constitution) Order in Council 1962*), promulgada el 23 de julio de 1962 y estructurada en diez capítulos. Su reforma de mayor calado ha sido la Carta de Derechos y Libertades Fundamentales de 2011, que reemplazó el Capítulo III original para fortalecer garantías como la igualdad ante la ley, la libertad de prensa y expresión, el debido proceso, la educación pública gratuita preprimaria y primaria y el derecho a disfrutar de un medio ambiente sano y productivo. Paralelamente, la reforma introdujo cláusulas que resguardaron las leyes preexistentes sobre delitos sexuales y definieron constitucionalmente el matrimonio exclusivamente como la unión voluntaria entre un hombre y una mujer.
 
-| Condado histórico | Parroquias incluidas | Principales centros urbanos |
+### Organización de los poderes públicos
+
+- **Poder Ejecutivo:** El Jefe de Estado es el rey Carlos III (en su calidad de Rey de Jamaica), representado en la isla por el Gobernador General (Sir Patrick Allen en 2026) con funciones esencialmente ceremoniales. La dirección efectiva del Estado recae en el Primer Ministro (Dr. Andrew Holness) y el Gabinete. El Gobernador General nombra Primer Ministro al líder que cuenta con mayoría en la Cámara de Representantes y Líder de la Oposición (Mark Golding) al dirigente de la principal fuerza opositora.
+- **Poder Legislativo:** Bicameral, con sede en Gordon House (Kingston). La Cámara de Representantes integra 63 escaños elegidos cada cinco años como máximo mediante escrutinio mayoritario uninominal (*first-past-the-post*). El Senado cuenta con 21 miembros designados por el Gobernador General: 13 a propuesta del Primer Ministro y 8 a propuesta del Líder de la Oposición, lo que asegura al Ejecutivo mayoría ordinaria pero exige respaldo opositor en reformas constitucionales que requieren dos tercios. En la legislatura instalada en septiembre de 2025 fueron elegidas 19 mujeres (récord histórico del 30,2 %), siendo reelegidos Juliet Holness como presidenta de la Cámara y Thomas Tavares-Finson como presidente del Senado.
+- **Poder Judicial:** Independiente, culminando internamente en la Corte Suprema y la Corte de Apelaciones, pero conservando como tribunal supremo de última instancia en apelación al Comité Judicial del Consejo Privado (*Privy Council*) de Londres. Jamaica solo acepta la jurisdicción originaria y obligatoria de la Corte Caribeña de Justicia (CCJ) (sede en Puerto España, presidida desde julio de 2025 por el jurista Winston Anderson) para asuntos relativos al Tratado Revisado de Chaguaramas de la CARICOM.
+
+### Partidos, elecciones y gobierno local
+
+Desde 1944, la política jamaicana funciona como un bipartidismo estricto dominado por el *Jamaica Labour Party* (JLP) —actualmente de centroderecha y disciplina fiscal— y el *People's National Party* (PNP) —históricamente socialdemócrata y de centroizquierda—. Partidos menores como el *Jamaica Progressive Party* o el *United Independents' Congress* participan en las elecciones sin lograr escaños bajo el sistema mayoritario. En las elecciones generales del 3 de septiembre de 2025, el JLP ganó 35 escaños (14 menos que en 2020) frente a 28 escaños del PNP (que duplicó su representación), con una participación de apenas 39,96 % de los 2.077.800 electores registrados. La administración electoral corresponde a la independiente Comisión Electoral de Jamaica (ECJ), cuyos procesos son observados por misiones de la CARICOM, la OEA, la Embajada de Estados Unidos y la Unión Europea.
+
+A nivel subnacional, el país se organiza en corporaciones municipales correspondientes a las 14 parroquias. La aprobación en febrero de 2025 de la ley que eleva a Portmore al estatus de decimoquinta parroquia desató un choque frontal: el PNP rechazó la norma en la Corporación Municipal de St. Catherine y presentó una demanda judicial alegando motivación partidista (*gerrymandering*), mientras la ECJ advirtió que los límites propuestos afectaban cuatro circunscripciones parlamentarias y podían contravenir el Segundo Anexo de la Constitución. Aunque la Corte Suprema levantó posteriormente la medida cautelar contra la ley, el proceso de implementación seguía en curso durante 2026.
+
+### Principales debates nacionales
+
+Al cierre de 2026, cuatro debates dominan la vida pública:
+
+1. **Reforma republicana y descolonización institucional:** En diciembre de 2024, el gobierno presentó proyectos de reforma constitucional para sustituir a la monarquía por un Presidente ceremonial, lo cual exige un referéndum según el estricto artículo 49 de la Constitución. Sin embargo, el proceso quedó empantanado en 2025–2026: el referéndum fue aplazado más allá de las elecciones de 2025 y el PNP condiciona su apoyo a que Jamaica reemplace simultáneamente al Consejo Privado británico por la CCJ como corte final. Además, análisis jurídicos críticos advierten que las propuestas gubernamentales dejan intacta la concentración de poder del Primer Ministro propia del modelo Westminster («Westmonster»), arriesgando una «falsa descolonización» puramente simbólica.
+2. **Estados de Emergencia frente a derechos civiles:** El uso reiterado de Estados de Emergencia (SOE) en parroquias conflictivas cuenta con respaldo empresarial y popular tras la drástica reducción de asesinatos, pero suscita críticas de organizaciones de derechos humanos por presuntas detenciones arbitrarias.
+3. **Integridad pública y desafección electoral:** La abstención cercana al 60 % en 2025 convive con debates sobre transparencia institucional, incluidos el informe parlamentario de la Comisión de Integridad de fines de 2024 sobre las declaraciones patrimoniales de 2021 del primer ministro Holness (impugnado judicialmente por el mandatario) y las secuelas de denuncias previas en Petrojam.
+4. **Reparaciones por la esclavitud:** El 7 de septiembre de 2026, la ministra de Cultura Olivia Grange presentó en Londres una petición formal para que el rey Carlos III remita al Consejo Privado la consulta jurídica sobre si existe una obligación legal del Reino Unido de otorgar reparaciones al pueblo de Jamaica por la esclavitud transatlántica.
+
+## 8. Geopolítica y relaciones internacionales
+
+La política exterior jamaicana combina un estrecho pragmatismo económico y de seguridad con el Atlántico Norte con un activo liderazgo multilateral en derecho del mar e integración caribeña. Reflejo de ese prestigio diplomático es que Kingston es sede mundial de la Autoridad Internacional de los Fondos Marinos (ISA), establecida por la Convención de las Naciones Unidas sobre el Derecho del Mar (CONVEMAR), abierta a la firma en Montego Bay el 10 de diciembre de 1982.
+
+### Membresías, alianzas y asociaciones internacionales
+
+| Categoría | Organizaciones y acuerdos | Posición y estatus de Jamaica |
 | --- | --- | --- |
-| **Surrey** (este) | Kingston, Saint Andrew, Portland, Saint Thomas | Kingston, Port Antonio, Morant Bay |
-| **Middlesex** (centro) | Saint Catherine, Clarendon, Manchester, Saint Ann, Saint Mary | Spanish Town, Portmore, Mandeville, Ocho Rios |
-| **Cornwall** (oeste) | Saint Elizabeth, Trelawny, Saint James, Hanover, Westmoreland | Montego Bay, Savanna-la-Mar, Negril |
+| **Membresías globales formales** | ONU, OMC, FMI, Banco Mundial, UNESCO, Mancomunidad de Naciones (*Commonwealth*) | Miembro pleno de la ONU desde el 18/09/1962; del FMI desde el 21/02/1963; del GATT desde el 31/12/1963 y de la OMC desde el 09/03/1995; miembro pleno de UNESCO y de la Commonwealth. |
+| **Membresías regionales formales** | CARICOM (y CSME), OEA, CELAC, Banco Interamericano de Desarrollo (BID), CCRIF | Miembro fundador de la CARICOM mediante el Tratado de Chaguaramas (1973) y del Mercado y Economía Únicos (pasaporte CARICOM desde el 2 de enero de 2009); miembro de la OEA, la CELAC, el BID y el seguro regional CCRIF. |
+| **Organizaciones a las que NO pertenece** | OTAN, Unión Europea, Unión Africana, ASEAN, BRICS, G20 | No integra ninguno de estos bloques; con la UE mantiene cooperación diplomática y observación electoral. |
+| **Acuerdos militares y de seguridad** | Acuerdo sobre el Estatuto de las Fuerzas (SOFA) con EE. UU.; conferencias hemisféricas de defensa; misiones ONU en Haití | Sin pacto de defensa colectiva tipo OTAN, pero firmó un SOFA bilateral con Estados Unidos el 20 de agosto de 2026, participa en la Conferencia de Ministros de Defensa de las Américas y contribuye a las misiones de estabilización en Haití. |
+| **Relaciones comerciales principales** | EE. UU., China, CARICOM, Canadá, Reino Unido, Unión Europea | Estados Unidos concentra cerca del 40 % del comercio total; China es el segundo proveedor de importaciones; libre comercio intrarregional en CARICOM. |
 
-## 10. Economía
+### Grandes potencias, vecinos y delimitación marítima
 
-La economía jamaicana está orientada principalmente hacia el **sector servicios**, que representa la mayor parte del producto interno bruto y del empleo. Sus pilares fundamentales son:
+Estados Unidos constituye el socio estratégico y económico primordial de Jamaica: representa cerca del 40 % del intercambio comercial total, aporta alrededor del 70 % de los turistas de estadía y origina el 68,8 % de las remesas. La cooperación bilateral se intensificó en 2026 con la firma del SOFA en agosto y las conversaciones de noviembre de 2026 en Kingston sobre crimen organizado, inversión y reconstrucción poshuracán. Al mismo tiempo, la rivalidad estratégica entre Washington y Pekín ha repercutido en la isla: en 2025–2026, el Departamento de Estado estadounidense revocó visados a ciudadanos de cuatro países de la región —entre ellos Jamaica— bajo acusaciones de promover políticas e intereses chinos en infraestructura crítica.
 
-- **Turismo:** Destino principal en costas como Montego Bay, Ocho Rios y Negril, fuente primordial de divisas.
-- **Remesas:** Los envíos de la numerosa diáspora jamaicana en Estados Unidos, el Reino Unido y Canadá constituyen un ingreso externo de enorme peso estructural.
-- **Minería:** Históricamente, Jamaica ha sido uno de los principales productores mundiales de **bauxita** y alúmina, aunque su peso relativo ha fluctuado según los precios internacionales y los costos energéticos.
-- **Agricultura e industria alimentaria:** Cultivo de caña de azúcar, banano, cítricos, especias y el célebre **café Blue Mountain**, cultivado en las laderas húmedas de las Montañas Azules.
+China se ha afianzado como segundo origen de importaciones (11,7 % en 2025 según cifras FMI/GlobalStatsX y 17,1 % en 2024 según OEC/Qoovee) y un actor financiero clave en grandes infraestructuras, como la Autopista Norte-Sur culminada en 2016 por una empresa estatal china y la participación de capital chino en la modernización portuaria de Kingston. Con Canadá y el Reino Unido subsisten vínculos históricos, migratorios y comerciales muy profundos —incluidos programas de trabajadores agrícolas temporales en Canadá—, si bien la relación con Londres afronta la agenda poscolonial de reparaciones y la transición republicana.
 
-La economía enfrenta vulnerabilidades propias de los pequeños Estados insulares en desarrollo, como la dependencia de las importaciones energéticas y la exposición a huracanes tropicales.
+En el entorno regional, Venezuela desempeñó un papel financiero vital mediante PetroCaribe, que canalizó cerca de US$ 2.000 millones a Jamaica cuando los mercados internacionales estaban cerrados. Tras la crisis venezolana y el riesgo de sanciones, el Parlamento jamaicano retomó por ley en 2019 el 49 % que PDV Caribe poseía en la refinería estatal Petrojam; hacia septiembre de 2026, el diferendo por compensación seguía sin saldarse definitivamente, con Jamaica manteniendo US$ 45 millones adeudados a Venezuela en una cuenta congelada de garantía. Frente a Haití, la cercanía marítima hace de la crisis de pandillas haitiana una prioridad directa de seguridad regional.
 
-## 11. Demografía
+En el plano territorial y marítimo, Jamaica ha resuelto límites definitivos con dos vecinos: el Tratado con Colombia de 1993, que además de fijar la frontera creó el innovador Área de Régimen Conjunto (*Joint Regime Area*) de 52.036 km² (15.171 millas náuticas cuadradas) para gestionar y explotar conjuntamente los recursos en torno a Alice Shoal (excluyendo el mar territorial de 12 millas de los cayos de Serranilla), y el Acuerdo con Cuba (firmado en febrero de 1994 y vigente desde julio de 1995, con 106 puntos de inflexión). Quedan pendientes delimitaciones formales con Haití, Reino Unido (Islas Caimán), Honduras y Estados Unidos. Su posición central en las rutas marítimas que salen del Canal de Panamá hacia Norteamérica otorga a Kingston una relevancia geopolítica y logística sobresaliente.
 
-Jamaica cuenta con una población aproximada de **2,8 millones de habitantes**, concentrada especialmente en el área metropolitana de Kingston–Saint Andrew y el cercano núcleo urbano de Portmore. La población es mayoritariamente afrodescendiente —heredera de las poblaciones africanas trasladadas durante el periodo colonial—, junto con comunidades mestizas y minorías de origen indio, chino, europeo y levantino.
+## 9. Economía
 
-El **inglés** es el idioma oficial utilizado en la administración, la educación y los medios formales, mientras que el **patois jamaicano** (*Jamaican Patois*), una lengua criolla de base léxica inglesa con sustrato de lenguas de África occidental, es la lengua vehicular cotidiana y un rasgo central de la identidad nacional.
+La economía jamaicana es pequeña, abierta y fuertemente orientada a los servicios, que aportan alrededor del 60 % del PIB según compilaciones comerciales recientes y hasta el 72 % según estimaciones del sector servicios citando a STATIN. Históricamente, transitó del monocultivo azucarero esclavista al auge del banano a fines del siglo XIX, la expansión minera de la bauxita a mediados del siglo XX y la actual estructura centrada en turismo, remesas, logística y servicios globales.
 
-## 12. Cultura
+### Consolidación fiscal (2012–2024) y choque climático (2024–2026)
 
-A pesar de su reducido tamaño geográfico y demográfico, Jamaica posee una influencia cultural desproporcionadamente amplia en el panorama mundial:
+Durante décadas, Jamaica padeció bajo crecimiento y endeudamiento extremo: entre 1980 y 2025 la deuda pública promedió 117,8 % del PIB, con un récord de 212,4 % en 1984 y un nuevo pico de 140 % en 2012. A partir de 2013, un amplio consenso institucional implantó una ley de responsabilidad fiscal, una Comisión Fiscal independiente, un esquema de metas de inflación del Banco de Jamaica (banda de 4–6 %) y supervisión financiera reforzada. Gracias a superávits primarios sostenidos, la deuda cayó a un mínimo histórico de 62,5 % del PIB en el año fiscal 2024/25, S&P elevó la calificación crediticia a BB-, el desempleo bajó al mínimo histórico de 3,3 % en abril–julio de 2025 (3,7 % en abril de 2026) y la pobreza nacional se redujo de 19,7 % en 2012 a 7,8 % en 2024 (con pobreza alimentaria extrema en 2,7 %).
 
-- **Música:** En la segunda mitad del siglo XX surgieron en Kingston géneros como el **ska**, el **rocksteady**, el **reggae**, el **dub** y el **dancehall**, con figuras emblemáticas como Bob Marley, Jimmy Cliff, Toots Hibbert y Lee «Scratch» Perry. En **2018**, la UNESCO inscribió la música *reggae* de Jamaica en la Lista Representativa del Patrimonio Cultural Inmaterial de la Humanidad.
-- **Espiritualidad e identidad:** El movimiento **rastafari**, surgido en Jamaica en la década de 1930 en torno a la figura del emperador Haile Selassie I de Etiopía y a las ideas de reivindicación africana, influyó profundamente en la estética, el lenguaje y la música del país.
-- **Literatura y artes:** Destacan escritores como Claude McKay, Louise Bennett-Coverley (impulsora del reconocimiento literario del patois), Olive Senior y Marlon James.
-- **Deporte:** Jamaica es una potencia internacional en atletismo de velocidad, además de mantener una fuerte tradición en el críquet dentro de la selección regional de las Indias Occidentales.
+Esa arquitectura institucional demostró su valor ante dos choques sucesivos: el huracán Beryl (julio de 2024) contrajo el PIB real un -0,5 % en 2024/25, y el huracán Melissa (octubre de 2025) provocó una contracción real del -1,2 % en 2025/26 —significativamente menor al -4,3 % temido inicialmente en enero de 2026, según la revisión del FMI de diciembre de 2026—. Para financiar la reconstrucción sin desestabilizar la balanza de pagos, el FMI aprobó en enero de 2026 US$ 415 millones mediante el Instrumento de Financiamiento Rápido, respaldados por seguros climáticos del CCRIF y reservas internacionales equivalentes a 8,5 meses de importaciones en 2025/26. No obstante, el gasto de reconstrucción elevó el déficit presupuestario a -2,5 % del PIB en 2025/26 (estimado en -5,0 % en 2026/27), situó la deuda en 65,6 % y revirtió la cuenta corriente hacia un déficit estimado del -5,0 % en 2026/27.
 
-## 13. Relaciones internacionales
+| Indicador macroeconómico | 2024/25 (Real) | 2025/26 (Real) | 2026/27 (Est.) | 2027/28 (Proy.) |
+| --- | --- | --- | --- | --- |
+| Crecimiento real del PIB (%) | -0,5 | -1,2 | 1,3 | 2,3 |
+| Inflación promedio anual (%) | 5,1 | 3,7 | 6,9 | 5,5 |
+| Inflación fin de periodo (%) | 5,0 | 4,3 | 7,0 | 5,0 |
+| Ingresos presupuestarios (% PIB) | 30,3 | 29,6 | 27,3 | 27,7 |
+| Gasto presupuestario (% PIB) | 30,1 | 32,1 | 32,3 | 31,6 |
+| Balance fiscal central (% PIB) | +0,2 | -2,5 | -5,0 | -3,9 |
+| Balance primario (% PIB) | +5,4 | +2,3 | 0,0 | +0,8 |
+| Deuda pública total (% PIB) | 62,5 | 65,6 | 65,5 | 64,0 |
+| Cuenta corriente (% PIB) | +3,0 | +0,7 | -5,0 | -4,5 |
+| Inversión extranjera directa neta (% PIB) | 1,3 | 1,4 | 1,9 | 2,9 |
+| Reservas internacionales brutas (meses de imp.) | 7,3 | 8,5 | 6,6 | 6,1 |
 
-Jamaica es miembro fundador de la **Comunidad del Caribe (CARICOM)**, integrante de la **Mancomunidad de Naciones**, de las **Naciones Unidas** (desde 1962) y de la **Organización de los Estados Americanos (OEA)**. Asimismo, Kingston es sede de la **Autoridad Internacional de los Fondos Marinos** (*International Seabed Authority*), organismo establecido en virtud de la Convención de las Naciones Unidas sobre el Derecho del Mar (firmada en Montego Bay en **1982**).
+*Fuente: Revisión económica de Jamaica del FMI (diciembre de 2026); el año fiscal corre del 1 de abril al 31 de marzo.*
 
-Sus vínculos diplomáticos y económicos más estrechos se articulan con los países del Caribe anglófono, Estados Unidos, Canadá, el Reino Unido y América Latina, además de participar activamente en foros de pequeños Estados insulares frente al cambio climático.
+### Principales sectores productivos e infraestructura
 
-## 14. Curiosidades
+La economía nacional depende de cinco motores principales, con claras vulnerabilidades asociadas:
 
-- **Patrimonio Mundial mixto:** El Parque Nacional de las **Montañas Azules y de John Crow** fue inscrito en **2015** por la UNESCO como sitio mixto (natural y cultural), al combinar un ecosistema de bosque montano con el legado histórico de los senderos y refugios cimarrones.
-- **Bandera nacional:** La bandera adoptada en 1962 (negro, verde y dorado en aspa) es una de las pocas banderas nacionales soberanas del mundo que no contiene los colores rojo, blanco ni azul.
-- **Convención del Mar:** El tratado jurídico internacional que regula los océanos del planeta, la Convención de las Naciones Unidas sobre el Derecho del Mar (CONVEMAR), fue abierto a la firma en Montego Bay el 10 de diciembre de 1982.
+- **Turismo:** Representa aproximadamente un tercio del PIB y es uno de los mayores empleadores. Tras registrar récords en 2023 (4,18 millones de visitantes totales, 2,92 millones de estadía e ingresos de US$ 4.320 millones) y 2024 (4,15 millones de visitantes y US$ 4.330 millones), el impacto de Melissa redujo el volumen de 2025 a 3,74 millones de visitantes (2,50 millones de estadía y 1,24 millones de cruceristas) con ingresos entre US$ 3.790 millones (JTB) y US$ 4.090–4.109 millones (Ministerio de Turismo / ONU Turismo). Hasta agosto de 2026 el país recibió 2,34 millones de visitantes (US$ 2.500 millones) operando aún al 70 % de su inventario hotelero previo.
+- **Remesas:** En 2025 equivalieron al 85 % de los ingresos turísticos (frente al 78 % en 2024), superando los US$ 1.275 por habitante; entre enero y abril de 2026 sumaron US$ 1.153,6 millones (+3,2 % interanual), actuando como amortiguador clave del consumo familiar.
+- **Externalización de servicios (BPO):** Jamaica lidera el mercado anglófono del Caribe por su dominio del inglés, cercanía horaria con Estados Unidos y ahorros salariales estimados por encuestas del sector entre 60 % y 75 %, generando más de US$ 700 millones anuales en divisas (2024). Sin embargo, análisis sectoriales de 2026 advierten una contracción por la automatización con inteligencia artificial y daños climáticos: desde un pico de 60.000–62.000 puestos en 2024, las estimaciones a marzo de 2026 divergen entre 50.000 empleos (cifra gubernamental) y cerca de 40.000 (asociación empresarial GSAJ), con una pérdida de unos 5.000 empleos y US$ 220 millones en gasto local en el año fiscal cerrado en marzo de 2026.
+- **Minería (bauxita y alúmina):** Constituye el pilar de las exportaciones físicas (óxido de aluminio por US$ 408–410 millones y mineral de bauxita por US$ 53,8 millones en 2024). Entre enero y agosto de 2025 la producción de bauxita sumó 4.192 kilotoneladas (+3,2 % interanual), pero las refinerías de alúmina (Jamalco y Windalco) operaban a baja utilización de capacidad (~38 %) y sufrieron interrupciones portuarias tras el huracán Beryl.
+- **Agricultura, ganadería, manufactura e infraestructura:** La agricultura cubre el 17 % del territorio (destacando café Blue Mountain, yuca —US$ 57,2 millones exportados en 2024—, vegetales, frutas, caña y ganadería adaptada al trópico), aunque la concentración agrícola en St. Elizabeth fue arrasada por Beryl y Melissa. La manufactura se centra en bebidas y licores (US$ 75 millones en licores fuertes y US$ 186–188 millones en el capítulo de bebidas en 2024), agroindustria y químicos. En transporte y logística sobresalen el *Kingston Freeport Terminal Limited* (KFTL) en Puerto Bustamante (modernizado hacia una capacidad de 2,8 millones de TEU y planes futuros hacia 4,5 millones), los aeropuertos internacionales Sangster (Montego Bay, 4,47 millones de pasajeros en 2025) y Norman Manley (Kingston, 1,84 millones en 2025), operados por Grupo Aeroportuario del Pacífico, la Autopista Norte-Sur y el programa de rehabilitación vial SPARK.
 
-## 15. Bibliografía y fuentes
+### Comercio exterior y dependencias estructurales
 
-- Black, Clinton V. *History of Jamaica*. Londres: Collins, 1958 (y ediciones revisadas posteriores).
-- Campbell, Mavis C. *The Maroons of Jamaica, 1655–1796: A History of Resistance, Collaboration and Betrayal*. Granby (MA): Bergin & Garvey, 1988.
-- Heuman, Gad. *"The Killing Time": The Morant Bay Rebellion in Jamaica*. Knoxville: University of Tennessee Press / Londres: Macmillan, 1994.
-- Higman, B. W. *A Concise History of the Caribbean*. Cambridge: Cambridge University Press, 2011.
-- Morgan, Kenneth. *A Concise History of Jamaica*. Cambridge: Cambridge University Press, 2023.
-- Rouse, Irving. *The Tainos: Rise and Decline of the People Who Greeted Columbus*. New Haven: Yale University Press, 1992.
-- Encyclopædia Britannica. «Jamaica». Datos geográficos, físicos e históricos de referencia.
-- UNESCO World Heritage Centre. *Blue and John Crow Mountains* (inscripción de 2015) y *Reggae music of Jamaica* (Patrimonio Cultural Inmaterial, 2018).
+Jamaica arrastra un profundo déficit en su balanza comercial de bienes: en 2024 exportó mercancías por US$ 1,16–1,2 mil millones e importó US$ 6,3 mil millones (un saldo de -US$ 5,1 mil millones), déficit que en 2025 alcanzó -US$ 5,87 mil millones (con US$ 7,52 mil millones en importaciones). Los principales rubros importados son combustibles minerales y petróleo (22 % del total en 2024), vehículos (9,9 %), maquinaria mecánica (8,0 %), equipos eléctricos y alimentos. Este desequilibrio se compensa mediante el superávit de servicios (US$ 1,4 mil millones en 2025 sobre US$ 5,1 mil millones exportados) y las remesas. En 2024, los mayores destinos de exportación de bienes fueron Estados Unidos (29 %), Islandia (12,2 %, por envíos de alúmina), Países Bajos (11,3 %), Canadá (7,6 %) y Reino Unido (5,6 %), mientras que los principales proveedores fueron Estados Unidos (39,7 %), China (17,1 %), Japón (5,1 %), Brasil (3,5 %) y Colombia (3,4 %).
+
+## 10. Cultura e identidad nacional
+
+La identidad nacional jamaicana es el producto de un intenso proceso de síntesis cultural forjado en la resistencia frente a la esclavitud y el colonialismo, consagrado en el lema oficial *Out of Many, One People*. Sobre una base demográfica y espiritual abrumadoramente afrodescendiente —con marcadas raíces en África occidental (especialmente Costa de Oro y Golfo de Benín)— confluyeron legados indígenas taínos (el nombre *Xaymaca*, el cultivo de yuca y la preparación del *bammy*), instituciones y arquitectura británicas, tradiciones cimarronas y aportes de las comunidades indojamaicana, china y judía.
+
+### Música, espiritualidad, patrimonio arquitectónico y expresiones culturales
+
+La música constituye la mayor aportación cultural de Jamaica al mundo. El reggae, nacido en el país y nutrido por la conciencia anticolonial de Marcus Garvey y la espiritualidad Rastafari, se proyectó internacionalmente como un lenguaje de comentario social, fe y resistencia, con figuras icónicas recordadas en el espacio público como la estatua de Bob Marley en Kingston. En noviembre de 2018, la UNESCO inscribió *El reggae de Jamaica* en la Lista Representativa del Patrimonio Cultural Inmaterial de la Humanidad, destacando su enseñanza desde edades tempranas y el papel de los festivales en su transmisión; tres años antes, en diciembre de 2015, había designado a Kingston como Ciudad Creativa de la Música. Junto al reggae, la cultura urbana del *dancehall* y las fiestas callejeras (*street dances* como el histórico Passa Passa en Kingston) siguen renovando la música popular contemporánea.
+
+En el plano gastronómico y agroalimentario, las fuentes consultadas destacan la permanencia del *bammy* de raíz taína, el prestigio mundial del café Blue Mountain, confitería popular arraigada en la historia política como el dulce duro de coco *Bustamante backbone* (nombrado en referencia al carácter tenaz de Sir Alexander Bustamante), y una industria de bebidas, licores, frutas y preparaciones culinarias que representa más de la mitad de las exportaciones jamaicanas hacia Canadá. En arquitectura y artes constructivas, el país conserva testimonios que abarcan desde las plataformas taínas de White Marl y Maima y la ciudad colonial sumergida de Port Royal hasta edificios históricos georgianos y neogóticos —como el antiguo King's House de Spanish Town, Devon House en Kingston, escuelas decimonónicas de mampostería y madera, la antigua corte colonial de Montego Bay (hoy Centro Cultural), la sinagoga Shaare Shalom y la tradicional carpintería calada (*Jamaican fretwork*)—. *(Nota metodológica: la documentación primaria reunida para este artículo no incluye un inventario detallado de corrientes literarias contemporáneas, artes plásticas ni del recetario completo de la gastronomía popular jamaicana, materias que ameritarían fichas monográficas complementarias dentro de Orbis.)*
+
+### Deportes, símbolos nacionales, festividades y patrimonio UNESCO
+
+El deporte es uno de los pilares del prestigio internacional de Jamaica. Destacan el atletismo —ejemplificado en figuras como la campeona olímpica Veronica Campbell-Brown, designada Campeona del Deporte por la UNESCO en 2009—, el célebre equipo olímpico de *bobsled* (del cual formó parte en tres Juegos Olímpicos Devon Harris), la participación histórica en la selección multinacional de críquet de las Indias Occidentales y el protagonismo de la selección femenina de fútbol (*Reggae Girlz*), encabezada por jugadoras en clubes europeos y norteamericanos como Khadija Shaw (Manchester City), Drew Spence (Tottenham) y Rebecca Spencer (Chelsea) en su camino hacia la Copa Mundial Femenina de 2027.
+
+Los símbolos nacionales reflejan los valores fundacionales de 1962: la bandera combina el oro (riqueza natural y belleza del sol), el verde (esperanza y recursos agrícolas) y el negro (fortaleza y creatividad del pueblo, reinterpretado respecto a la formulación original de 1962, donde el negro aludía a las dificultades enfrentadas); el escudo nacional incorpora dos figuras taínas, cinco piñas y un cocodrilo sobre el lema *Out of Many, One People*; y el ave nacional es el endémico Doctor Bird (*Trochilus polytmus*). El panteón cívico de la Orden del Héroe Nacional (instituida en 1969 y conmemorada cada octubre en el Día de los Héroes Nacionales en el Parque de los Héroes Nacionales de 20 hectáreas en Kingston) honra a siete personalidades: **Nanny of the Maroons** (única mujer, en el billete de J$500), **Samuel Sharpe** (billete de J$50), **Paul Bogle**, **George William Gordon**, **Marcus Garvey** (moneda de 50 centavos), **Sir Alexander Bustamante** y **Norman Washington Manley**. A esta fecha se suman el Día de la Emancipación (1 de agosto) y el Día de la Independencia (6 de agosto).
+
+El reconocimiento de la UNESCO abarca dos sitios de Patrimonio Mundial y tres elementos de Patrimonio Cultural Inmaterial:
+
+- **Montañas Azules y John Crow (Patrimonio Mundial, 3 de julio de 2015):** Sitio mixto natural y cultural por su extraordinario endemismo montano y su papel como refugio de los cimarrones de Barlovento.
+- **Conjunto Arqueológico de Port Royal del siglo XVII (Patrimonio Mundial, 12 de julio de 2025):** Bien de 27 hectáreas (con zona de amortiguamiento de 292,27 hectáreas) inscrito bajo los criterios (iv) y (vi) como ejemplo único de ciudad colonial inglesa terrestre y subacuática preservada *in situ* tras el terremoto de 1692, incluyendo la memoria del trabajo esclavizado que construyó sus fortificaciones.
+- **Patrimonio Cultural Inmaterial:** Las *Tradiciones de los cimarrones de Moore Town* (inscritas en 2008; proclamadas originalmente en 2003, incluyendo el ritual *Kromanti Play*), *El reggae de Jamaica* (2018) y la *Peregrinación a Watt Town* (inscrita en 2024, centro del Revivalismo jamaicano).
+
+## 11. Ciencia, educación y tecnología
+
+El sistema educativo jamaicano garantiza constitucionalmente la gratuidad de la matrícula pública en los niveles preprimario y primario desde la Carta de Derechos de 2011. El país exhibe una tasa de alfabetización de adultos del 91,7 % (dato 2022 citado por el FMI), con 12,4 años esperados de escolaridad y 10,0 años promedio de escolarización (PNUD 2025, datos 2023). En educación superior e investigación sobresale la Universidad de las Indias Occidentales (UWI), campus de Mona en Kingston —donde operan centros clave como la Unidad Sismológica (*Earthquake Unit*) y laboratorios de ciencias de la vida y química—, complementada por el Consejo de Investigación Científica (SRC), el Consejo Universitario de Jamaica (unos 12.000 egresados universitarios al año) y el organismo técnico HEART/NSTA Trust, que certificó unos 5.000 técnicos para el sector de servicios globales tan solo en 2024. En la agenda legislativa 2025/26, el gobierno impulsaba además la creación de la *Jamaica Tertiary Education Commission* para fortalecer la regulación universitaria.
+
+En infraestructura digital y desarrollo tecnológico, la conectividad básica es muy elevada: al cierre de 2026 se contabilizaban 2,55 millones de usuarios de internet (penetración del 90,1 %) y 3,28 millones de conexiones móviles, según DataReportal. No obstante, la capacidad de innovación tecnológica avanzada muestra rezagos: Jamaica obtuvo 0,43 en el Índice de Preparación para la Inteligencia Artificial del FMI (2023), con apenas 0,09 en infraestructura digital avanzada, y se situó en los puestos 69 de 130 en complejidad comercial (2024), 90 de 138 en investigación (2024) y 87 de 172 en software (2025) según el Observatorio de Complejidad Económica (OEC).
+
+### Científicos, inventores y aportes al conocimiento
+
+A pesar de su tamaño, Jamaica cuenta con contribuciones científicas de trascendencia internacional:
+
+- **Dra. Cicely Delphine Williams (1893–1992):** Pediatra y especialista en nutrición que identificó en África occidental el síndrome agudo de desnutrición proteica infantil conocido como *kwashiorkor*, transformando la pediatría nutricional mundial.
+- **Dr. Thomas Phillip («T. P.») Lecky (1904–1994):** Genetista formado en Canadá y Edimburgo, considerado el padre de la ganadería lechera jamaicana por desarrollar mediante selección genética razas bovinas tropicales propias: *Jamaica Hope* (1951), *Jamaica Red*, *Jamaica Brahman* y *Jamaica Black*.
+- **Dres. Manley West (1929–2012) y Albert Lockhart:** Investigadores de UWI Mona que formularon en 1985 el *Canasol*, primer medicamento comercial derivado del cannabis para reducir la presión intraocular en el glaucoma avanzado (a una cuarta parte del costo de colirios sintéticos), además de *Asmasol* y *Canavert*.
+- **Otros aportes notables:** El químico orgánico Bertram Fraser-Reid (1934–2020) (química de azúcares e inmunología), Kenneth Magnus y Cedric Hassall (antibiótico *monamycin* aislado de *Streptomyces jamaicensis*), Alan Powell Goffe (cepa Goffe empleada en vacunas mundiales contra el sarampión), Evan Dale Abel (mecanismos moleculares de resistencia a la insulina y diabetes), Simone Badal McCreath (primera línea celular caribeña de cáncer de próstata), Lawrence Williams (compuestos con potencial anticancerígeno aislados de la planta tropical *guinea hen weed*), Henry Lowe y la enfermera pionera del siglo XIX Mary Seacole, reconocida con la Orden del Mérito jamaicana y una estatua en el Hospital St. Thomas de Londres en 2016.
+
+## 12. Medio ambiente
+
+Jamaica constituye un núcleo excepcional de biodiversidad caribeña, con tres grandes focos de radiación adaptativa y endemismo: las Montañas Azules y John Crow, Cockpit Country y Dolphin Head. Tan solo Cockpit Country concentra al menos 100 especies de plantas endémicas locales y 400 endémicas de Jamaica, además de recargar un acuífero que suministra cerca del 40 % del agua dulce nacional.
+
+### Bosques, áreas protegidas y presiones ecológicas
+
+Los inventarios forestales reflejan una cobertura arbórea considerable pero vulnerable a la expansión urbana, la minería y los ciclones. La evaluación oficial del Departamento Forestal de Jamaica (2024, basada en teledetección de alta resolución para el periodo 2013–2023) determinó que el 47,9 % del territorio (527.394,5 hectáreas) corresponde a bosques —encabezados por bosques secundarios y bosques latifoliados cerrados en Trelawny, Portland y St. Ann—, un incremento frente al 40 % registrado en 2013; el 23 % de los bosques (122.573,6 hectáreas, incluyendo el 72 % del bosque latifoliado cerrado) está bajo gestión directa estatal. Durante esa misma década, la superficie edificada y de infraestructura creció un 33,8 %, absorbiendo parte del bosque secundario junto a la agricultura campesina. Por su parte, la plataforma satelital Global Nature Watch (que estimaba 59 % de bosque natural en 2020 bajo criterios propios de dosel) reportó una pérdida acumulada de 78.000 hectáreas de cobertura arbórea entre 2001 y 2025 (-10 % desde 2000), con un salto dramático de 21.000 hectáreas perdidas solo en 2025; los datos de la FAO para 2015–2020 situaban la deforestación en 540 ha/año frente a una reforestación de 710 ha/año.
+
+Entre las áreas protegidas administradas con participación de la Agencia Nacional de Medio Ambiente y Planificación (NEPA) y el Departamento Forestal sobresalen el Parque Nacional Montañas Azules y John Crow, el Área Protegida de Cockpit Country (declarada oficialmente en 2022 tras más de cinco décadas de demandas ambientalistas, aunque siguen existiendo conflictos con permisos de minería de bauxita en zonas colindantes), y los bosques secos de las Hellshire Hills (los bosques secos representan el 4 % de la isla y sustentan los acuíferos de la costa sur). En Hellshire Hills sobrevive la única población silvestre de la críticamente amenazada iguana jamaicana (*Cyclura collei*): declarada extinta en 1948 y redescubierta décadas después, su recuperación con apoyo del PNUD y Hope Zoo ha duplicado los ejemplares liberados (alcanzando 69 en un año récord), combatiendo amenazas como la producción ilegal de carbón, el desarrollo urbano y la mangosta invasora introducida desde la India en 1872.
+
+### Matriz energética, cambio climático y amenaza sísmica
+
+La matriz eléctrica jamaicana —aislada, sin interconexión con vecinos— mantiene una alta dependencia de hidrocarburos importados y pérdidas de distribución del 26,4 % (1,3 TWh perdidos en 2024 sobre 4,92 TWh generados y 3,62 TWh consumidos). En 2024, el 87,4 % de la electricidad provino de combustibles fósiles —56,91 % de gas natural (que desplazó ampliamente al petróleo durante la última década) y 30,49 % de petróleo y otros fósiles—, mientras las energías renovables aportaron el 12,6 % (5,89 % eólica, 3,05 % solar, 2,44 % hidroeléctrica y 1,22 % bioenergía), dejando una intensidad de carbono de 563 g CO₂e/kWh frente a la media global de 458 g. Para acercarse a su meta del 50 % de electricidad renovable en 2030, la Entidad de Adquisición de Generación (GPE) adjudicó en noviembre de 2024 dos parques solares por 99,83 MW a Wigton Energy y SunTerra Energy (previstos para entrar en operación en 2027) e inició nuevas licitaciones por 168–220 MW con almacenamiento en baterías (110 MW BESS).
+
+En materia de vulnerabilidad climática y geológica, la base de datos EM-DAT contabilizó 24 grandes desastres desde 2000 con más de 3,4 millones de personas afectadas acumuladamente. El 28 de octubre de 2025, el huracán Melissa tocó tierra cerca de New Hope como categoría 5 (presión mínima de 892 hPa y vientos de 298–305 km/h), convirtiéndose en el impacto terrestre atlántico más intenso en 90 años; arrasó Black River, las tierras agrícolas de St. Elizabeth y unas 156.000 viviendas, y la Organización Meteorológica Mundial retiró su nombre en marzo de 2026. En paralelo, investigaciones paleosismológicas publicadas en *Geology* (2024) sobre sedimentos submarinos del Canal de Jamaica confirman que la falla Enriquillo-Plantain Garden frente a Kingston permanece activa y ha acumulado desde 1692 tensión suficiente para generar un sismo superior a magnitud 7,0.
+
+## 13. Situación actual y perspectivas futuras
+
+Al cierre de diciembre de 2026, Jamaica combina avances inéditos en seguridad y estabilidad macroeconómica con los costos humanos y financieros de la reconstrucción tras el huracán Melissa. Para analizar este panorama con rigor, es esencial separar los hechos confirmados de las proyecciones institucionales y los escenarios futuros.
+
+### Hechos confirmados (2025–2026)
+
+- **Escenario político:** El primer ministro Andrew Holness y el JLP gobiernan en un tercer mandato consecutivo tras obtener 35 de los 63 escaños el 3 de septiembre de 2025 (frente a 28 del PNP de Mark Golding), aunque con un margen parlamentario reducido y una abstención electoral del 60 %. La transición hacia una república y el reemplazo del Consejo Privado por la CCJ continuaban estancados a fines de 2026.
+- **Seguridad ciudadana:** Tras décadas registrando más de 1.000 asesinatos anuales, Jamaica cerró 2025 con un mínimo de 31 años (aproximadamente 673 homicidios, una caída cercana al 43 %) y prolongó la baja en 2026 —registrando apenas 37 homicidios en agosto de 2026—, resultado que las autoridades atribuyen a operaciones antigang focalizadas e incautaciones de armas, en medio del debate sobre los Estados de Emergencia.
+- **Recuperación tras Melissa y presiones sectoriales:** A un año del ciclón (octubre de 2026), la Cruz Roja de Jamaica había asistido a 91.000 personas y desplegaba programas de efectivo y cupones para 1.600 hogares rurales en St. Elizabeth y Westmoreland. La hotelería operaba al 70 % de su capacidad previa en septiembre de 2026, con el 30 % restante programado para reabrir entre fines de 2026 y el primer trimestre de 2027. Al mismo tiempo, la población se mantiene virtualmente estancada por baja natalidad y emigración, y el sector BPO enfrentó recortes laborales por la expansión de la inteligencia artificial en servicios de voz.
+- **Política exterior activa:** En agosto de 2026 Jamaica firmó un SOFA bilateral con Estados Unidos, en septiembre elevó su petición legal sobre reparaciones ante el rey Carlos III en Londres y mantiene su participación en los esfuerzos internacionales de seguridad para Haití.
+
+### Proyecciones institucionales (2026–2029)
+
+La revisión del FMI de diciembre de 2026 proyecta un retorno al crecimiento real del PIB del 1,3 % en 2026/27 y 2,3 % en 2027/28, si bien el informe de enero de 2026 advertía que el producto total no recuperaría su nivel previo al huracán hasta 2028. El FMI estima un repunte transitorio de la inflación hacia el 6,9–7,0 % en 2026/27 antes de regresar al 5,0 % en 2027/28, con una deuda pública estabilizándose en 65,5 % en 2026/27 y descendiendo al 64,0 % en 2027/28 (por contraste, modelos econométricos alternativos de Trading Economics estiman que la deuda podría acercarse al 69–71 % en 2027–2028 si persisten presiones fiscales). La Junta de Turismo (JTB) prevé una recuperación total de visitantes en diciembre de 2027 (3,79 millones) y aspira a 5,32 millones en 2029. En energía, los nuevos proyectos solares de 100 MW de Wigton y SunTerra están programados para integrarse a la red en 2027.
+
+### Posibles escenarios futuros
+
+En el mediano plazo, Jamaica se debate entre dos trayectorias. Un **escenario de consolidación y salto productivo** dependería de transformar la reconstrucción pos-Melissa en infraestructura resiliente, capitalizar la reducción histórica de la violencia para atraer inversión productiva, expandir el *hub* logístico de Kingston Freeport y reconvertir el BPO hacia servicios regulados de mayor valor agregado (finanzas, seguros, salud y analítica) menos expuestos a la automatización. Un **escenario de estrés acumulado** podría materializarse si nuevos eventos extremos climáticos o un gran terremoto en la falla Enriquillo-Plantain Garden coincidieran con el envejecimiento poblacional, la contracción del BPO y mayores fricciones comerciales o diplomáticas derivadas de la competencia entre Estados Unidos y China en el Caribe. En el frente político, retomar con éxito la reforma constitucional en 2027 exigirá un pacto bipartidista sobre la corte final de apelaciones antes de someter una reforma compleja a un electorado crecientemente abstencionista.
+
+## 14. Cronología histórica
+
+| Fecha o periodo | Acontecimiento | Contexto | Importancia histórica |
+| --- | --- | --- | --- |
+| c. 650 d. C. | Primeros asentamientos permanentes (cultura ostionoide) | Migraciones marítimas desde La Española a través del canal de Jamaica | Inicio del poblamiento humano documentado de la isla |
+| c. 950–1500 | Cultura taína occidental (estilo White Marl) | Agricultura de policultivo y aldeas en terrazas (White Marl, Maima) | Consolidación de la sociedad originaria de Xaymaca (60.000–100.000 hab.) |
+| 5 de mayo de 1494 | Llegada de Cristóbal Colón (segundo viaje) | Expansión atlántica castellana | Primer contacto europeo; naufragio posterior de Colón en St. Ann's Bay (1503–1504) |
+| 1509 | Fundación de Sevilla la Nueva por Juan de Esquivel | Inicio de la colonización española y encomiendas | Primer poblado europeo; comienzo del colapso demográfico taíno |
+| 1534 | Traslado de la capital a Villa de la Vega (Spanish Town) | Abandono del emplazamiento costero de Sevilla la Nueva | Sede administrativa española y británica durante más de tres siglos (hasta 1872) |
+| Mayo de 1655 | Invasión inglesa bajo William Penn y Robert Venables | *Western Design* de Cromwell y guerra anglo-española | Fin del dominio efectivo español e inicio de 307 años de gobierno inglés/británico |
+| 25–27 de junio de 1658 | Batalla de Río Nuevo | Intento español de reconquista desde Cuba y Nueva España | Mayor batalla campal en Jamaica; victoria decisiva inglesa de Edward D'Oyley |
+| 1670 | Tratado de Madrid | Acuerdo diplomático entre España e Inglaterra | Cesión formal de Jamaica e Islas Caimán; auge de la economía azucarera esclavista |
+| 7 de junio de 1692 | Terremoto devastador de Port Royal | Ruptura asociada a la falla Enriquillo-Plantain Garden | Hundimiento de gran parte de la ciudad corsaria y fundación de Kingston |
+| 1728–1740 | Primera Guerra Cimarrona y Tratados de 1739–1740 | Resistencia guerrillera de Cudjoe, Nanny y Quao en el interior montañoso | Reconocimiento británico de tierras y autonomía cimarrona a cambio de apoyo militar y devolución de fugitivos |
+| 1760–1761 | Revuelta de Tacky | Insurrección de esclavizados akan (St. Mary y occidente) | Mayor levantamiento esclavo del siglo XVIII (~400 ejecutados y ~600 deportados) |
+| 1795–1796 | Segunda Guerra Cimarrona y deportación | Conflicto en Trelawny Town ante el temor colonial a la Revolución Haitiana | Deportación de ~550–600 cimarrones a Halifax (1796) y Sierra Leona (1800) |
+| Dic. 1831–Ene. 1832 | Guerra Bautista (Rebelión de Navidad) | Huelga general organizada por Samuel Sharpe que derivó en rebelión (más de 20.000 participantes) | Aceleró la Ley de Abolición de la Esclavitud en el Imperio británico (1833) |
+| 1 de agosto de 1838 | Emancipación plena | Término del régimen forzado de «aprendizaje» iniciado en 1834 | Libertad legal definitiva y surgimiento de un campesinado afrodescendiente independiente |
+| Octubre de 1865 | Rebelión de Morant Bay | Protestas por pobreza e injusticia encabezadas por Paul Bogle | Represión de Eyre (~500 muertos, ejecución de Bogle y Gordon) y paso a Colonia de la Corona (1866) |
+| 1872 | Traslado de la capital a Kingston | Reorganización bajo el régimen de Colonia de la Corona | Consolidación de Kingston como capital política y mercantil |
+| 14 de enero de 1907 | Gran Terremoto de Kingston | Sismicidad de la frontera norte de la placa caribeña | Más de 1.000 fallecidos y 85 % de edificios dañados o destruidos |
+| 1914 | Marcus Garvey funda la UNIA en Kingston | Emergencia del panafricanismo anticolonial | Impacto mundial en la conciencia negra, el movimiento Rastafari y el reggae |
+| Mayo de 1938 | Rebelión laboral de Frome y Kingston | Crisis social colonial durante la Gran Depresión | Origen del sindicalismo moderno y de los dos grandes partidos (PNP 1938; JLP) |
+| 1944 | Nueva Constitución y sufragio universal adulto | Reformas posteriores a la Comisión Moyne | Inicio de la democracia electoral moderna; Bustamante primer Jefe de Ministros |
+| 19 de septiembre de 1961 | Referéndum sobre la Federación de las Indias Occidentales | Disputa política entre Manley (permanecer) y Bustamante (retirarse) | El 54 % votó por salir de la Federación, encaminando la independencia separada |
+| 6 de agosto de 1962 | Independencia de Jamaica | Descolonización pactada con el Reino Unido | Nacimiento del Estado soberano; ingreso en la ONU el 18 de septiembre de 1962 |
+| 1972–1980 | Socialismo democrático y crisis electoral de 1980 | Polarización ideológica, crisis económica y pandillas partidistas | 600–800 muertos en la violencia electoral de 1980; victoria conservadora del JLP (Edward Seaga) |
+| 10 de diciembre de 1982 | Apertura a firma de la CONVEMAR en Montego Bay | Diplomacia internacional del derecho del mar | Proyección marítima global de Jamaica y posterior sede de la ISA en Kingston |
+| Mayo de 2010 | Incursión de Tivoli Gardens | Solicitud de extradición estadounidense contra Christopher Coke | Al menos 73–76 muertos; renuncia de Bruce Golding y ascenso de Andrew Holness en 2011 |
+| 2011 | Carta de Derechos y Libertades Fundamentales | Enmienda constitucional del Capítulo III | Modernización del catálogo constitucional de derechos y protección ambiental |
+| 2013–2024 | Gran consolidación fiscal | Consenso institucional respaldado por reformas fiscales y del banco central | Caída de la deuda del 140 % (2012) al 62,5 % del PIB (2024/25) y pobreza mínima (7,8 %) |
+| 2015–2025 | Inscripciones destacadas ante la UNESCO | Reconocimiento del patrimonio natural, inmaterial y subacuático | Montañas Azules y John Crow (2015), Reggae (2018), Watt Town (2024) y Port Royal (12 de julio de 2025) |
+| 3 de septiembre de 2025 | Elecciones generales de 2025 | Agenda de crecimiento económico, salario mínimo y reducción del crimen | Tercer mandato consecutivo de Andrew Holness y el JLP (35–28 escaños; 39,96 % participación) |
+| 28 de octubre de 2025 | Impacto del huracán Melissa (categoría 5) | Ciclón atlántico más intenso en tocar tierra en 90 años (hasta 305 km/h) | Daños estimados entre US$ 8.800 y 10.000 millones; desembolso rápido del FMI (enero 2026) |
+| Agosto–Septiembre de 2026 | Firma de SOFA con EE. UU. y petición de reparaciones en Londres | Cooperación hemisférica de seguridad y agenda jurídica poscolonial | Refuerzo securitario con Washington y petición formal al rey Carlos III sobre reparaciones |
+
+## 15. Atlas visual
+
+Los recursos visuales seleccionados a continuación proceden exclusivamente de archivos públicos y repositorios abiertos verificados (Wikimedia Commons, NASA, NOAA, Copernicus, Biblioteca del Congreso de Estados Unidos y Wellcome Collection), con licencias compatibles para su publicación en el atlas Orbis. No se incluye ninguna imagen generada mediante inteligencia artificial.
+
+| N.º | Título y descripción | Autor y fecha | Enlace a página original | Licencia y atribución requerida | Sección sugerida |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Bandera nacional de Jamaica** (`Flag_of_Jamaica.svg`): Diseño oficial en aspa dorada con triángulos verdes y negros. | SKopp (edit. Zscout370, Madden y otros); 28/09/2005 (rev. colores 06/08/2023) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flag_of_Jamaica.svg) | Dominio público (geometría simple / liberada). Atribución recomendada: vía Wikimedia Commons. | Secciones 2 y 10 |
+| 2 | **Escudo nacional de Jamaica** (`Coat_of_arms_of_Jamaica.svg`): Emblema oficial con dos figuras taínas, cinco piñas, cocodrilo y lema nacional. | Gobierno del Reino Unido (diseño histórico atribuido a William Sancroft); 31/12/1962 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Jamaica.svg) | Dominio público (obra del Gobierno británico anterior a 1976). Atribución recomendada: vía Wikimedia Commons. | Secciones 2 y 10 |
+| 3 | **Mapa político de las parroquias de Jamaica** (`Jamaica, administrative divisions (parishes) numbered.svg`): División administrativa numerada de las 14 parroquias. | TUBS; 12/10/2012 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jamaica,_administrative_divisions_%28parishes%29_numbered.svg) | CC BY-SA 3.0 Alemania. Atribución: «TUBS, CC BY-SA 3.0 DE, vía Wikimedia Commons». | Secciones 4 y 7 |
+| 4 | **Mapa físico y de relieve de Jamaica** (`Jamaica_relief_location_map.jpg`): Proyección equirectangular con relieve SRTM-3 mostrando Montañas Azules, mesetas y costas. | Carport (base NordNordWest / datos SRTM-3); 01/04/2010 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jamaica_relief_location_map.jpg) | CC BY-SA 3.0 Unported. Atribución: «Carport, CC BY-SA 3.0, vía Wikimedia Commons». | Sección 3 |
+| 5 | **Fotografía orbital de Jamaica desde la EEI** (`ISS-42_Jamaica.jpg`): Vista de alta resolución tomada desde la Estación Espacial Internacional (ID ISS042-E-135484). | NASA / astronauta Terry Virts (Expedición 42); 10/01/2015 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:ISS-42_Jamaica.jpg) | Dominio público (NASA). Atribución recomendada: «NASA / Terry Virts (ISS042-E-135484)». | Sección 3 |
+| 6 | **Mapa histórico de Port Royal (1755)** (`Port-Royal_de_Jamaique._LOC_73691840.jpg`): Plano francés que señala con tramado la porción sobreviviente tras el terremoto de 1692 y sus fuertes. | *Recueil des plans de l'Amérique septentrionale* (Library of Congress, g4964p.ar194700); 1755 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Port-Royal_de_Jamaique._LOC_73691840.jpg) | Dominio público (obra del siglo XVIII, Biblioteca del Congreso de EE. UU.). Atribución recomendada: «Library of Congress, Geography & Map Division». | Secciones 5.3 y 10 |
+| 7 | **Grabado histórico de Port Royal y el puerto de Kingston (1774)** (`View_of_Port_Royal_and_Kingston_Harbours,_Jamaica_Wellcome_L0063043.jpg`): Lámina XI de *The History of Jamaica* de Edward Long. | Edward Long (publicación 1774) / digitalización Wellcome Collection | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:View_of_Port_Royal_and_Kingston_Harbours,_Jamaica_Wellcome_L0063043.jpg) | CC BY 4.0 Internacional. Atribución: «Wellcome Library, London (Wellcome Collection, L0063043), CC BY 4.0». | Secciones 3 y 5.3 |
+| 8 | **Carta náutica histórica de Montego Bay y Port Antonio (1780)** (`A_chart_of_Montego_Bay...RMG_K0410.jpg`): Dos planos hidrográficos coloniales de la costa norte. | Joseph Frederick Wallet Des Barres (Royal Museums Greenwich, HNS 175); 20/08/1780 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_chart_of_Montego_Bay_on_the_north_west_shore_of_the_island_of_Jamaica_%28and%29_Port_Antonio_on_the_north_east_shore_of_the_island_of_Jamaica_RMG_K0410.jpg) | Dominio público (por antigüedad). Atribución recomendada: «J. F. W. Des Barres / Royal Museums Greenwich». | Sección 5.3 |
+| 9 | **Daguerrotipo histórico de King's House en Spanish Town** (`King's_House,_Spanish_Town,_1840.png`): Antigua residencia del gobernador británico en la capital histórica. | Adolphe Duperly (*Daguerian Excursions in Jamaica*); c. 1844–1846 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:King%27s_House,_Spanish_Town,_1840.png) | Dominio público (por antigüedad). Atribución recomendada: «Adolphe Duperly, vía Wikimedia Commons». | Secciones 5.3 y 10 |
+| 10 | **Vista histórica de Montego Bay a inicios del siglo XX** (`Montego_Bay,_Jamaica_(early_20th_cent.).jpg`): Panorámica elevada de la bahía y colinas de St. James (colección de la Iglesia de Escocia). | Colección Universidad de Edimburgo (GB 237 CSWC47/LS12/16); principios del siglo XX | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Montego_Bay,_Jamaica_%28early_20th_cent.%29.jpg) | Dominio público (publicada antes de 1931 / sin restricciones conocidas). Atribución recomendada: «University of Edinburgh / Wikimedia Commons». | Sección 4 |
+| 11 | **Puerto de Kingston y península de Palisadoes** (`Jamaica_Palisadoes_Kingston;_Harbor_View...jpg`): Fotografía panorámica contemporánea de la bahía de Kingston desde Palisadoes. | Katinka Zuchowicz Photography; mayo de 2009 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jamaica_Palisadoes_Kingston;_Harbor_View_Photo_Katinka_Zuchowicz_Photography_DSC_8572-2%282%29.jpg) | CC BY-SA 3.0 Unported / GFDL. Atribución: «Katinka Zuchowicz Photography, CC BY-SA 3.0, vía Wikimedia Commons». | Secciones 4 y 9 |
+| 12 | **Escena urbana y pintura popular en Downtown Kingston** (`Painted_house_in_downtown_Kingston,_Jamaica._(33032978752).jpg`): Fachada comercial pintada con motivos locales en el centro de la capital. | Ralf Steinberger; 09/04/2014 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Painted_house_in_downtown_Kingston,_Jamaica._%2833032978752%29.jpg) · [Imagen directa (Flickr)](https://live.staticflickr.com/65535/33032978752_72cd931971_o.jpg) | CC BY 2.0 Genérica. Atribución: «Ralf Steinberger, CC BY 2.0, vía Wikimedia Commons». | Secciones 4 y 10 |
+| 13 | **Paisaje de las Montañas Azules** (`Blue_Mountains,_Jamaica.jpg`): Vista montañosa desde el sendero Oatley en el Parque Nacional Hollywell (sitio UNESCO). | Wolmadrian; 25/01/2007 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Blue_Mountains,_Jamaica.jpg) | Dominio público (liberada por el autor). Atribución recomendada: «Wolmadrian, dominio público». | Secciones 3 y 12 |
+| 14 | **Relieve kárstico de Cockpit Country** (`Cockpit_Country.jpg`): Colinas cónicas y depresiones cubiertas de bosque húmedo calizo en el centro-oeste. | Ver historial de autoría en la página de Wikimedia Commons | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cockpit_Country.jpg) | CC BY-SA 3.0 Unported. Atribución: verificar autoría exacta en el registro de Wikimedia Commons bajo CC BY-SA 3.0. | Secciones 3, 5.3 y 12 |
+| 15 | **Cascadas del Río Dunn (Ocho Ríos)** (`Jamaica_Ocho_Rios_Dunn's_River_Falls_1.jpg`): Terrazas naturales de travertino en la parroquia de St. Ann. | Dr. Thomas Liptak; 16/03/2025 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jamaica_Ocho_Rios_Dunn%27s_River_Falls_1.jpg) | CC BY-SA 4.0 Internacional. Atribución: «Dr. Thomas Liptak, CC BY-SA 4.0, vía Wikimedia Commons». | Secciones 3 y 9 |
+| 16 | **Imagen satelital del huracán Melissa aproximándose a Jamaica (Copernicus)** (`Hurricane_Melissa_(Copernicus_2025-10-27).png`): El ojo del ciclón de categoría 5 a 175 km al sur de Kingston. | Unión Europea, imágenes Copernicus Sentinel-3; 26/10/2025 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hurricane_Melissa_%28Copernicus_2025-10-27%29.png) · [Imagen directa (Copernicus)](https://www.copernicus.eu/system/files/2025-10/image_day/20251027_Hurricane%20Melissa.png) | Licencia abierta Copernicus (Reg. UE 1159/2013 y 377/2014). Atribución obligatoria: «Contains modified Copernicus Sentinel data 2025». | Secciones 12 y 13 |
+| 17 | **Secuencia satelital del impacto de Melissa en Jamaica (NOAA)** (`Melissa_landfall_Jamaica.gif`): Animación GOES-19 del impacto terrestre con presión récord de 892 hPa y vientos de 160 nudos. | NOAA (satélite GOES-19) / compilación TCFHK; 28/10/2025 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Melissa_landfall_Jamaica.gif) | Dominio público (NOAA / Gobierno de EE. UU.). Atribución recomendada: «NOAA GOES-19, dominio público». | Secciones 12 y 13 |
+
+## 16. Lugares y temas relacionados
+
+Para entrelazar este artículo con futuras entradas del atlas interactivo Orbis, destacan los siguientes vínculos territoriales, históricos e institucionales:
+
+- **Antiguas potencias coloniales:** <PlaceLink category="paises" slug="espana">España</PlaceLink> (1494–1655, fundadora de Sevilla la Nueva y Villa de la Vega) y <PlaceLink category="paises" slug="reino-unido">Reino Unido</PlaceLink> (1655–1962, matriz del sistema Westminster y foco actual del debate republicano y de reparaciones).
+- **Países y territorios vecinos:** <PlaceLink category="paises" slug="cuba">Cuba</PlaceLink> (frontera marítima de 1994 y base histórica de los intentos españoles de reconquista), <PlaceLink category="paises" slug="haiti">Haití</PlaceLink> (vecino en el Canal de Jamaica con el que comparte la falla Enriquillo-Plantain Garden y destino de misiones regionales de seguridad), Islas Caimán (cedidas junto con Jamaica en 1670 y principal destino migratorio caribeño), <PlaceLink category="paises" slug="colombia">Colombia</PlaceLink> (Área de Régimen Conjunto marítimo de 1993) y <PlaceLink category="paises" slug="estados-unidos">Estados Unidos</PlaceLink> (principal socio comercial, destino del 73 % de la diáspora y firmante del SOFA de 2026).
+- **Países relacionados históricamente:** <PlaceLink category="paises" slug="ghana">Ghana</PlaceLink> (antigua Costa de Oro, origen de los pueblos akan/coromantee que marcaron la resistencia cimarrona y la Revuelta de Tacky), <PlaceLink category="paises" slug="canada">Canadá</PlaceLink> (destino de los cimarrones de Trelawny Town deportados a Nueva Escocia en 1796 y hogar de una vasta diáspora contemporánea), <PlaceLink category="paises" slug="sierra-leona">Sierra Leona</PlaceLink> (reasentamiento en 1800 de los cimarrones deportados), <PlaceLink category="paises" slug="panama">Panamá</PlaceLink> (eje del Canal de Panamá que articula el transbordo marítimo hacia Kingston Freeport), <PlaceLink category="paises" slug="venezuela">Venezuela</PlaceLink> (PetroCaribe y litigio por Petrojam), <PlaceLink category="paises" slug="india">India</PlaceLink> (origen de inmigración laboral del siglo XIX) y <PlaceLink category="paises" slug="china">China</PlaceLink> (segundo origen de importaciones y financiador de infraestructura vial y portuaria).
+- **Mares, islas y accidentes geográficos:** <PlaceLink category="mares" slug="caribe">Mar Caribe</PlaceLink>, <PlaceLink category="archipielagos" slug="antillas-mayores">Antillas Mayores</PlaceLink>, <PlaceLink category="canales" slug="canal-de-jamaica">Canal de Jamaica</PlaceLink>, Fosa de las Caimán, Falla Enriquillo-Plantain Garden, <PlaceLink category="cordilleras" slug="montanas-azules">Montañas Azules</PlaceLink> y John Crow, Cockpit Country, <PlaceLink category="rios" slug="rio-minho">Río Minho</PlaceLink> y <PlaceLink category="rios" slug="black-river">Black River</PlaceLink> / Great Morass.
+- **Imperios, guerras y tratados:** Imperio español, Imperio británico, Guerra Anglo-Española (1655–1660), Guerras Cimarronas, Trata transatlántica de esclavos, Tratado de Madrid (1670), Tratados Cimarrones (1739–1740), Tratado de Chaguaramas (1973) y CONVEMAR (Montego Bay, 1982).
+- **Organizaciones y personajes clave:** CARICOM, Corte Caribeña de Justicia (CCJ), Autoridad Internacional de los Fondos Marinos (ISA), Mancomunidad de Naciones, Nanny of the Maroons, Samuel Sharpe, Paul Bogle, George William Gordon, Marcus Garvey, Sir Alexander Bustamante, Norman Manley y Bob Marley.
+
+## 17. Preguntas y curiosidades
+
+### Preguntas para la investigación y el pensamiento crítico
+
+1. ¿Por qué el poblamiento humano permanente de Jamaica comenzó milenios después que el de Cuba y La Española, y cómo influyó esa cronología tardía en la cultura taína local?
+2. ¿Cómo habría evolucionado el equilibrio de poder en el Caribe si las fuerzas del Tercio Mexicano y de Cristóbal Arnaldo de Isasi hubieran vencido en la Batalla de Río Nuevo en 1658?
+3. ¿Hasta qué punto la geomorfología del karst poligonal de Cockpit Country y la escarpada sierra de las Montañas Azules hicieron tácticamente imposible la victoria militar británica en la Primera Guerra Cimarrona?
+4. ¿Cómo evaluar históricamente el dilema de los tratados cimarrones de 1739–1740, que consagraron la libertad y autonomía de comunidades afrodescendientes a cambio de obligarlas a devolver fugitivos de las plantaciones?
+5. ¿Qué peso tuvieron las rebeliones esclavas como la Revuelta de Tacky (1760) y la Guerra Bautista (1831) frente a los cambios del capitalismo británico en la decisión imperial de abolir la esclavitud?
+6. ¿Por qué un sistema bipartidista (JLP y PNP) capaz de sostener más de sesenta años de elecciones ininterrumpidas generó también la violencia político-criminal que culminó en 1980 y en la incursión de Tivoli Gardens de 2010?
+7. ¿Qué consecuencias tuvo para el proyecto de integración del Caribe anglófono el voto mayoritario de Jamaica (54 %) por abandonar la Federación de las Indias Occidentales en 1961?
+8. ¿Qué mecanismos institucionales permitieron a Jamaica reducir su deuda pública del 140 % al 62,5 % del PIB entre 2012 y 2024 sin desencadenar crisis de gobernabilidad?
+9. ¿Representa una verdadera descolonización abolir la monarquía británica si se mantienen intactos el modelo parlamentario concentrado en el Primer Ministro y el Consejo Privado de Londres como corte final de apelación?
+10. ¿Qué repercusiones diplomáticas y jurídicas podría tener la petición presentada en septiembre de 2026 ante el rey Carlos III respecto a una posible obligación de reparaciones por la esclavitud?
+11. ¿Cómo se explica que la participación electoral jamaicana cayera al 39,96 % en 2025 precisamente en un periodo de mínimos históricos de desempleo, pobreza y homicidios?
+12. ¿Puede sostenerse a largo plazo la fuerte reducción de homicidios de 2025–2026 sin depender de Estados de Emergencia cuestionados por organismos de derechos humanos?
+13. ¿Cómo debe rediseñar Jamaica su financiación climática tras un choque como el huracán Melissa —con pérdidas superiores al 40 % del PIB— para reconstruir sin volver al sobreendeudamiento?
+14. ¿Qué estrategias de reconversión educativa y tecnológica necesita el sector de servicios globales (BPO) jamaicano frente a la automatización de la atención al cliente por inteligencia artificial?
+15. ¿Cómo equilibra un Estado caribeño su estrecha alianza económica y de seguridad con Estados Unidos frente a la necesidad de financiamiento chino para obras de infraestructura?
+16. ¿Por qué el patois jamaicano, lengua cotidiana de la mayoría del país, carece aún de estatus cooficial junto al inglés en el marco constitucional?
+17. ¿En qué medida una diáspora equivalente al 44 % de la población residente constituye una ventaja económica (remesas e influencia cultural) o un obstáculo demográfico por envejecimiento y fuga de capital humano?
+18. ¿Cómo conciliar la protección del acuífero de Cockpit Country —fuente del 40 % del agua dulce del país— con las demandas fiscales y laborales de la minería de bauxita?
+
+### Curiosidades verificadas
+
+- **El simbolismo reinterpretado de la bandera:** Cuando Jamaica adoptó su bandera en 1962, el color negro simbolizaba oficialmente las «dificultades» bajo el lema *«Hardships there are, but the land is green, and the sun shineth»*; posteriormente se redefinió su significado oficial para representar la «fortaleza y creatividad del pueblo».
+- **Dos primos rivales fundaron la política moderna:** Sir Alexander Bustamante (fundador del JLP) y Norman Washington Manley (fundador del PNP) eran primos hermanos, rivales políticos encarnizados y ambos recibieron la Orden del Héroe Nacional el mismo día de octubre de 1969.
+- **La capital mundial del derecho de los fondos marinos:** Kingston alberga la sede de la Autoridad Internacional de los Fondos Marinos (ISA), organismo derivado de la CONVEMAR abierta a firma en Montego Bay el 10 de diciembre de 1982.
+- **Una «Pompeya submarina» colonial:** Buena parte de Port Royal se hundió en minutos durante el terremoto de 1692 bajo arena y agua, preservando intactos pisos de ladrillo y estructuras inglesas del siglo XVII, motivo por el cual la UNESCO la inscribió en julio de 2025 como el primer sitio de su clase en la Lista del Patrimonio Mundial.
+- **Pionera en medicina cannábica regulada:** En 1985, los científicos jamaicanos Manley West y Albert Lockhart desarrollaron el *Canasol*, gotas oftálmicas derivadas del cannabis para reducir la presión ocular en casos avanzados de glaucoma.
+- **La mariposa más grande de América:** En los bosques húmedos jamaicanos habita la endémica *Papilio homerus*, que alcanza hasta 15 centímetros de envergadura.
+- **Una especie «resucitada» junto a la ciudad:** La iguana jamaicana (*Cyclura collei*) fue declarada extinta en 1948, pero sobrevivió en los bosques secos de las Hellshire Hills —justo al oeste de Portmore y Kingston—, donde hoy se recupera lentamente gracias a programas de conservación.
+
+## 18. Conclusión
+
+Jamaica llegó a convertirse en la nación que es hoy mediante una síntesis singular de imposición imperial, resistencia tenaz y capacidad de reinvención institucional y cultural. Su geografía condicionó desde el origen ese devenir: enclavada en el centro del mar Caribe y dotada de la estratégica bahía de Kingston, su interior fracturado por las Montañas Azules y el karst de Cockpit Country ofreció refugio a los cimarrones frente al Imperio británico y forjó una biodiversidad excepcional, al tiempo que la sitúa permanentemente expuesta a huracanes extremos y a la falla tectónica Enriquillo-Plantain Garden.
+
+Tres grandes inflexiones explican su situación contemporánea: la instauración del sistema azucarero esclavista británico tras 1655, que configuró su matriz demográfica afrodescendiente y una tradición ininterrumpida de lucha por la emancipación (de Nanny y Tacky a Samuel Sharpe y Paul Bogle); la rebelión obrera de 1938 y la independencia negociada de 1962, que fundaron una democracia parlamentaria bipartidista duradera pero atravesada durante décadas por la violencia clientelar; y el consenso de disciplina fiscal iniciado en 2013, que redujo la deuda pública a más de la mitad y blindó las cuentas externas antes de las tormentas de 2024–2025.
+
+En el mundo actual, Jamaica ocupa un lugar muy superior a su escala territorial: es una potencia cultural global a través del reggae y su diáspora, un actor clave de la CARICOM y del derecho internacional del mar, y un nodo logístico estratégico en las rutas del Canal de Panamá. Sus mayores desafíos hacia la próxima década son claros y apremiantes: culminar una reconstrucción climáticamente resiliente tras el golpe del huracán Melissa, diversificar su economía ante la vulnerabilidad turística y el impacto de la inteligencia artificial en el sector BPO, cerrar la enorme brecha hacia su meta de 50 % de energías renovables para 2030, sostener el descenso histórico de los homicidios en equilibrio con los derechos civiles y resolver su transición constitucional pendiente.
+
+## 19. Fuentes y bibliografía
+
+### Organismos multilaterales y estadísticas oficiales
+
+- Fondo Monetario Internacional (FMI). (2025). *Jamaica: 2025 Article IV Consultation—Press Release; Staff Report* (Country Report No. 25/001). [https://www.imf.org/-/media/files/publications/cr/2025/english/1jamea2025001-print-pdf.pdf](https://www.imf.org/-/media/files/publications/cr/2025/english/1jamea2025001-print-pdf.pdf)
+- Fondo Monetario Internacional (FMI). (2026, enero). *Jamaica: Request for Purchase Under the Rapid Financing Instrument* (PR 26/008). [https://www.imf.org/-/media/files/publications/cr/2026/english/1jamea2026001-source-pdf.pdf](https://www.imf.org/-/media/files/publications/cr/2026/english/1jamea2026001-source-pdf.pdf)
+- Fondo Monetario Internacional (FMI). (2026). *IMF DataMapper: Jamaica Country Profile & Country Overview* (Artículo IV, 9 de diciembre de 2026). [https://www.imf.org/external/datamapper/profile/JAM](https://www.imf.org/external/datamapper/profile/JAM) y [https://www.imf.org/en/countries/jam](https://www.imf.org/en/countries/jam)
+- Fondo Monetario Internacional (FMI). (2026, marzo). *Debt-Reduction Lessons from Jamaica*. Finance & Development. [https://www.imf.org/en/publications/fandd/issues/2026/03/debt-reduction-lessons-from-jamaica](https://www.imf.org/en/publications/fandd/issues/2026/03/debt-reduction-lessons-from-jamaica)
+- Statistical Institute of Jamaica (STATIN). (2025). *Jamaica Population and Housing Census 2022*. [https://new.statinja.gov.jm/Census/PopCensus/PopCensusTables/Census2022/PopCensus2022DataExplorer.aspx](https://new.statinja.gov.jm/Census/PopCensus/PopCensusTables/Census2022/PopCensus2022DataExplorer.aspx) y [https://ghdx.healthdata.org/record/jamaica-population-and-housing-census-2022](https://ghdx.healthdata.org/record/jamaica-population-and-housing-census-2022)
+- Planning Institute of Jamaica (PIOJ). (2025, noviembre). *Quarterly Press Briefing Speaking Notes (2024 Jamaica Survey of Living Conditions)*. [https://www.pioj.gov.jm/wp-content/uploads/2025/11/DGs-QPB-30_2-Speaking-Notes_website_25.11.25.pdf](https://www.pioj.gov.jm/wp-content/uploads/2025/11/DGs-QPB-30_2-Speaking-Notes_website_25.11.25.pdf)
+- Bank of Jamaica (BOJ). (2026, junio). *Remittance Bulletin – April 2026*. [https://boj.org.jm/wp-content/uploads/2026/06/Remittance-Bulletin-April-2026.pdf](https://boj.org.jm/wp-content/uploads/2026/06/Remittance-Bulletin-April-2026.pdf)
+- Programa de las Naciones Unidas para el Desarrollo (PNUD). (2025). *Human Development Report 2025: Technical Notes*. [https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Technical_Notes.pdf](https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Technical_Notes.pdf)
+- Organización de las Naciones Unidas (ONU). (1962). *United Nations Treaty Series, Vol. 437, No. 6304: Jamaica Declaration of Acceptance of the Charter*. [https://treaties.un.org/doc/Publication/UNTS/Volume%20437/volume-437-I-6304-English.pdf](https://treaties.un.org/doc/Publication/UNTS/Volume%20437/volume-437-I-6304-English.pdf)
+- Organización Mundial del Comercio (OMC). *Jamaica and the WTO*. [https://www.wto.org/english/thewto_e/countries_e/jamaica_e.htm](https://www.wto.org/english/thewto_e/countries_e/jamaica_e.htm)
+- Unión Interparlamentaria (UIP). (2025). *Jamaica House of Representatives: Election Results 3 September 2025*. [https://data.ipu.org/parliament/JM/JM-LC01/election/JM-LC01-E20250903/](https://data.ipu.org/parliament/JM/JM-LC01/election/JM-LC01-E20250903/)
+- Statistics Canada. *Jamaica and Canada: Connected by people, travel and trade*. [https://www.statcan.gc.ca/o1/en/plus/2880-jamaica-and-canada-connected-people-travel-and-trade](https://www.statcan.gc.ca/o1/en/plus/2880-jamaica-and-canada-connected-people-travel-and-trade)
+
+### Historia, arqueología y ciencias sociales
+
+- Morgan, Kenneth. (2024). *A Concise History of Jamaica*. Cambridge University Press. ISBN: 978-1-108-47225-8. DOI: 10.1017/9781108633765. [https://bura.brunel.ac.uk/bitstream/2438/28420/3/FullText.pdf](https://bura.brunel.ac.uk/bitstream/2438/28420/3/FullText.pdf)
+- Petley, Christer. (2021). «War, Fire, and Rebellion in Jamaica» (reseña de *Tacky's Revolt* de Vincent Brown, Harvard University Press, 2020, e *Island on Fire* de Tom Zoellner, Harvard University Press, 2020). *Slavery & Abolition*. DOI: 10.1080/0144039X.2021.1974183. [https://www.tandfonline.com/doi/full/10.1080/0144039X.2021.1974183](https://www.tandfonline.com/doi/full/10.1080/0144039X.2021.1974183)
+- Reichert, Rafal. (2015). «La pérdida de la isla de Jamaica por la Corona española y los intentos de recuperarla durante los años 1655–1660». *Ulúa*, n.º 14, Universidad Veracruzana. [https://ulua.uv.mx/index.php/ulua/article/view/1309](https://ulua.uv.mx/index.php/ulua/article/view/1309)
+- Burley, David V. y Woodward, Robyn. (2022). *Excavations at Maima, Seville Heritage Park* (*Journal of Caribbean Archaeology*) y *Jamaican Taíno Settlement Configuration at the Time of Christopher Columbus* (*Latin American Antiquity*, Cambridge Core). [https://www.floridamuseum.ufl.edu/wp-content/uploads/sites/44/2022/03/JCA-Burley-2022.pdf](https://www.floridamuseum.ufl.edu/wp-content/uploads/sites/44/2022/03/JCA-Burley-2022.pdf) y [https://www.cambridge.org/core/journals/latin-american-antiquity/article/jamaican-taino-settlement-configuration-at-the-time-of-christopher-columbus/AE417F7D917635FF7DDD99E18828F2FC](https://www.cambridge.org/core/journals/latin-american-antiquity/article/jamaican-taino-settlement-configuration-at-the-time-of-christopher-columbus/AE417F7D917635FF7DDD99E18828F2FC)
+- SlaveVoyages / Trans-Atlantic Slave Trade Database. *Coverage and Estimates of the Slave Trade*. [https://www.slavevoyages.org/blog/the-transatlantic-slave-trade-database/166](https://www.slavevoyages.org/blog/the-transatlantic-slave-trade-database/166)
+- PubMed Central (PMC3299582). Estudio de ADN mitocondrial y demografía histórica de la trata transatlántica en Jamaica. [https://pmc.ncbi.nlm.nih.gov/articles/PMC3299582/](https://pmc.ncbi.nlm.nih.gov/articles/PMC3299582/)
+- PubMed Central (PMC6474581). *Forensic Pathology and the 2010 Tivoli Gardens Incursion in Kingston, Jamaica*. [https://pmc.ncbi.nlm.nih.gov/articles/PMC6474581/](https://pmc.ncbi.nlm.nih.gov/articles/PMC6474581/)
+- Parks Canada. (2024). *The Jamaican Maroons in Nova Scotia National Historic Event*. [https://parks.canada.ca/lhn-nhs/ns/halifax/culture/histoire-history/marrons-maroons](https://parks.canada.ca/lhn-nhs/ns/halifax/culture/histoire-history/marrons-maroons)
+- National Library of Jamaica (NLJ). *Biographical Notes: Thomas Phillip Lecky & National Heroes*. [https://nlj.gov.jm/project/thomas-phillip-lecky-ph-d-o-b-e-o-m-1904-1994/](https://nlj.gov.jm/project/thomas-phillip-lecky-ph-d-o-b-e-o-m-1904-1994/) y [https://nlj.gov.jm/qcontentnational-heroes/](https://nlj.gov.jm/qcontentnational-heroes/)
+
+### Geografía, geología, medio ambiente y desastres
+
+- McHugh, Cecilia M. et al. (2024). «Sedimentary signatures of large earthquakes along the submerged Enriquillo–Plantain Garden transpressional plate boundary, northern Caribbean». *Geology*, 52(10), 769–773. [https://pubs.geoscienceworld.org/gsa/geology/article/52/10/769/646133/Sedimentary-signatures-of-large-earthquakes-along](https://pubs.geoscienceworld.org/gsa/geology/article/52/10/769/646133/Sedimentary-signatures-of-large-earthquakes-along)
+- Forestry Department of Jamaica. (2024). *State of Jamaica's Forests Report 2024 & Land Use/Land Cover Assessment*. [https://www.forestry.gov.jm/resourcedocs/State_of_Jamaica_s_Forests_Report_2024-2.pdf](https://www.forestry.gov.jm/resourcedocs/State_of_Jamaica_s_Forests_Report_2024-2.pdf) y [https://www.forestry.gov.jm/resourcedocs/FD_LULCA__Presentation_2024.pdf](https://www.forestry.gov.jm/resourcedocs/FD_LULCA__Presentation_2024.pdf)
+- HALAC / Solcha. *Conservation of Cockpit Country, Jamaica (1962–2022)*. [https://www.halacsolcha.org/index.php/halac/article/download/705/646/3242](https://www.halacsolcha.org/index.php/halac/article/download/705/646/3242)
+- Natural History Museum of Jamaica (IOJ) y PNUD Jamaica. *Endemic Species & Jamaican Iguana Recovery*. [https://nhmj-ioj.org.jm/do-you-know/](https://nhmj-ioj.org.jm/do-you-know/) y [https://www.undp.org/jamaica/stories/back-extinction](https://www.undp.org/jamaica/stories/back-extinction)
+- Federación Internacional de Sociedades de la Cruz Roja y de la Media Luna Roja (IFRC). (2026, octubre). *A un año del huracán Melissa: la Cruz Roja de Jamaica se enfoca en los medios de vida*. [https://www.ifrc.org/es/articulo/ano-del-huracan-melissa-cruz-roja-jamaica-se-enfoca-en-los-medios-vida-para-ayudar-las](https://www.ifrc.org/es/articulo/ano-del-huracan-melissa-cruz-roja-jamaica-se-enfoca-en-los-medios-vida-para-ayudar-las)
+- Global Energy Monitor / Energy Profiles. (2024–2026). *Energy Profile: Jamaica*. [https://www.gem.wiki/Energy_profile:_Jamaica](https://www.gem.wiki/Energy_profile:_Jamaica) y [https://energy.co.my/countries/jamaica/](https://energy.co.my/countries/jamaica/)
+
+### Sistema político, derecho constitucional y geopolítica
+
+- Parlamento de Jamaica. (1962 / 2011). *Jamaica (Constitution) Order in Council 1962* y *The Charter of Fundamental Rights and Freedoms (Constitutional Amendment) Act, 2011*. [https://www.japarliament.gov.jm/attachments/341_The%20Charter%20of%20Fundamental%20Rights%20and%20Freedoms%20(Constitutional%20Amendment)%20Act,%202011.pdf](https://www.japarliament.gov.jm/attachments/341_The%20Charter%20of%20Fundamental%20Rights%20and%20Freedoms%20%28Constitutional%20Amendment%29%20Act,%202011.pdf) y [https://www.constituteproject.org/constitution/Jamaica_2011](https://www.constituteproject.org/constitution/Jamaica_2011)
+- House of Commons Library (UK Parliament). (2026). *Research Briefing CBP-12187: Jamaica Privy Council Petition & Constitutional Reform*. [https://commonslibrary.parliament.uk/research-briefings/cbp-12187/](https://commonslibrary.parliament.uk/research-briefings/cbp-12187/)
+- Sinha, Aaditi. (2025, julio). *Ditching the Crown, Keeping the Chains?: Jamaica's 2024 Constitutional Amendment Bills and the «Westmonster» Legacy*. JuWissBlog Nr. 60/2025. [https://www.juwiss.de/60-2025/](https://www.juwiss.de/60-2025/)
+- U.S. Department of State. *Limits in the Seas No. 125: Jamaica's Maritime Claims and Boundaries*. [https://www.state.gov/wp-content/uploads/2019/12/LIS-125.pdf](https://www.state.gov/wp-content/uploads/2019/12/LIS-125.pdf)
+- U.S. Department of War & Jamaica Information Service (JIS). (2026, agosto y noviembre). *U.S.–Jamaica Joint Statement on Status of Forces Agreement* y cooperación bilateral. [https://www.war.gov/News/Releases/Release/Article/4578742/us-jamaica-joint-statement-on-status-of-forces-agreement/](https://www.war.gov/News/Releases/Release/Article/4578742/us-jamaica-joint-statement-on-status-of-forces-agreement/) y [https://jis.gov.jm/jamaica-us-to-strengthen-cooperation-on-crime-investment-and-post-hurricane-reconstruction/](https://jis.gov.jm/jamaica-us-to-strengthen-cooperation-on-crime-investment-and-post-hurricane-reconstruction/)
+- Carnegie Endowment for International Peace. (2026, julio). *Securing America's Near Abroad: Recalibrating U.S. Policy Toward Haiti*. [https://carnegieendowment.org/research/2026/07/recalibrating-us-policy-toward-haiti](https://carnegieendowment.org/research/2026/07/recalibrating-us-policy-toward-haiti)
+- Caribbean Investigative Journalism Network (CIJN) & Jamaica Gleaner. (2019–2026). *PetroCaribe Country Report: Jamaica* y cuentas congeladas de Venezuela. [https://www.cijn.org/petrocaribe-country-report-jamaica/](https://www.cijn.org/petrocaribe-country-report-jamaica/) y [http://jamaica-gleaner.com/article/business/20260925/jamaica-holds-us45m-owed-venezuela-frozen-account](http://jamaica-gleaner.com/article/business/20260925/jamaica-holds-us45m-owed-venezuela-frozen-account)
+
+### Cultura, patrimonio, comercio y tecnología
+
+- UNESCO World Heritage Centre & Intangible Cultural Heritage. (2015–2025). *The Archaeological Ensemble of 17th Century Port Royal* (Decisión 47 COM 8B.32, 12 de julio de 2025), *Blue and John Crow Mountains*, *Reggae Music of Jamaica*, *Maroon Heritage of Moore Town* y *Peregrinación a Watt Town*. [https://whc.unesco.org/en/decisions/8966/](https://whc.unesco.org/en/decisions/8966/), [https://whc.unesco.org/es/noticias/2798](https://whc.unesco.org/es/noticias/2798) y [https://ich.unesco.org/es/estado/jamaica-JM](https://ich.unesco.org/es/estado/jamaica-JM)
+- Observatory of Economic Complexity (OEC). (2024–2025). *Jamaica Trade Profile*. [https://oec.world/en/profile/country/jam](https://oec.world/en/profile/country/jam)
+- Jamaica Tourist Board (JTB) y ONU Turismo. (2025–2026). *Visitor Arrivals & Tourism Receipts*. [https://www.jtbonline.org/jamaica-welcomes-2-34-million-visitors-as-of-august-31/](https://www.jtbonline.org/jamaica-welcomes-2-34-million-visitors-as-of-august-31/) y [https://wtr.untourism.int/destinations/jamaica/](https://wtr.untourism.int/destinations/jamaica/)
+- Jamaica Bauxite Institute (JBI). (2025, octubre). *Monthly Bulletin – August 2025*. [https://jbi.org.jm/wp-content/uploads/2025/10/JBI-Monthly-Bulletin-August-2025.pdf](https://jbi.org.jm/wp-content/uploads/2025/10/JBI-Monthly-Bulletin-August-2025.pdf)
+- Jamaica Information Service (JIS). *Celebrating Jamaican Inventors and Innovators* y boletines oficiales 2025–2026. [https://jis.gov.jm/media/JA-Inventors-Innov-22-12-15.pdf](https://jis.gov.jm/media/JA-Inventors-Innov-22-12-15.pdf) y [https://jis.gov.jm/murders-continue-downward-trend/](https://jis.gov.jm/murders-continue-downward-trend/)
+- DataReportal. (2026). *Digital 2027: Jamaica*. [https://datareportal.com/reports/digital-2027-jamaica](https://datareportal.com/reports/digital-2027-jamaica)

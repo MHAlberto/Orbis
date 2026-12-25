@@ -82,6 +82,16 @@
   scroll-margin-top: 5.5rem;
 }
 
+.orbis-prose h4 {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  margin-top: 1.45rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 5.5rem;
+}
+
 .orbis-prose p {
   margin-bottom: 1.15rem;
 }
@@ -114,12 +124,15 @@
 }
 
 .orbis-prose table {
+  display: block;
   width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: collapse;
   margin: 1.75rem 0;
   font-family: var(--font-sans);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: 0.84rem;
+  line-height: 1.52;
 }
 
 .orbis-prose thead th {
@@ -130,6 +143,7 @@
   border-top: 1px solid var(--color-rule-strong);
   border-bottom: 1px solid var(--color-rule-strong);
   padding: 0.65rem 0.75rem;
+  white-space: nowrap;
 }
 
 .orbis-prose tbody td {
@@ -139,11 +153,16 @@
   vertical-align: top;
 }
 
+.orbis-prose tbody tr:hover td {
+  background-color: rgba(250, 249, 246, 0.7);
+}
+
 .orbis-prose a {
   color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: rgba(29, 59, 88, 0.35);
+  overflow-wrap: anywhere;
   transition: text-decoration-color 0.2s ease, color 0.2s ease;
 }
 
