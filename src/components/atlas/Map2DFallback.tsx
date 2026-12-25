@@ -29,20 +29,11 @@ interface Map2DFallbackProps {
 
 const MAP_WIDTH = 1200;
 const MAP_HEIGHT = 600;
-const MIN_ZOOM = 1;
 const MAX_ZOOM = 10;
 
-/**
- * Restringe estrictamente la transformación (x, y, k) para que el mapa 2D
- * jamás pueda desplazarse fuera del encuadre ni dejar la pantalla en blanco.
- */
-function clampTransform(x: number, y: number, k: number): { x: number; y: number; k: number } {
-  const clampedK = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number.isFinite(k) ? k : 1));
-  const minX = MAP_WIDTH - MAP_WIDTH * clampedK;
-  const minY = MAP_HEIGHT - MAP_HEIGHT * clampedK;
-  const clampedX = Math.max(minX, Math.min(0, Number.isFinite(x) ? x : 0));
-  const clampedY = Math.max(minY, Math.min(0, Number.isFinite(y) ? y : 0));
-  return { x: clampedX, y: clampedY, k: clampedK };
+interface PointerPoint {
+  x: number;
+  y: number;
 }
 
 export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
@@ -57,13 +48,101 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
   onSelectPlace,
   controllerRef,
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const [transform, setTransform] = useState(() => clampTransform(0, 0, 1));
+
+  const [viewport, setViewport] = useState({ width: 1200, height: 600 });
+  const [transform, setTransform] = useState({ x: 0, y: 0, k: 1 });
   const [dragging, setDragging] = useState(false);
   const [hoverName, setHoverName] = useState<{ name: string; iso2?: string } | null>(null);
-  const dragOrigin = useRef<{ x: number; y: number; tx: number; ty: number; moved: boolean } | null>(
-    null,
+
+  // Gestión unificada de punteros (ratón + 1 dedo para arrastrar + 2 dedos para pellizco/pinch-zoom)
+  const pointersRef = useRef<Map<number, PointerPoint>>(new Map());
+  const gestureRef = useRef<{
+    mode: 'none' | 'pan' | 'pinch';
+    startX: number;
+    startY: number;
+    startTx: number;
+    startTy: number;
+    startK: number;
+    startDist: number;
+    midScreenX: number;
+    midScreenY: number;
+    moved: boolean;
+  }>({
+    mode: 'none',
+    startX: 0,
+    startY: 0,
+    startTx: 0,
+    startTy: 0,
+    startK: 1,
+    startDist: 0,
+    midScreenX: 0,
+    midScreenY: 0,
+    moved: false,
+  });
+
+  const transformRef = useRef(transform);
+  transformRef.current = transform;
+
+  // Medir contenedor real para que en móvil vertical el mapa ocupe toda la pantalla y permita arrastrar de polo a polo
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const w = el.clientWidth || 1200;
+      const h = el.clientHeight || 600;
+      setViewport((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+    };
+    update();
+
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Escala mínima que cubre completamente el contenedor sin bandas vacías ni pantallas blancas
+  const minZoom = useMemo(() => {
+    const scaleX = viewport.width / MAP_WIDTH;
+    const scaleY = viewport.height / MAP_HEIGHT;
+    return Math.max(scaleX, scaleY, 0.5);
+  }, [viewport]);
+
+  const maxZoom = useMemo(() => Math.max(minZoom * MAX_ZOOM, 6), [minZoom]);
+
+  const clamp = useCallback(
+    (x: number, y: number, k: number) => {
+      const ck = Math.max(minZoom, Math.min(maxZoom, Number.isFinite(k) ? k : minZoom));
+      const scaledW = MAP_WIDTH * ck;
+      const scaledH = MAP_HEIGHT * ck;
+      const minX = viewport.width - scaledW;
+      const minY = viewport.height - scaledH;
+      const cx =
+        scaledW <= viewport.width
+          ? (viewport.width - scaledW) / 2
+          : Math.max(minX, Math.min(0, Number.isFinite(x) ? x : 0));
+      const cy =
+        scaledH <= viewport.height
+          ? (viewport.height - scaledH) / 2
+          : Math.max(minY, Math.min(0, Number.isFinite(y) ? y : 0));
+      return { x: cx, y: cy, k: ck };
+    },
+    [minZoom, maxZoom, viewport],
   );
+
+  // Reajustar encuadre al cambiar tamaño de pantalla (p. ej. rotar el móvil)
+  useEffect(() => {
+    setTransform((prev) => {
+      const k = Math.max(prev.k, minZoom);
+      if (prev.k === 1 && prev.x === 0 && prev.y === 0) {
+        const initX = (viewport.width - MAP_WIDTH * minZoom) / 2;
+        const initY = (viewport.height - MAP_HEIGHT * minZoom) / 2;
+        return clamp(initX, initY, minZoom);
+      }
+      return clamp(prev.x, prev.y, k);
+    });
+  }, [minZoom, viewport, clamp]);
 
   const projection = useMemo(
     () => geoEquirectangular().fitSize([MAP_WIDTH, MAP_HEIGHT], { type: 'Sphere' }),
@@ -93,7 +172,6 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     [articles],
   );
 
-  // Geometrías vectoriales cacheadas una sola vez (solo 110m, cero bloqueos de DOM)
   const countryPaths = useMemo(
     () =>
       countries
@@ -109,49 +187,51 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     (place: SelectedPlace) => {
       const pt = projection([place.lng, place.lat]);
       if (!pt) return;
-      const targetK =
+      const mult =
         place.featureType === 'Continente' || place.featureType === 'Océano'
           ? 1.5
           : place.featureType === 'País' && place.pop && place.pop < 8_000_000
-            ? 5.2
-            : 3.2;
-
-      const nextX = MAP_WIDTH / 2 - pt[0] * targetK;
-      const nextY = MAP_HEIGHT / 2 - pt[1] * targetK;
-      setTransform(clampTransform(nextX, nextY, targetK));
+            ? 4.8
+            : 3.0;
+      const targetK = Math.min(maxZoom, minZoom * mult);
+      const nextX = viewport.width / 2 - pt[0] * targetK;
+      const nextY = viewport.height / 2 - pt[1] * targetK;
+      setTransform(clamp(nextX, nextY, targetK));
     },
-    [projection],
+    [projection, minZoom, maxZoom, viewport, clamp],
   );
 
   useEffect(() => {
     controllerRef.current = {
       zoomIn: () => {
         setTransform((prev) => {
-          const k = Math.min(MAX_ZOOM, prev.k * 1.4);
+          const k = Math.min(maxZoom, prev.k * 1.4);
           const ratio = k / prev.k;
-          const x = MAP_WIDTH / 2 - (MAP_WIDTH / 2 - prev.x) * ratio;
-          const y = MAP_HEIGHT / 2 - (MAP_HEIGHT / 2 - prev.y) * ratio;
-          return clampTransform(x, y, k);
+          const x = viewport.width / 2 - (viewport.width / 2 - prev.x) * ratio;
+          const y = viewport.height / 2 - (viewport.height / 2 - prev.y) * ratio;
+          return clamp(x, y, k);
         });
       },
       zoomOut: () => {
         setTransform((prev) => {
-          const k = Math.max(MIN_ZOOM, prev.k / 1.4);
+          const k = Math.max(minZoom, prev.k / 1.4);
           const ratio = k / prev.k;
-          const x = MAP_WIDTH / 2 - (MAP_WIDTH / 2 - prev.x) * ratio;
-          const y = MAP_HEIGHT / 2 - (MAP_HEIGHT / 2 - prev.y) * ratio;
-          return clampTransform(x, y, k);
+          const x = viewport.width / 2 - (viewport.width / 2 - prev.x) * ratio;
+          const y = viewport.height / 2 - (viewport.height / 2 - prev.y) * ratio;
+          return clamp(x, y, k);
         });
       },
       resetView: () => {
-        setTransform(clampTransform(0, 0, 1));
+        const initX = (viewport.width - MAP_WIDTH * minZoom) / 2;
+        const initY = (viewport.height - MAP_HEIGHT * minZoom) / 2;
+        setTransform(clamp(initX, initY, minZoom));
       },
       focusPlace: focusPlace2D,
     };
     return () => {
       controllerRef.current = null;
     };
-  }, [controllerRef, focusPlace2D]);
+  }, [controllerRef, focusPlace2D, clamp, minZoom, maxZoom, viewport]);
 
   useEffect(() => {
     if (selectedPlace) {
@@ -159,7 +239,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     }
   }, [selectedPlace, focusPlace2D]);
 
-  // Evento wheel nativo no-pasivo para hacer zoom centrado en el cursor sin pantallazos
+  // Rueda del ratón no pasiva centrada en el cursor
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
@@ -167,28 +247,27 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const rect = svg.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-
-      const svgX = ((e.clientX - rect.left) / rect.width) * MAP_WIDTH;
-      const svgY = ((e.clientY - rect.top) / rect.height) * MAP_HEIGHT;
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
       const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
 
       setTransform((prev) => {
-        const nextK = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prev.k * factor));
+        const nextK = Math.max(minZoom, Math.min(maxZoom, prev.k * factor));
         const ratio = nextK / prev.k;
-        const nextX = svgX - (svgX - prev.x) * ratio;
-        const nextY = svgY - (svgY - prev.y) * ratio;
-        return clampTransform(nextX, nextY, nextK);
+        const nextX = cx - (cx - prev.x) * ratio;
+        const nextY = cy - (cy - prev.y) * ratio;
+        return clamp(nextX, nextY, nextK);
       });
     };
 
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
-  }, []);
+  }, [minZoom, maxZoom, clamp]);
 
-  const equivAltitude = useMemo(() => 2.5 / Math.max(1, transform.k), [transform.k]);
+  // Factor relativo de zoom respecto a la vista completa (para etiquetas progresivas coherentes en móvil y escritorio)
+  const relativeZoom = Math.max(1, transform.k / Math.max(0.01, minZoom));
+  const equivAltitude = useMemo(() => 2.5 / relativeZoom, [relativeZoom]);
 
-  // Etiquetas unificadas con control de colisión
   const visibleLabels2D = useMemo(() => {
     if (!showLabels) return [];
 
@@ -205,8 +284,8 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
     const candidates: LabelItem2D[] = [];
 
-    if (transform.k >= 1.35) {
-      const maxRank = transform.k < 2.2 ? 2 : transform.k < 3.6 ? 4 : 9;
+    if (relativeZoom >= 1.25) {
+      const maxRank = relativeZoom < 2.1 ? 2 : relativeZoom < 3.4 ? 4 : 9;
       for (const c of countries) {
         const p = c.properties;
         if (p.iso3 === 'ATA') continue;
@@ -273,8 +352,8 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
     candidates.sort((a, b) => b.priority - a.priority);
 
-    const minDx = 54 / transform.k;
-    const minDy = 15 / transform.k;
+    const minDx = 68 / transform.k;
+    const minDy = 18 / transform.k;
     const accepted: LabelItem2D[] = [];
 
     for (const c of candidates) {
@@ -289,6 +368,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     return accepted;
   }, [
     showLabels,
+    relativeZoom,
     transform.k,
     equivAltitude,
     countries,
@@ -299,66 +379,133 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     articles,
   ]);
 
+  // Eventos táctiles y de ratón unificados (soporta arrastre con 1 dedo y pinch-zoom con 2 dedos en móvil)
+  const beginGestureFromPointers = () => {
+    const pts = Array.from(pointersRef.current.values());
+    const cur = transformRef.current;
+    const rect = svgRef.current?.getBoundingClientRect();
+
+    if (pts.length === 1) {
+      gestureRef.current = {
+        mode: 'pan',
+        startX: pts[0].x,
+        startY: pts[0].y,
+        startTx: cur.x,
+        startTy: cur.y,
+        startK: cur.k,
+        startDist: 0,
+        midScreenX: 0,
+        midScreenY: 0,
+        moved: false,
+      };
+      setDragging(true);
+    } else if (pts.length >= 2 && rect) {
+      const dx = pts[1].x - pts[0].x;
+      const dy = pts[1].y - pts[0].y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+      const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      gestureRef.current = {
+        mode: 'pinch',
+        startX: midX,
+        startY: midY,
+        startTx: cur.x,
+        startTy: cur.y,
+        startK: cur.k,
+        startDist: dist,
+        midScreenX: midX,
+        midScreenY: midY,
+        moved: true,
+      };
+      setDragging(true);
+    } else {
+      gestureRef.current.mode = 'none';
+      setDragging(false);
+    }
+  };
+
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    setDragging(true);
-    dragOrigin.current = {
-      x: e.clientX,
-      y: e.clientY,
-      tx: transform.x,
-      ty: transform.y,
-      moved: false,
-    };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    // Permitir únicamente botón primario en ratón; en táctil todos los dedos
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Algunos navegadores móviles lanzan si el puntero ya se liberó
+    }
+    beginGestureFromPointers();
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragging || !dragOrigin.current || !svgRef.current) return;
-    const rect = svgRef.current.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
+    if (!pointersRef.current.has(e.pointerId)) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    const rawDx = e.clientX - dragOrigin.current.x;
-    const rawDy = e.clientY - dragOrigin.current.y;
-    if (Math.abs(rawDx) > 3 || Math.abs(rawDy) > 3) {
-      dragOrigin.current.moved = true;
+    const g = gestureRef.current;
+    if (g.mode === 'pan') {
+      const pt = pointersRef.current.get(e.pointerId)!;
+      const dx = pt.x - g.startX;
+      const dy = pt.y - g.startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        g.moved = true;
+      }
+      setTransform(clamp(g.startTx + dx, g.startTy + dy, g.startK));
+    } else if (g.mode === 'pinch') {
+      const pts = Array.from(pointersRef.current.values());
+      const rect = svgRef.current?.getBoundingClientRect();
+      if (pts.length < 2 || !rect) return;
+
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const curMidX = (pts[0].x + pts[1].x) / 2 - rect.left;
+      const curMidY = (pts[0].y + pts[1].y) / 2 - rect.top;
+
+      const nextK = Math.max(minZoom, Math.min(maxZoom, g.startK * (dist / g.startDist)));
+      const ratio = nextK / g.startK;
+      const nextX = curMidX - (g.midScreenX - g.startTx) * ratio;
+      const nextY = curMidY - (g.midScreenY - g.startTy) * ratio;
+      setTransform(clamp(nextX, nextY, nextK));
     }
-
-    const scaleX = MAP_WIDTH / rect.width;
-    const scaleY = MAP_HEIGHT / rect.height;
-    setTransform((prev) =>
-      clampTransform(
-        dragOrigin.current!.tx + rawDx * scaleX,
-        dragOrigin.current!.ty + rawDy * scaleY,
-        prev.k,
-      ),
-    );
   };
 
-  const handlePointerUp = () => {
-    setDragging(false);
-    // Dejar un tick antes de limpiar para que el onClick sepa si hubo arrastre
-    window.setTimeout(() => {
-      dragOrigin.current = null;
-    }, 0);
+  const handlePointerUpOrCancel = (e: React.PointerEvent<SVGSVGElement>) => {
+    pointersRef.current.delete(e.pointerId);
+    const wasMoved = gestureRef.current.moved;
+    if (pointersRef.current.size > 0) {
+      beginGestureFromPointers();
+      gestureRef.current.moved = true;
+    } else {
+      gestureRef.current.mode = 'none';
+      setDragging(false);
+      if (wasMoved) {
+        window.setTimeout(() => {
+          gestureRef.current.moved = false;
+        }, 40);
+      }
+    }
   };
 
   const selectedIso3 = selectedPlace?.iso3?.toUpperCase() || null;
 
   return (
-    <div className="w-full h-full bg-[#edf3f8] relative overflow-hidden select-none">
+    <div
+      ref={containerRef}
+      style={{ touchAction: 'none' }}
+      className="w-full h-full bg-[#edf3f8] relative overflow-hidden select-none touch-none"
+    >
       <svg
         ref={svgRef}
-        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-        preserveAspectRatio="xMidYMid meet"
+        width={viewport.width}
+        height={viewport.height}
+        viewBox={`0 0 ${viewport.width} ${viewport.height}`}
+        style={{ touchAction: 'none' }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
         onPointerLeave={() => setHoverName(null)}
-        className={`w-full h-full block ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        className={`w-full h-full block touch-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         role="img"
         aria-label="Mapa geográfico interactivo en dos dimensiones"
       >
-        {/* Sin CSS transition en <g>: evita la expulsión de tiles GPU y pantallazos en blanco */}
         <g transform={`translate(${transform.x}, ${transform.y}) scale(${transform.k})`}>
           {viewMode === 'physical' ? (
             <image
@@ -422,7 +569,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                 d={d}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={(isSelected ? 1.2 : 0.55) / transform.k}
+                strokeWidth={(isSelected ? 1.4 : 0.7) / transform.k}
                 className="cursor-pointer hover:brightness-95"
                 onMouseEnter={() =>
                   setHoverName({
@@ -431,7 +578,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                   })
                 }
                 onClick={(e) => {
-                  if (dragOrigin.current?.moved) return;
+                  if (gestureRef.current.moved) return;
                   e.stopPropagation();
                   onSelectPlace(countryToSelectedPlace(feature.properties, articles));
                 }}
@@ -452,13 +599,13 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                   className="pointer-events-none"
                 >
                   <circle
-                    r={6 / transform.k}
+                    r={7 / transform.k}
                     fill="none"
                     stroke={color}
-                    strokeWidth={1.1 / transform.k}
+                    strokeWidth={1.3 / transform.k}
                     opacity={0.75}
                   />
-                  <circle r={2.4 / transform.k} fill={color} />
+                  <circle r={3 / transform.k} fill={color} />
                 </g>
               );
             })}
@@ -475,13 +622,13 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                 y={item.y}
                 textAnchor="middle"
                 onClick={(e) => {
-                  if (dragOrigin.current?.moved) return;
+                  if (gestureRef.current.moved) return;
                   e.stopPropagation();
                   onSelectPlace(item.place);
                 }}
                 style={{
                   fontSize: `${
-                    (isContinent ? 11 : isOceanOrSea ? 10 : isCountry ? 9.5 : 8.5) / transform.k
+                    (isContinent ? 12 : isOceanOrSea ? 11 : isCountry ? 10.5 : 9.5) / transform.k
                   }px`,
                   fontFamily:
                     isCountry || item.kind === 'capital'
@@ -509,7 +656,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                   paintOrder: 'stroke',
                   stroke:
                     viewMode === 'physical' ? 'rgba(10,16,24,0.78)' : 'rgba(255,255,255,0.92)',
-                  strokeWidth: `${2.2 / transform.k}px`,
+                  strokeWidth: `${2.5 / transform.k}px`,
                   cursor: 'pointer',
                 }}
               >
@@ -521,7 +668,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       </svg>
 
       {hoverName && (
-        <div className="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/92 backdrop-blur-md shadow-md text-xs text-ink">
+        <div className="pointer-events-none hidden sm:inline-flex fixed bottom-6 left-1/2 -translate-x-1/2 z-20 items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/92 backdrop-blur-md shadow-md text-xs text-ink">
           {hoverName.iso2 && (
             <span className={`fi fi-${hoverName.iso2.toLowerCase()} orbis-flag text-xs`} />
           )}

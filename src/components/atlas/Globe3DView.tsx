@@ -47,7 +47,7 @@ interface Globe3DViewProps {
   controllerRef: React.RefObject<GlobeController | null>;
 }
 
-const INITIAL_POV = { lat: 18, lng: -42, altitude: 2.3 };
+const INITIAL_POV = { lat: 20, lng: -20, altitude: 2.35 };
 
 function getZoomBand(alt: number): number {
   if (alt > 2.0) return 0;
@@ -609,7 +609,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
   }, [ready, visibleLabels, viewMode]);
 
   return (
-    <div className="w-full h-full relative bg-white overflow-hidden">
+    <div style={{ touchAction: 'none' }} className="w-full h-full relative bg-white overflow-hidden touch-none">
       <div
         ref={containerRef}
         className="w-full h-full"

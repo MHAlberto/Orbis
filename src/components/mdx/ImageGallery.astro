@@ -1,0 +1,49 @@
+---
+import { withBase } from '@/lib/paths';
+
+export interface GalleryItem {
+  src: string;
+  alt: string;
+  caption?: string;
+  credit?: string;
+}
+
+interface Props {
+  title?: string;
+  columns?: 2 | 3;
+  items: GalleryItem[];
+}
+
+const { title, columns = 2, items } = Astro.props;
+---
+
+<section class="my-10 not-prose" aria-label={title || 'Galería visual'}>
+  {title && (
+    <h3 class="font-serif text-lg font-semibold text-ink mb-4">{title}</h3>
+  )}
+
+  <div
+    class:list={[
+      'grid grid-cols-1 gap-6',
+      columns === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2',
+    ]}
+  >
+    {items.map((item) => (
+      <figure class="m-0">
+        <img
+          src={withBase(item.src)}
+          alt={item.alt}
+          loading="lazy"
+          decoding="async"
+          class="w-full aspect-[4/3] object-cover rounded-xl bg-paper-soft"
+        />
+        {(item.caption || item.credit) && (
+          <figcaption class="mt-2.5 font-sans text-xs leading-relaxed text-ink-muted">
+            {item.caption && <p class="text-ink/90">{item.caption}</p>}
+            {item.credit && <p class="mt-0.5 text-[11px] text-ink-subtle">{item.credit}</p>}
+          </figcaption>
+        )}
+      </figure>
+    ))}
+  </div>
+</section>

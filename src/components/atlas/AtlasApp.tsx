@@ -159,9 +159,13 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     setRenderMode('2d');
   }, []);
 
-  const jamaicaEntry = useMemo(
-    () => searchablePlaces.find((p) => p.slug === 'jamaica') ?? null,
-    [searchablePlaces],
+  const publishedCount = useMemo(
+    () => articles.filter((a) => a.status === 'Publicado').length,
+    [articles],
+  );
+  const inProgressCount = useMemo(
+    () => articles.filter((a) => a.status === 'En investigación').length,
+    [articles],
   );
 
   return (
@@ -315,25 +319,22 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
         )}
       </div>
 
-      {/* Leyenda flotante sin bordes */}
+      {/* Leyenda flotante genérica (sin fijación a ningún país) */}
       <div className="hidden md:flex absolute bottom-4 left-4 z-20 items-center gap-4 bg-white/88 backdrop-blur-md rounded-full px-4 py-1.5 text-[11px] text-ink-muted shadow-sm">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-published inline-block" />
-          Publicado
+          Publicado ({publishedCount})
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-progress inline-block" />
-          En investigación
+          En investigación ({inProgressCount})
         </span>
-        {jamaicaEntry && !selectedPlace && (
-          <button
-            type="button"
-            onClick={() => handleSelectPlace(jamaicaEntry)}
-            className="text-accent hover:underline underline-offset-2 font-medium"
-          >
-            Explorar Jamaica →
-          </button>
-        )}
+        <a
+          href={withBase('/biblioteca/', baseUrl)}
+          className="text-accent hover:underline underline-offset-2 font-medium"
+        >
+          Ver biblioteca →
+        </a>
       </div>
 
       {/* Controles flotantes de zoom */}

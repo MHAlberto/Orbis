@@ -11,7 +11,7 @@
 
 🌐 **Sitio en vivo:** [https://mhalberto.github.io/Orbis/](https://mhalberto.github.io/Orbis/)
 📖 **Biblioteca de investigaciones:** [https://mhalberto.github.io/Orbis/biblioteca/](https://mhalberto.github.io/Orbis/biblioteca/)
-🇯🇲 **Artículo de ejemplo (Jamaica):** [https://mhalberto.github.io/Orbis/paises/jamaica/](https://mhalberto.github.io/Orbis/paises/jamaica/)
+🧩 **Guía de componentes para artículos:** [docs/COMPONENTES.md](docs/COMPONENTES.md)
 
 ---
 

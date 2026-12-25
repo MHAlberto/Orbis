@@ -1,0 +1,65 @@
+---
+export interface SplitSegment {
+  label: string;
+  value: number;
+  displayValue?: string;
+  color: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  source?: string;
+  segments: SplitSegment[];
+}
+
+const { title, subtitle, source, segments } = Astro.props;
+const total = segments.reduce((acc, s) => acc + Math.max(0, s.value), 0) || 1;
+const normalized = segments.map((s) => ({
+  ...s,
+  pct: (Math.max(0, s.value) / total) * 100,
+}));
+---
+
+<figure class="my-9 not-prose">
+  <div class="mb-3">
+    <h3 class="font-serif text-lg font-semibold text-ink leading-snug">{title}</h3>
+    {subtitle && <p class="font-sans text-xs text-ink-muted mt-1">{subtitle}</p>}
+  </div>
+
+  {/* Barra proporcional 100 % con segmentos de color */}
+  <div
+    class="h-3.5 w-full rounded-full overflow-hidden flex gap-[2px] bg-paper-warm"
+    role="img"
+    aria-label={title}
+  >
+    {normalized.map((seg) => (
+      <div
+        style={`width: ${seg.pct}%; background-color: ${seg.color};`}
+        title={`${seg.label}: ${seg.displayValue ?? `${seg.pct.toFixed(1)} %`}`}
+      />
+    ))}
+  </div>
+
+  <div class="mt-3.5 flex flex-wrap gap-x-6 gap-y-2 text-xs font-sans">
+    {normalized.map((seg) => (
+      <span class="inline-flex items-center gap-2">
+        <span
+          class="w-2.5 h-2.5 rounded-full shrink-0"
+          style={`background-color: ${seg.color};`}
+          aria-hidden="true"
+        />
+        <span class="text-ink-muted">{seg.label}</span>
+        <strong class="font-semibold text-ink tabular-nums">
+          {seg.displayValue ?? `${seg.pct.toLocaleString('es-ES', { maximumFractionDigits: 1 })} %`}
+        </strong>
+      </span>
+    ))}
+  </div>
+
+  {source && (
+    <figcaption class="mt-3 font-sans text-[11px] text-ink-subtle">
+      Fuente: {source}
+    </figcaption>
+  )}
+</figure>

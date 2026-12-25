@@ -17,15 +17,18 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, onSelect }) => {
   const results = useMemo(() => {
     const q = normalizeQuery(query);
     if (!q) {
-      // Sugerencias iniciales: artículos publicados y en investigación + lugares clave
-      return places
-        .filter(
-          (p) =>
-            p.status === 'Publicado' ||
-            p.status === 'En investigación' ||
-            ['jamaica', 'mexico', 'caribe', 'creta', 'espana', 'nilo', 'andes'].includes(p.slug),
-        )
-        .slice(0, 7);
+      // Sugerencias iniciales dinámicas: primero artículos publicados/en curso, luego hitos de todos los continentes
+      const activeResearch = places.filter(
+        (p) => p.status === 'Publicado' || p.status === 'En investigación',
+      );
+      const globalPicks = places.filter(
+        (p) =>
+          p.status === 'Pendiente' &&
+          ['mediterraneo', 'nilo', 'himalaya', 'andes', 'sahara', 'gibraltar', 'pacifico'].includes(
+            p.slug,
+          ),
+      );
+      return [...activeResearch, ...globalPicks].slice(0, 7);
     }
 
     const scored = places

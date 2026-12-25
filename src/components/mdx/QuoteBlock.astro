@@ -1,0 +1,41 @@
+---
+interface Props {
+  quote: string;
+  author: string;
+  work?: string;
+  year?: string;
+  color?: string;
+}
+
+const { quote, author, work, year, color = '#1d3b58' } = Astro.props;
+---
+
+<figure class="my-10 max-w-2xl not-prose">
+  <span
+    class="block font-serif text-5xl leading-none select-none mb-1"
+    style={`color: ${color}; opacity: 0.35;`}
+    aria-hidden="true"
+  >
+    “
+  </span>
+  <blockquote class="font-serif italic text-xl sm:text-[1.35rem] text-ink leading-relaxed m-0 p-0">
+    {quote}
+  </blockquote>
+  <figcaption class="mt-3 font-sans text-xs text-ink-muted flex flex-wrap items-center gap-1.5">
+    <span class="font-semibold" style={`color: ${color};`}>
+      {author}
+    </span>
+    {work && (
+      <>
+        <span aria-hidden="true">·</span>
+        <cite class="not-italic text-ink-subtle">{work}</cite>
+      </>
+    )}
+    {year && (
+      <>
+        <span aria-hidden="true">·</span>
+        <span class="text-ink-subtle">{year}</span>
+      </>
+    )}
+  </figcaption>
+</figure>
