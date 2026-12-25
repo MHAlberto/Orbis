@@ -1,9 +1,12 @@
 ---
+import { withBase } from '@/lib/paths';
+
 export interface OrgItem {
   code: string;
   name: string;
   detail?: string;
   color?: string;
+  logo?: string;
 }
 
 export interface OrgGroup {
@@ -24,43 +27,53 @@ const { title, subtitle, groups } = Astro.props;
 
 <section class="my-10 not-prose" aria-label={title || 'Organizaciones y alianzas'}>
   {title && (
-    <div class="mb-5">
+    <div class="mb-6">
       <h3 class="font-serif text-lg font-semibold text-ink">{title}</h3>
       {subtitle && <p class="font-sans text-xs text-ink-muted mt-1">{subtitle}</p>}
     </div>
   )}
 
-  <div class="space-y-6">
+  <div class="space-y-7">
     {groups.map((group) => (
       <div>
         <p
-          class="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] mb-3"
+          class="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] mb-4"
           style={`color: ${group.color};`}
         >
           {group.title}
         </p>
 
-        <div class="flex flex-wrap gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-5">
           {group.items.map((org) => {
             const c = org.color || group.color;
             return (
               <div
                 class:list={[
-                  'inline-flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors',
-                  group.muted ? 'bg-paper-soft opacity-75' : 'bg-paper-soft/90',
+                  'flex items-center gap-3',
+                  group.muted && 'opacity-65 grayscale',
                 ]}
               >
-                <span
-                  class="w-8 h-8 rounded-lg flex items-center justify-center font-sans text-[10px] font-bold tracking-tight text-white shrink-0"
-                  style={`background-color: ${group.muted ? '#8b867d' : c};`}
-                  aria-hidden="true"
-                >
-                  {org.code.slice(0, 4)}
-                </span>
+                {org.logo ? (
+                  <img
+                    src={withBase(org.logo)}
+                    alt={`Emblema de ${org.name}`}
+                    loading="lazy"
+                    decoding="async"
+                    class="w-10 h-10 object-contain shrink-0 rounded-md"
+                  />
+                ) : (
+                  <span
+                    class="w-10 h-10 rounded-full flex items-center justify-center font-sans text-[10px] font-bold tracking-tight text-white shrink-0"
+                    style={`background-color: ${group.muted ? '#8b867d' : c};`}
+                    aria-hidden="true"
+                  >
+                    {org.code.slice(0, 4)}
+                  </span>
+                )}
                 <div class="min-w-0">
                   <p class="font-sans text-xs font-semibold text-ink leading-tight">{org.name}</p>
                   {org.detail && (
-                    <p class="font-sans text-[10.5px] text-ink-subtle mt-0.5 leading-snug">
+                    <p class="font-sans text-[11px] text-ink-subtle mt-0.5 leading-snug">
                       {org.detail}
                     </p>
                   )}

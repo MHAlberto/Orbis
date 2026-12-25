@@ -6,27 +6,29 @@ interface Props {
 
 const { title, tone = 'navy' } = Astro.props;
 
-const STYLES = {
-  navy: { bg: '#f2f6fa', bar: '#1d3b58', title: '#1d3b58' },
-  emerald: { bg: '#f0f7f3', bar: '#1f6b43', title: '#1f6b43' },
-  amber: { bg: '#fdf8ec', bar: '#b8861e', title: '#8a5d10' },
-  terracotta: { bg: '#fbf3f0', bar: '#a84b31', title: '#8c3a23' },
+const COLORS = {
+  navy: '#1d3b58',
+  emerald: '#1f6b43',
+  amber: '#9a6714',
+  terracotta: '#a84b31',
 }[tone];
 ---
 
-<aside
-  class="my-8 rounded-r-xl pl-5 pr-5 py-4 not-prose"
-  style={`background-color: ${STYLES.bg}; border-left: 3.5px solid ${STYLES.bar};`}
->
+<aside class="my-7 not-prose">
   {title && (
     <p
-      class="font-sans text-xs font-semibold uppercase tracking-wider mb-1.5"
-      style={`color: ${STYLES.title};`}
+      class="inline-flex items-center gap-2 font-sans text-[11px] font-semibold uppercase tracking-[0.12em] mb-2"
+      style={`color: ${COLORS};`}
     >
-      {title}
+      <span
+        class="w-2 h-2 rounded-full inline-block shrink-0"
+        style={`background-color: ${COLORS};`}
+        aria-hidden="true"
+      />
+      <span>{title}</span>
     </p>
   )}
-  <div class="font-serif text-[0.96rem] text-ink/90 leading-relaxed space-y-2">
+  <div class="font-serif text-[1.02rem] text-ink/90 leading-relaxed space-y-2.5 [&>ul]:!list-disc [&>ul]:!pl-5 [&>ul]:space-y-2.5">
     <slot />
   </div>
 </aside>

@@ -62,13 +62,9 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
   const [showLabels, setShowLabels] = useState(true);
 
   const [countries110m, setCountries110m] = useState<CountryGeoFeature[]>([]);
-  const [countries50m, setCountries50m] = useState<CountryGeoFeature[] | null>(null);
   const [extraIndex, setExtraIndex] = useState<CountryGeoProperties[] | null>(null);
-  const [useDetailedPolygons, setUseDetailedPolygons] = useState(false);
-  const [loadingDetail, setLoadingDetail] = useState(false);
   const [selectedPlace, setSelectedPlace] = useState<SelectedPlace | null>(null);
 
-  const detailRequestedRef = useRef(false);
   const indexRequestedRef = useRef(false);
   const controllerRef = useRef<GlobeController | null>(null);
 
@@ -79,7 +75,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     }
   }, []);
 
-  // Carga inicial única y precargada: solo countries-110m.geojson (209 KB)
+  // Carga única de polígonos optimizados 110m (209 KB): 60fps constantes sin congelaciones al acercar
   useEffect(() => {
     let active = true;
 
@@ -110,56 +106,11 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
       });
   }, [baseUrl, extraIndex]);
 
-  // Carga diferida de polígonos detallados 50m únicamente en acercamiento profundo
-  const ensureDetailedPolygons = useCallback(() => {
-    if (detailRequestedRef.current || countries50m) return;
-    detailRequestedRef.current = true;
-    setLoadingDetail(true);
+  const handle3DCameraChange = useCallback((_altitude: number) => {
+    // Mantenemos polígonos ligeros 110m en tiempo real para evitar congelaciones de triangulación al hacer zoom
+  }, []);
 
-    fetch(withBase('/data/countries-50m.geojson', baseUrl))
-      .then((r) => r.json() as Promise<CountryGeoCollection>)
-      .then((geo50) => {
-        setCountries50m(geo50.features);
-      })
-      .catch((err) => {
-        console.warn('No se pudo cargar el nivel de detalle 50m:', err);
-        detailRequestedRef.current = false;
-      })
-      .finally(() => {
-        setLoadingDetail(false);
-      });
-  }, [baseUrl, countries50m]);
-
-  const handle3DCameraChange = useCallback(
-    (altitude: number) => {
-      if (altitude < 0.72) {
-        ensureDetailedPolygons();
-        setUseDetailedPolygons(true);
-      } else if (altitude > 0.98) {
-        setUseDetailedPolygons(false);
-      }
-    },
-    [ensureDetailedPolygons],
-  );
-
-  const handle2DZoomChange = useCallback(
-    (zoom: number) => {
-      if (zoom >= 3.2) {
-        ensureDetailedPolygons();
-        setUseDetailedPolygons(true);
-      } else if (zoom < 2.4) {
-        setUseDetailedPolygons(false);
-      }
-    },
-    [ensureDetailedPolygons],
-  );
-
-  const activeCountries = useMemo(() => {
-    if (useDetailedPolygons && countries50m) return countries50m;
-    return countries110m;
-  }, [useDetailedPolygons, countries50m, countries110m]);
-
-  // Catálogo unificado de búsqueda (primero 110m instantáneo, ampliado bajo demanda con 241 territorios)
+  // Catálogo unificado de búsqueda (110m instantáneo + 241 territorios bajo demanda)
   const searchablePlaces = useMemo<SelectedPlace[]>(() => {
     const map = new Map<string, SelectedPlace>();
     const sourceCountries =
@@ -195,28 +146,13 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     );
     if (found) {
       setSelectedPlace(found);
-      if (found.featureType === 'País' && found.pop && found.pop < 8_000_000) {
-        ensureDetailedPolygons();
-        setUseDetailedPolygons(true);
-      }
     }
-  }, [searchablePlaces, ensureDetailedPolygons, ensureFullSearchIndex]);
+  }, [searchablePlaces, ensureFullSearchIndex]);
 
-  const handleSelectPlace = useCallback(
-    (place: SelectedPlace) => {
-      setSelectedPlace(place);
-      if (
-        place.featureType === 'Isla' ||
-        place.featureType === 'Capital' ||
-        (place.pop && place.pop < 10_000_000)
-      ) {
-        ensureDetailedPolygons();
-        setUseDetailedPolygons(true);
-      }
-      controllerRef.current?.focusPlace(place);
-    },
-    [ensureDetailedPolygons],
-  );
+  const handleSelectPlace = useCallback((place: SelectedPlace) => {
+    setSelectedPlace(place);
+    controllerRef.current?.focusPlace(place);
+  }, []);
 
   const handleWebGLError = useCallback(() => {
     setWebglUnsupported(true);
@@ -230,11 +166,10 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
 
   return (
     <div className="relative w-full h-full bg-white overflow-hidden">
-      {/* Lienzo principal a pantalla completa (100dvh, sin navbar) */}
       {renderMode === '3d' ? (
         <GlobeErrorBoundary onError={handleWebGLError}>
           <Globe3DView
-            countries={activeCountries}
+            countries={countries110m}
             features={GEOGRAPHIC_FEATURES}
             articles={articles}
             viewMode={viewMode}
@@ -250,7 +185,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
         </GlobeErrorBoundary>
       ) : (
         <Map2DFallback
-          countries={activeCountries}
+          countries={countries110m}
           features={GEOGRAPHIC_FEATURES}
           articles={articles}
           viewMode={viewMode}
@@ -259,20 +194,19 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
           selectedPlace={selectedPlace}
           baseUrl={baseUrl}
           onSelectPlace={handleSelectPlace}
-          onZoomChange={handle2DZoomChange}
           controllerRef={controllerRef}
         />
       )}
 
-      {/* Controles flotantes minimalistas sin navbar ni cajas pesadas */}
+      {/* Controles flotantes minimalistas sin navbar */}
       <div className="absolute top-4 left-4 right-4 md:right-auto z-20 flex flex-col gap-2.5 pointer-events-none">
         <div className="flex items-center gap-3 pointer-events-auto">
-          <span className="font-serif text-xl font-semibold tracking-tight text-ink select-none bg-white/85 backdrop-blur-md px-3 py-1.5 rounded-full shadow-xs">
+          <span className="font-serif text-xl font-semibold tracking-tight text-ink select-none bg-white/88 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-xs">
             Orbis
           </span>
           <a
             href={withBase('/biblioteca/', baseUrl)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/88 backdrop-blur-md shadow-xs text-xs font-medium text-ink-muted hover:text-accent transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/88 backdrop-blur-md shadow-xs text-xs font-medium text-ink-muted hover:text-accent transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>Biblioteca</span>
@@ -381,7 +315,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
         )}
       </div>
 
-      {/* Leyenda flotante sin borde ni líneas divisorias */}
+      {/* Leyenda flotante sin bordes */}
       <div className="hidden md:flex absolute bottom-4 left-4 z-20 items-center gap-4 bg-white/88 backdrop-blur-md rounded-full px-4 py-1.5 text-[11px] text-ink-muted shadow-sm">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-published inline-block" />
@@ -390,13 +324,6 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-progress inline-block" />
           En investigación
-        </span>
-        <span className="text-ink-subtle">
-          {loadingDetail
-            ? 'Detalle 1:50M...'
-            : useDetailedPolygons && countries50m
-              ? '1:50M'
-              : '1:110M'}
         </span>
         {jamaicaEntry && !selectedPlace && (
           <button
@@ -443,7 +370,6 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
         </button>
       </div>
 
-      {/* Panel limpio sin líneas divisorias */}
       <PlacePanel
         place={selectedPlace}
         baseUrl={baseUrl}

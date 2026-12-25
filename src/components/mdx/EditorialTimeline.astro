@@ -23,49 +23,48 @@ const { title = 'Cronología histórica', subtitle, events } = Astro.props;
     {subtitle && <p class="font-sans text-xs text-ink-muted mt-1">{subtitle}</p>}
   </div>
 
-  <ol
-    style="list-style: none; padding-left: 1.75rem;"
-    class="relative ml-2.5 space-y-6 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-gradient-to-b before:from-[#1f6b43] before:via-[#1d3b58] before:to-[#b8861e] before:opacity-30"
-  >
+  {/* Uso de div[role="list"] para eliminar de raíz cualquier numeración decimal heredada */}
+  <div role="list" class="space-y-7">
     {events.map((ev) => {
       const dotColor = ev.color || '#1d3b58';
       return (
-        <li class="relative">
-          <span
-            class="absolute -left-[33px] top-1.5 w-3.5 h-3.5 rounded-full bg-white flex items-center justify-center"
-            style={`box-shadow: 0 0 0 2.5px ${dotColor};`}
-            aria-hidden="true"
-          >
-            <span class="w-1.5 h-1.5 rounded-full" style={`background-color: ${dotColor};`} />
-          </span>
-
-          <div class="flex flex-wrap items-center gap-2">
+        <div role="listitem" class="grid grid-cols-[18px_1fr] gap-4 items-start">
+          <div class="pt-1.5 flex justify-center" aria-hidden="true">
             <span
-              class="inline-block font-sans text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
-              style={`background-color: ${dotColor}18; color: ${dotColor};`}
+              class="w-3.5 h-3.5 rounded-full bg-white flex items-center justify-center"
+              style={`box-shadow: 0 0 0 2.5px ${dotColor};`}
             >
-              {ev.period}
+              <span class="w-1.5 h-1.5 rounded-full" style={`background-color: ${dotColor};`} />
             </span>
-            {ev.era && (
-              <span class="font-sans text-[11px] text-ink-subtle">{ev.era}</span>
-            )}
           </div>
 
-          <p class="font-serif text-base font-semibold text-ink mt-1.5 leading-snug">
-            {ev.title}
-          </p>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="inline-block font-sans text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                style={`background-color: ${dotColor}18; color: ${dotColor};`}
+              >
+                {ev.period}
+              </span>
+              {ev.era && <span class="font-sans text-[11px] text-ink-subtle">{ev.era}</span>}
+            </div>
 
-          {ev.context && (
-            <p class="font-sans text-xs text-ink-subtle mt-0.5 leading-relaxed">
-              {ev.context}
+            <p class="font-serif text-base font-semibold text-ink mt-1.5 leading-snug">
+              {ev.title}
             </p>
-          )}
 
-          <p class="font-serif text-sm text-ink-muted mt-1 leading-relaxed">
-            {ev.impact}
-          </p>
-        </li>
+            {ev.context && (
+              <p class="font-sans text-xs text-ink-subtle mt-0.5 leading-relaxed">
+                {ev.context}
+              </p>
+            )}
+
+            <p class="font-serif text-sm text-ink-muted mt-1 leading-relaxed">
+              {ev.impact}
+            </p>
+          </div>
+        </div>
       );
     })}
-  </ol>
+  </div>
 </section>

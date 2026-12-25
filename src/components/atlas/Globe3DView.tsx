@@ -363,7 +363,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       .polygonsData(validCountries);
   }, [ready, validCountries]);
 
-  // 2) Actualizar estilos/colores SIN reconstruir datos cuando cambia modo, fronteras o selección
+  // 2) Actualizar SOLO colores y bordes (sin tocar polygonAltitude para no re-triangular mallas WebGL)
   useEffect(() => {
     const globe = globeRef.current;
     if (!ready || !globe || validCountries.length === 0) return;
@@ -371,11 +371,6 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     const selectedIso3 = selectedPlace?.iso3?.toUpperCase() || null;
 
     globe
-      .polygonAltitude((d: object) => {
-        const f = d as CountryGeoFeature;
-        const iso3 = f.properties.iso3?.toUpperCase();
-        return selectedIso3 && iso3 === selectedIso3 ? 0.015 : 0.004;
-      })
       .polygonCapColor((d: object) => {
         const f = d as CountryGeoFeature;
         const iso3 = f.properties.iso3?.toUpperCase();
