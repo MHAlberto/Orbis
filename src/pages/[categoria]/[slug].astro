@@ -61,8 +61,10 @@ const statusPill = {
 const globeLink = withBase(`/?lugar=${encodeURIComponent(slug)}`);
 const libraryLink = withBase('/biblioteca/');
 
-const firstImgMatch = (entry.body ?? '').match(/\/images\/[a-z0-9/_-]+\.(?:webp|jpg|png)/i);
-const ogImage = firstImgMatch ? firstImgMatch[0] : undefined;
+const allImgs = (entry.body ?? '').match(/\/images\/[a-z0-9/_-]+\.(?:webp|jpg|png)/gi) ?? [];
+const ogImage =
+  allImgs.find((src) => !src.includes('coat-of-arms') && !src.includes('/images/orgs/')) ??
+  allImgs[0];
 const citeYear = data.updatedAt?.match(/\b(?:19|20)\d{2}\b/)?.[0] ?? '2026';
 const canonicalArticleUrl = Astro.site
   ? new URL(withBase(`/${category}/${slug}/`), Astro.site).toString()

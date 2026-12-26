@@ -87,6 +87,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, baseUrl, onSelect,
     onSelect(place);
   };
 
+  const safeActiveIndex = Math.min(activeIndex, Math.max(0, results.length - 1));
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) {
       setOpen(true);
@@ -98,10 +100,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, baseUrl, onSelect,
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActiveIndex((prev) => Math.max(prev - 1, 0));
-    } else if (e.key === 'Enter' && results[activeIndex]) {
+    } else if (e.key === 'Enter' && results[safeActiveIndex]) {
       e.preventDefault();
-      handleChoose(results[activeIndex]);
-    } else if (e.key === 'Escape') {
+      handleChoose(results[safeActiveIndex]);
+    } else if (e.key === 'Escape' && open) {
+      e.stopPropagation();
       setOpen(false);
     }
   };
@@ -153,7 +156,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, baseUrl, onSelect,
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 mt-2 bg-white/98 backdrop-blur-md rounded-2xl shadow-xl overflow-hidden z-30 animate-panel-in"
+          className="absolute left-0 right-0 mt-2 bg-white/98 backdrop-blur-md rounded-2xl shadow-xl overflow-hidden z-40 animate-panel-in"
         >
           {!query && (
             <div className="px-4 py-2 text-[11px] uppercase tracking-wider text-ink-subtle bg-paper-soft/70">
@@ -172,11 +175,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({ places, baseUrl, onSelect,
                   <button
                     type="button"
                     role="option"
-                    aria-selected={idx === activeIndex}
+                    aria-selected={idx === safeActiveIndex}
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => handleChoose(place)}
                     className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-colors ${
-                      idx === activeIndex ? 'bg-paper-soft' : 'bg-white hover:bg-paper-soft'
+                      idx === safeActiveIndex ? 'bg-paper-soft' : 'bg-white hover:bg-paper-soft'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">

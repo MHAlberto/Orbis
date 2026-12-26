@@ -744,9 +744,9 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         aria-label="Globo terráqueo interactivo en tres dimensiones"
       />
 
-      {/* Indicador ultraligero en hover sin coste WebGL */}
+      {/* Indicador ultraligero en hover sin coste WebGL (solo escritorio) */}
       {hoverPill && (
-        <div className="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/92 backdrop-blur-md shadow-md text-xs text-ink">
+        <div className="pointer-events-none hidden sm:inline-flex fixed bottom-6 left-1/2 -translate-x-1/2 z-20 items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/92 backdrop-blur-md shadow-md text-xs text-ink">
           {hoverPill.iso2 && (
             <img
               src={withBase(`/flags/${hoverPill.iso2.toLowerCase()}.svg`, baseUrl)}

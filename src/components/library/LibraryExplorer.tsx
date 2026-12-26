@@ -37,6 +37,41 @@ const STATUS_ORDER: Record<ResearchStatus, number> = {
   Pendiente: 2,
 };
 
+const SPANISH_MONTHS: Record<string, number> = {
+  enero: 0,
+  febrero: 1,
+  marzo: 2,
+  abril: 3,
+  mayo: 4,
+  junio: 5,
+  julio: 6,
+  agosto: 7,
+  septiembre: 8,
+  setiembre: 8,
+  octubre: 9,
+  noviembre: 10,
+  diciembre: 11,
+};
+
+/** Convierte fechas ISO ("2026-12-25"), prosa española ("25 de diciembre de 2026") o año ("2026") a timestamp */
+function parseUpdatedAtMs(raw?: string): number {
+  if (!raw) return 0;
+  const trimmed = raw.trim();
+  const iso = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    return Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  }
+  const es = normalizeQuery(trimmed).match(/^(\d{1,2})\s+de\s+([a-z]+)\s+de\s+(\d{4})/);
+  if (es && es[2] in SPANISH_MONTHS) {
+    return Date.UTC(Number(es[3]), SPANISH_MONTHS[es[2]], Number(es[1]));
+  }
+  const yr = trimmed.match(/\b(\d{4})\b/);
+  if (yr) {
+    return Date.UTC(Number(yr[1]), 0, 1);
+  }
+  return 0;
+}
+
 export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
   entries,
   worldPendingCountries = [],
@@ -205,9 +240,9 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
       if (sortBy === 'az') return a.title.localeCompare(b.title, 'es');
       if (sortBy === 'za') return b.title.localeCompare(a.title, 'es');
       if (sortBy === 'recent') {
-        const da = a.updatedAt || '';
-        const db = b.updatedAt || '';
-        if (da !== db) return db.localeCompare(da);
+        const da = parseUpdatedAtMs(a.updatedAt);
+        const db = parseUpdatedAtMs(b.updatedAt);
+        if (da !== db) return db - da;
       }
       const sDiff = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
       if (sDiff !== 0) return sDiff;
@@ -304,7 +339,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
               </button>
             )}
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {continentProgress.map((cp) => {
               const pubPct = cp.total > 0 ? Math.min(100, (cp.published / cp.total) * 100) : 0;
               const isSelected = continent === cp.continent;
@@ -312,7 +347,16 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
                 <button
                   key={cp.continent}
                   type="button"
-                  onClick={() => setContinent(isSelected ? '' : cp.continent)}
+                  onClick={() => {
+                    if (isSelected) {
+                      setContinent('');
+                    } else {
+                      setContinent(cp.continent);
+                      if (!showAllWorld && !entries.some((e) => e.continent === cp.continent)) {
+                        setShowAllWorld(true);
+                      }
+                    }
+                  }}
                   className={`text-left rounded-xl px-3.5 py-2.5 transition-colors ${
                     isSelected ? 'bg-accent-soft' : 'bg-paper-soft/75 hover:bg-paper-soft'
                   }`}

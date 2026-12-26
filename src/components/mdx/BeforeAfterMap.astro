@@ -20,8 +20,10 @@ const {
   afterLabel,
   caption,
   source,
-  initialPosition = 50,
+  initialPosition: rawInitial = 50,
 } = Astro.props;
+
+const initialPosition = Math.max(0, Math.min(100, rawInitial));
 
 const keyStr = `${title ?? ''}|${beforeSrc}|${afterSrc}`;
 let keyHash = 0;

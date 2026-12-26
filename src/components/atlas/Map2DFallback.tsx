@@ -66,9 +66,11 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
   const svgRef = useRef<SVGSVGElement>(null);
 
   const [viewport, setViewport] = useState({ width: 1200, height: 600 });
+  const [viewportMeasured, setViewportMeasured] = useState(false);
   const [transform, setTransform] = useState({ x: 0, y: 0, k: 1 });
   const [dragging, setDragging] = useState(false);
   const [hoverName, setHoverName] = useState<{ name: string; iso2?: string } | null>(null);
+  const lastFocusedKeyRef = useRef<string | null>(null);
 
   // Gestión unificada de punteros (ratón + 1 dedo para arrastrar + 2 dedos para pellizco/pinch-zoom)
   const pointersRef = useRef<Map<number, PointerPoint>>(new Map());
@@ -138,6 +140,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       const w = el.clientWidth || 1200;
       const h = el.clientHeight || 600;
       setViewport((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+      setViewportMeasured(true);
     };
     update();
 
@@ -326,12 +329,18 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     };
   }, [controllerRef, focusPlace2D, clamp, minZoom, maxZoom, viewport, cancelPendingRaf]);
 
-  // Enfocar únicamente cuando cambia selectedPlace (no al redimensionar ventana o barra móvil)
+  // Enfocar una vez que el viewport real está medido y solo cuando cambia selectedPlace (no al redimensionar)
   useEffect(() => {
-    if (selectedPlace) {
-      focusPlace2DRef.current(selectedPlace);
+    if (!selectedPlace) {
+      lastFocusedKeyRef.current = null;
+      return;
     }
-  }, [selectedPlace]);
+    if (!viewportMeasured) return;
+    const key = `${selectedPlace.category}:${selectedPlace.id}`;
+    if (lastFocusedKeyRef.current === key) return;
+    lastFocusedKeyRef.current = key;
+    focusPlace2DRef.current(selectedPlace);
+  }, [selectedPlace, viewportMeasured]);
 
   // Rueda del ratón no pasiva centrada en el cursor
   useEffect(() => {
@@ -717,6 +726,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                     iso2: feature.properties.iso2 || undefined,
                   })
                 }
+                onMouseLeave={() => setHoverName(null)}
                 onClick={(e) => {
                   if (gestureRef.current.moved) return;
                   e.stopPropagation();
@@ -851,6 +861,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                   transform={`translate(${pt[0]}, ${pt[1]})`}
                   className="cursor-pointer"
                   onMouseEnter={() => setHoverName({ name: a.title, iso2: a.iso2 })}
+                  onMouseLeave={() => setHoverName(null)}
                   onClick={(e) => {
                     if (gestureRef.current.moved) return;
                     e.stopPropagation();

@@ -194,7 +194,7 @@ Redacta aquí la introducción de **${title}**.
 <BibliographyList
   groups={[
     {
-      title: 'Fuentes institucionales y estadísticas',
+      category: 'Fuentes institucionales y estadísticas',
       items: [
         { author: 'Fuente verificada', year: '${today.slice(0, 4)}', title: 'Referencia documental' },
       ],

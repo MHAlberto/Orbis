@@ -13,13 +13,14 @@ interface Props {
 const { title = 'Comparativa territorial', subtitle, slugs } = Astro.props;
 
 const entries = await getCollection('articulos');
-const slugSet = new Set(slugs.map((s) => s.toLowerCase()));
+const uniqueSlugs = Array.from(new Set(slugs.map((s) => s.toLowerCase())));
+const slugSet = new Set(uniqueSlugs);
 
-const selected = slugs
+const selected = uniqueSlugs
   .map((target) =>
     entries.find((e) => {
       const { slug } = parseArticleId(e);
-      return slug.toLowerCase() === target.toLowerCase();
+      return slug.toLowerCase() === target;
     }),
   )
   .filter((e): e is (typeof entries)[number] => e !== undefined && slugSet.has(parseArticleId(e).slug.toLowerCase()));
