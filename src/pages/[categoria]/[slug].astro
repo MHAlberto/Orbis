@@ -229,6 +229,51 @@ const citeBibtex = `@online{orbis_${slug.replace(/[^a-z0-9]/gi, '_')}_${citeYear
         >
           <span>Imprimir / PDF</span>
         </button>
+
+        {/* Cuaderno de estudio personal (100 % local en localStorage) */}
+        <details class="relative group" data-study-notebook data-study-key={`${category}:${slug}`}>
+          <summary class="list-none cursor-pointer inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-paper-soft hover:bg-paper-warm text-xs font-medium text-ink-muted hover:text-ink transition-colors">
+            <span>Cuaderno de estudio</span>
+            <span
+              id="orbis-study-badge"
+              class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-published-soft text-published"
+            />
+          </summary>
+          <div class="mt-2 p-4 rounded-2xl bg-white shadow-xl border border-rule max-w-xl space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-[11px] uppercase tracking-wider font-semibold text-accent">
+                Notas locales (guardadas solo en tu navegador)
+              </p>
+              <select
+                id="orbis-study-status"
+                aria-label="Estado personal de estudio"
+                class="h-7 px-2.5 rounded-full bg-paper-soft text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent/30"
+              >
+                <option value="">Sin marcar</option>
+                <option value="En estudio">En estudio</option>
+                <option value="Leído">Leído</option>
+              </select>
+            </div>
+            <textarea
+              id="orbis-study-notes"
+              rows={4}
+              placeholder="Anota aquí dudas, citas clave, conexiones históricas o referencias para revisar..."
+              class="w-full rounded-xl bg-paper-soft p-3 font-serif text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/20"
+            />
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-subtle">
+              <span id="orbis-study-saved">Guardado automático local</span>
+              <div class="flex items-center gap-3">
+                <button type="button" id="orbis-study-export" class="text-accent font-medium hover:underline">
+                  Exportar JSON
+                </button>
+                <label class="text-accent font-medium hover:underline cursor-pointer">
+                  <span>Importar JSON</span>
+                  <input id="orbis-study-import" type="file" accept="application/json" class="sr-only" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </header>
 
@@ -411,6 +456,92 @@ const citeBibtex = `@online{orbis_${slug.replace(/[^a-z0-9]/gi, '_')}_${citeYear
       printBtn?.addEventListener('click', () => {
         window.print();
       });
+
+      // Cuaderno de estudio local (localStorage + respaldo JSON)
+      const nb = document.querySelector('[data-study-notebook]');
+      if (nb) {
+        const STORE_KEY = 'orbis:study-notebook-v1';
+        const artKey = nb.getAttribute('data-study-key') || '';
+        const statusSel = document.getElementById('orbis-study-status');
+        const notesEl = document.getElementById('orbis-study-notes');
+        const badgeEl = document.getElementById('orbis-study-badge');
+        const savedEl = document.getElementById('orbis-study-saved');
+        const exportBtn = document.getElementById('orbis-study-export');
+        const importInput = document.getElementById('orbis-study-import');
+
+        const readAll = () => {
+          try {
+            return JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+          } catch {
+            return {};
+          }
+        };
+        const writeAll = (obj) => {
+          try {
+            localStorage.setItem(STORE_KEY, JSON.stringify(obj));
+          } catch {
+            // noop
+          }
+        };
+        const syncBadge = (st) => {
+          if (!badgeEl) return;
+          if (st) {
+            badgeEl.textContent = st;
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        };
+
+        const store = readAll();
+        const current = store[artKey] || { status: '', notes: '' };
+        if (statusSel) statusSel.value = current.status || '';
+        if (notesEl) notesEl.value = current.notes || '';
+        syncBadge(current.status || '');
+
+        const persist = () => {
+          const next = readAll();
+          const st = statusSel ? statusSel.value : '';
+          const txt = notesEl ? notesEl.value : '';
+          if (!st && !txt.trim()) delete next[artKey];
+          else next[artKey] = { status: st, notes: txt, updatedAt: new Date().toISOString() };
+          writeAll(next);
+          syncBadge(st);
+          if (savedEl) savedEl.textContent = 'Guardado localmente';
+        };
+
+        statusSel?.addEventListener('change', persist);
+        notesEl?.addEventListener('input', persist);
+
+        exportBtn?.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(readAll(), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'orbis-cuaderno-estudio.json';
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        importInput?.addEventListener('change', async (ev) => {
+          const file = ev.target.files?.[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (parsed && typeof parsed === 'object') {
+              const merged = { ...readAll(), ...parsed };
+              writeAll(merged);
+              const cur = merged[artKey] || { status: '', notes: '' };
+              if (statusSel) statusSel.value = cur.status || '';
+              if (notesEl) notesEl.value = cur.notes || '';
+              syncBadge(cur.status || '');
+              if (savedEl) savedEl.textContent = 'Respaldo importado';
+            }
+          } catch {
+            if (savedEl) savedEl.textContent = 'Archivo JSON inválido';
+          }
+        });
+      }
 
       // Copiar citas académicas
       document.querySelectorAll('[data-copy-cite]').forEach((btn) => {

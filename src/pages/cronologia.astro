@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ChronologyExplorer, type WorldTimelineEvent } from '@/components/tools/ChronologyExplorer';
+import { parseArticleId } from '@/lib/catalog';
+import { articlePath, withBase } from '@/lib/paths';
+
+const entries = await getCollection('articulos');
+const baseUrl = import.meta.env.BASE_URL;
+
+function extractSortYear(period: string): number {
+  const bc = /a\.\s*C\.|BCE/i.test(period);
+  const m = period.match(/\d{3,4}/);
+  if (!m) return 0;
+  const num = Number(m[0]);
+  return bc ? -num : num;
+}
+
+function unescapeStr(s: string): string {
+  return s.replace(/\\'/g, "'").replace(/\\"/g, '"');
+}
+
+const allEvents: WorldTimelineEvent[] = [];
+
+for (const entry of entries) {
+  if (entry.data.status === 'Pendiente') continue;
+  const { category, slug } = parseArticleId(entry);
+  const url = articlePath(category, slug);
+  const body = entry.body ?? '';
+
+  // Extraer bloques <EditorialTimeline ... events={[ ... ]} /> en compilación
+  const timelineBlocks = body.matchAll(/<EditorialTimeline[\s\S]*?events=\{\[([\s\S]*?)\]\}\s*\/>/g);
+  let blockIdx = 0;
+
+  for (const block of timelineBlocks) {
+    blockIdx += 1;
+    const rawArr = block[1];
+    const objMatches = rawArr.matchAll(/\{([^{}]+)\}/g);
+    let itemIdx = 0;
+
+    for (const om of objMatches) {
+      itemIdx += 1;
+      const chunk = om[1];
+      const getField = (key: string) => {
+        const m = chunk.match(new RegExp(`${key}:\\s*(?:"((?:[^"\\\\]|\\\\.)*)"|'((?:[^'\\\\]|\\\\.)*)')`));
+        return m ? unescapeStr(m[1] ?? m[2] ?? '') : undefined;
+      };
+
+      const period = getField('period');
+      const title = getField('title');
+      const impact = getField('impact');
+      if (!period || !title || !impact) continue;
+
+      allEvents.push({
+        id: `${slug}-${blockIdx}-${itemIdx}`,
+        period,
+        sortYear: extractSortYear(period),
+        era: getField('era'),
+        color: getField('color') || '#1d3b58',
+        title,
+        context: getField('context'),
+        impact,
+        articleTitle: entry.data.title,
+        articleUrl: url,
+        iso2: entry.data.iso2,
+        continent: entry.data.continent,
+        region: entry.data.region,
+      });
+    }
+  }
+}
+
+allEvents.sort((a, b) => a.sortYear - b.sortYear);
+---
+
+<BaseLayout
+  title="Cronología mundial — Orbis"
+  description="Línea de tiempo histórica unificada con los hitos documentados en los artículos del atlas Orbis."
+>
+  <div class="max-w-4xl mx-auto px-5 sm:px-8 pt-8 pb-20">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-10 text-xs">
+      <nav class="flex items-center gap-3 text-ink-muted">
+        <a href={withBase('/')} class="font-medium text-accent hover:underline underline-offset-4">
+          ← Atlas
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href={withBase('/biblioteca/')} class="hover:text-ink transition-colors">Biblioteca</a>
+        <span aria-hidden="true">·</span>
+        <a href={withBase('/comparar/')} class="hover:text-ink transition-colors">Comparar</a>
+      </nav>
+      <a href={withBase('/')} class="font-serif text-lg font-semibold text-ink tracking-tight">
+        Orbis
+      </a>
+    </div>
+
+    <header class="max-w-2xl mb-10">
+      <p class="text-xs uppercase tracking-widest text-accent font-semibold mb-2">
+        Síntesis histórica
+      </p>
+      <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-ink tracking-tight">
+        Cronología mundial
+      </h1>
+      <p class="font-serif text-base text-ink-muted mt-3 leading-relaxed">
+        Línea de tiempo integrada automáticamente a partir de todas las investigaciones publicadas
+        en Orbis para observar procesos históricos en paralelo.
+      </p>
+    </header>
+
+    <ChronologyExplorer client:load events={allEvents} baseUrl={baseUrl} />
+  </div>
+</BaseLayout>

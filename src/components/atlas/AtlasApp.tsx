@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
+  Clock,
+  Compass,
   GitBranch,
   Globe2,
   Layers,
@@ -9,6 +11,7 @@ import {
   Plus,
   RotateCcw,
   Ruler,
+  Scale,
   Tag,
   Waves,
   X,
@@ -23,6 +26,7 @@ import type {
   SelectedPlace,
 } from '@/types/atlas';
 import { GEOGRAPHIC_FEATURES } from '@/data/geographic-features';
+import { HISTORICAL_ROUTES } from '@/data/historical-routes';
 import {
   countryToSelectedPlace,
   featureToSelectedPlace,
@@ -31,10 +35,17 @@ import {
 } from '@/lib/atlas-utils';
 import { isWebGLAvailable } from '@/lib/webgl';
 import { withBase } from '@/lib/paths';
-import { Globe3DView, type GlobeController } from './Globe3DView';
+import type { GlobeController } from './Globe3DView';
 import { Map2DFallback } from './Map2DFallback';
 import { SearchBar } from './SearchBar';
 import { PlacePanel } from './PlacePanel';
+
+const loadGlobe3DModule = () => import('./Globe3DView');
+const LazyGlobe3DView = lazy(() =>
+  loadGlobe3DModule().then((m) => ({ default: m.Globe3DView })),
+);
+
+const RENDER_MODE_STORAGE_KEY = 'orbis:render-mode';
 
 interface AtlasAppProps {
   articles: ArticleSummary[];
@@ -71,13 +82,15 @@ class GlobeErrorBoundary extends React.Component<
 }
 
 export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
-  const [renderMode, setRenderMode] = useState<'3d' | '2d'>('3d');
+  // Arranque instantáneo en 2D: el motor 3D (Three.js) es elegible bajo demanda
+  const [renderMode, setRenderMode] = useState<'3d' | '2d'>('2d');
   const [webglUnsupported, setWebglUnsupported] = useState(false);
   const [viewMode, setViewMode] = useState<'political' | 'physical'>('political');
   const [showBorders, setShowBorders] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
   const [showHydrology, setShowHydrology] = useState(false);
   const [hydrology, setHydrology] = useState<HydrologyDataset | null>(null);
+  const [showHistoricalRoutes, setShowHistoricalRoutes] = useState(false);
   const [showConnections, setShowConnections] = useState(true);
   const [activeTheme, setActiveTheme] = useState('');
   const [measureMode, setMeasureMode] = useState(false);
@@ -92,6 +105,24 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const pendingLugarRef = useRef<string | null>(null);
   const hydroRequestedRef = useRef(false);
+  const preloaded3DRef = useRef(false);
+
+  const preload3D = useCallback(() => {
+    if (preloaded3DRef.current || webglUnsupported) return;
+    preloaded3DRef.current = true;
+    loadGlobe3DModule().catch(() => {
+      preloaded3DRef.current = false;
+    });
+  }, [webglUnsupported]);
+
+  const switchRenderMode = useCallback((mode: '2d' | '3d') => {
+    setRenderMode(mode);
+    try {
+      window.localStorage.setItem(RENDER_MODE_STORAGE_KEY, mode);
+    } catch {
+      // Modo privado o sin almacenamiento
+    }
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -104,11 +135,23 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     else if (vista === 'politica') setViewMode('political');
     if (tema) setActiveTheme(tema);
 
-    if (!isWebGLAvailable()) {
+    const webglOk = isWebGLAvailable();
+    if (!webglOk) {
       setWebglUnsupported(true);
       setRenderMode('2d');
+    } else if (modo === '3d') {
+      setRenderMode('3d');
     } else if (modo === '2d') {
       setRenderMode('2d');
+    } else {
+      try {
+        const saved = window.localStorage.getItem(RENDER_MODE_STORAGE_KEY);
+        if (saved === '3d' && window.innerWidth >= 768) {
+          setRenderMode('3d');
+        }
+      } catch {
+        // Mantener 2D instantáneo por defecto
+      }
     }
     setUrlInitialized(true);
   }, []);
@@ -207,7 +250,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
       params.delete('lugar');
     }
 
-    if (renderMode === '2d' && !webglUnsupported) params.set('modo', '2d');
+    if (renderMode === '3d' && !webglUnsupported) params.set('modo', '3d');
     else params.delete('modo');
 
     if (viewMode === 'physical') params.set('vista', 'fisica');
@@ -389,25 +432,40 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
     <div className="relative w-full h-full bg-white overflow-hidden">
       {renderMode === '3d' ? (
         <GlobeErrorBoundary onError={handleWebGLError}>
-          <Globe3DView
-            countries={countries}
-            features={GEOGRAPHIC_FEATURES}
-            articles={articles}
-            viewMode={viewMode}
-            showBorders={showBorders}
-            showLabels={showLabels}
-            showHydrology={showHydrology}
-            hydrology={hydrology}
-            arcs={arcs}
-            activeTheme={activeTheme}
-            measurePoints={measurePoints}
-            selectedPlace={selectedPlace}
-            baseUrl={baseUrl}
-            onSelectPlace={handleSelectPlace}
-            onCameraChange={handle3DCameraChange}
-            onWebGLError={handleWebGLError}
-            controllerRef={controllerRef}
-          />
+          <Suspense
+            fallback={
+              <div className="w-full h-full flex items-center justify-center bg-white">
+                <div className="text-center">
+                  <div className="w-7 h-7 mx-auto rounded-full border-2 border-paper-warm border-t-accent animate-spin" />
+                  <p className="font-serif text-sm text-ink-muted mt-3">
+                    Cargando globo 3D…
+                  </p>
+                </div>
+              </div>
+            }
+          >
+            <LazyGlobe3DView
+              countries={countries}
+              features={GEOGRAPHIC_FEATURES}
+              articles={articles}
+              viewMode={viewMode}
+              showBorders={showBorders}
+              showLabels={showLabels}
+              showHydrology={showHydrology}
+              hydrology={hydrology}
+              showHistoricalRoutes={showHistoricalRoutes}
+              historicalRoutes={HISTORICAL_ROUTES}
+              arcs={arcs}
+              activeTheme={activeTheme}
+              measurePoints={measurePoints}
+              selectedPlace={selectedPlace}
+              baseUrl={baseUrl}
+              onSelectPlace={handleSelectPlace}
+              onCameraChange={handle3DCameraChange}
+              onWebGLError={handleWebGLError}
+              controllerRef={controllerRef}
+            />
+          </Suspense>
         </GlobeErrorBoundary>
       ) : (
         <Map2DFallback
@@ -419,6 +477,8 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
           showLabels={showLabels}
           showHydrology={showHydrology}
           hydrology={hydrology}
+          showHistoricalRoutes={showHistoricalRoutes}
+          historicalRoutes={HISTORICAL_ROUTES}
           arcs={arcs}
           activeTheme={activeTheme}
           measurePoints={measurePoints}
@@ -431,16 +491,30 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
 
       {/* Controles flotantes minimalistas sin navbar */}
       <div className="absolute top-4 left-4 right-4 md:right-auto z-20 flex flex-col gap-2.5 pointer-events-none">
-        <div className="flex items-center gap-3 pointer-events-auto">
+        <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
           <span className="font-serif text-xl font-semibold tracking-tight text-ink select-none bg-white/88 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-xs">
             Orbis
           </span>
           <a
             href={withBase('/biblioteca/', baseUrl)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/88 backdrop-blur-md shadow-xs text-xs font-medium text-ink-muted hover:text-accent transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/88 backdrop-blur-md shadow-xs text-xs font-medium text-ink-muted hover:text-accent transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>Biblioteca</span>
+          </a>
+          <a
+            href={withBase('/cronologia/', baseUrl)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/88 backdrop-blur-md shadow-xs text-xs font-medium text-ink-muted hover:text-accent transition-colors"
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Cronología</span>
+          </a>
+          <a
+            href={withBase('/comparar/', baseUrl)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/88 backdrop-blur-md shadow-xs text-xs font-medium text-ink-muted hover:text-accent transition-colors"
+          >
+            <Scale className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Comparar</span>
           </a>
         </div>
 
@@ -490,22 +564,8 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
           >
             <button
               type="button"
-              disabled={webglUnsupported}
-              onClick={() => setRenderMode('3d')}
-              title={webglUnsupported ? 'WebGL no disponible en este dispositivo' : 'Globo 3D'}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors ${
-                renderMode === '3d'
-                  ? 'bg-paper-warm text-ink font-medium'
-                  : 'text-ink-muted hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed'
-              }`}
-            >
-              <Globe2 className="w-3.5 h-3.5" />
-              <span>3D</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setRenderMode('2d')}
-              title="Vista alternativa en 2D"
+              onClick={() => switchRenderMode('2d')}
+              title="Vista rápida en 2D"
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors ${
                 renderMode === '2d'
                   ? 'bg-paper-warm text-ink font-medium'
@@ -514,6 +574,22 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
             >
               <MapIcon className="w-3.5 h-3.5" />
               <span>2D</span>
+            </button>
+            <button
+              type="button"
+              disabled={webglUnsupported}
+              onPointerEnter={preload3D}
+              onFocus={preload3D}
+              onClick={() => switchRenderMode('3d')}
+              title={webglUnsupported ? 'WebGL no disponible en este dispositivo' : 'Activar Globo 3D bajo demanda'}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors ${
+                renderMode === '3d'
+                  ? 'bg-accent text-white font-medium'
+                  : 'text-ink-muted hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed'
+              }`}
+            >
+              <Globe2 className="w-3.5 h-3.5" />
+              <span>3D</span>
             </button>
           </div>
 
@@ -554,6 +630,19 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
           >
             <Waves className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Hidrografía</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowHistoricalRoutes((v) => !v)}
+            aria-pressed={showHistoricalRoutes}
+            title="Mostrar grandes rutas marítimas y comerciales históricas"
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs bg-white/90 backdrop-blur-md shadow-sm transition-colors ${
+              showHistoricalRoutes ? 'text-progress font-medium ring-1 ring-progress/30' : 'text-ink-subtle hover:text-ink'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Rutas</span>
           </button>
 
           <button

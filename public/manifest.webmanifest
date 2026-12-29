@@ -1,0 +1,17 @@
+{
+  "name": "Orbis — Atlas geográfico e histórico",
+  "short_name": "Orbis",
+  "description": "Atlas geográfico e histórico interactivo orientado al aprendizaje y la investigación personal.",
+  "lang": "es",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d3b58",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

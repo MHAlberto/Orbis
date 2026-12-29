@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  TerritoryComparator,
+  type ComparableTerritory,
+} from '@/components/tools/TerritoryComparator';
+import { parseArticleId } from '@/lib/catalog';
+import { articlePath, withBase } from '@/lib/paths';
+
+const entries = await getCollection('articulos');
+const baseUrl = import.meta.env.BASE_URL;
+
+const statusOrder = { Publicado: 0, 'En investigación': 1, Pendiente: 2 };
+
+const territories: ComparableTerritory[] = entries
+  .map((e) => {
+    const { category, slug } = parseArticleId(e);
+    return {
+      slug,
+      category,
+      url: articlePath(category, slug),
+      title: e.data.title,
+      officialName: e.data.officialName,
+      status: e.data.status,
+      featureType: e.data.featureType,
+      continent: e.data.continent,
+      region: e.data.region,
+      iso2: e.data.iso2,
+      capital: e.data.capital,
+      areaKm2: e.data.areaKm2,
+      population: e.data.population,
+      languages: e.data.languages,
+      currency: e.data.currency,
+      government: e.data.government,
+      independence: e.data.independence,
+      lat: e.data.coordinates.lat,
+      lng: e.data.coordinates.lng,
+      historicalThemes: e.data.historicalThemes,
+    };
+  })
+  .sort((a, b) => {
+    const diff =
+      (statusOrder[a.status as keyof typeof statusOrder] ?? 9) -
+      (statusOrder[b.status as keyof typeof statusOrder] ?? 9);
+    if (diff !== 0) return diff;
+    return a.title.localeCompare(b.title, 'es');
+  });
+---
+
+<BaseLayout
+  title="Comparador de territorios — Orbis"
+  description="Compara lado a lado superficie, población, sistema político, ejes históricos compartidos y distancia ortodrómica entre territorios de Orbis."
+>
+  <div class="max-w-5xl mx-auto px-5 sm:px-8 pt-8 pb-20">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-10 text-xs">
+      <nav class="flex items-center gap-3 text-ink-muted">
+        <a href={withBase('/')} class="font-medium text-accent hover:underline underline-offset-4">
+          ← Atlas
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href={withBase('/biblioteca/')} class="hover:text-ink transition-colors">Biblioteca</a>
+        <span aria-hidden="true">·</span>
+        <a href={withBase('/cronologia/')} class="hover:text-ink transition-colors">Cronología</a>
+      </nav>
+      <a href={withBase('/')} class="font-serif text-lg font-semibold text-ink tracking-tight">
+        Orbis
+      </a>
+    </div>
+
+    <header class="max-w-2xl mb-10">
+      <p class="text-xs uppercase tracking-widest text-accent font-semibold mb-2">
+        Análisis comparado
+      </p>
+      <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-ink tracking-tight">
+        Comparador de territorios
+      </h1>
+      <p class="font-serif text-base text-ink-muted mt-3 leading-relaxed">
+        Contrasta hasta tres territorios documentados en el atlas: escala geográfica, indicadores
+        demográficos, forma de gobierno, ejes históricos compartidos y distancia real entre sus
+        capitales.
+      </p>
+    </header>
+
+    <TerritoryComparator client:load territories={territories} baseUrl={baseUrl} />
+  </div>
+</BaseLayout>

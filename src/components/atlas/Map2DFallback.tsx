@@ -9,6 +9,7 @@ import type {
   MeasurePoint,
   SelectedPlace,
 } from '@/types/atlas';
+import type { HistoricalRoute } from '@/data/historical-routes';
 import {
   countryToSelectedPlace,
   featureToSelectedPlace,
@@ -26,6 +27,8 @@ interface Map2DFallbackProps {
   showLabels: boolean;
   showHydrology: boolean;
   hydrology: HydrologyDataset | null;
+  showHistoricalRoutes: boolean;
+  historicalRoutes: HistoricalRoute[];
   arcs: ConnectionArc[];
   activeTheme: string;
   measurePoints: MeasurePoint[];
@@ -54,6 +57,8 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
   showLabels,
   showHydrology,
   hydrology,
+  showHistoricalRoutes,
+  historicalRoutes,
   arcs,
   activeTheme,
   measurePoints,
@@ -238,6 +243,26 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       .filter(Boolean);
     return { rivers, lakes };
   }, [showHydrology, hydrology, pathGen]);
+
+  const historicalRoutePaths2D = useMemo(() => {
+    if (!showHistoricalRoutes) return [];
+    const list: { id: string; color: string; d: string }[] = [];
+    for (const route of historicalRoutes) {
+      for (let i = 0; i < route.points.length - 1; i++) {
+        const interp = geoInterpolate(route.points[i], route.points[i + 1]);
+        const coords: [number, number][] = [];
+        for (let s = 0; s <= 24; s++) coords.push(interp(s / 24));
+        const d =
+          pathGen({
+            type: 'Feature',
+            properties: {},
+            geometry: { type: 'LineString', coordinates: coords },
+          } as never) || '';
+        if (d) list.push({ id: `${route.id}-${i}`, color: route.color, d });
+      }
+    }
+    return list;
+  }, [showHistoricalRoutes, historicalRoutes, pathGen]);
 
   const arcPaths2D = useMemo(() => {
     return arcs
@@ -758,6 +783,23 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                   stroke={viewMode === 'physical' ? 'rgba(147, 205, 250, 0.8)' : '#5d90bd'}
                   strokeWidth={0.7 / transform.k}
                   strokeLinecap="round"
+                />
+              ))}
+            </g>
+          )}
+
+          {/* Capa opcional de rutas históricas marítimas y comerciales */}
+          {showHistoricalRoutes && historicalRoutePaths2D.length > 0 && (
+            <g className="pointer-events-none">
+              {historicalRoutePaths2D.map((seg) => (
+                <path
+                  key={seg.id}
+                  d={seg.d}
+                  fill="none"
+                  stroke={seg.color}
+                  strokeWidth={1.6 / transform.k}
+                  strokeDasharray={`${5 / transform.k} ${3 / transform.k}`}
+                  opacity={viewMode === 'physical' ? 0.92 : 0.78}
                 />
               ))}
             </g>

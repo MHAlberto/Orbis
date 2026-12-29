@@ -111,13 +111,19 @@ const allEntries: ArticleSummary[] = [...mdxArticles, ...pendingFromAtlas];
 >
   <div class="max-w-5xl mx-auto px-5 sm:px-8 pt-8 pb-20">
     {/* Navegación inline ligera sin navbar ni líneas horizontales */}
-    <div class="flex items-center justify-between gap-4 mb-10">
-      <a
-        href={withBase('/')}
-        class="inline-flex items-center gap-2 text-xs font-medium text-accent hover:underline underline-offset-4"
-      >
-        <span>← Volver al globo</span>
-      </a>
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-10 text-xs">
+      <nav class="flex items-center gap-3 text-ink-muted">
+        <a
+          href={withBase('/')}
+          class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline underline-offset-4"
+        >
+          <span>← Atlas</span>
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href={withBase('/cronologia/')} class="hover:text-ink transition-colors">Cronología</a>
+        <span aria-hidden="true">·</span>
+        <a href={withBase('/comparar/')} class="hover:text-ink transition-colors">Comparar</a>
+      </nav>
       <a href={withBase('/')} class="font-serif text-lg font-semibold text-ink tracking-tight">
         Orbis
       </a>
