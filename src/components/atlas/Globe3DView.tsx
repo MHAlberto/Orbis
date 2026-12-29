@@ -12,7 +12,6 @@ import {
   LineBasicMaterial,
   LineDashedMaterial,
   LinearFilter,
-  LinearMipmapLinearFilter,
   Mesh,
   MeshLambertMaterial,
   PerspectiveCamera,
@@ -195,6 +194,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     camera: PerspectiveCamera;
     controls: OrbitControls;
     globeMesh: Mesh;
+    baseCanvas: HTMLCanvasElement;
     textureCanvas: HTMLCanvasElement;
     texture: CanvasTexture;
     pickCanvas: HTMLCanvasElement;
@@ -206,6 +206,8 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     lastCamState: { lat: number; lng: number; altitude: number; band: number };
   } | null>(null);
 
+  const pickBufferRef = useRef<Uint8ClampedArray | null>(null);
+  const labelWidthCacheRef = useRef<Map<string, number>>(new Map());
   const drawnLabelsRef = useRef<DrawnLabelBox[]>([]);
   const labelsDataRef = useRef<LabelDatum[]>([]);
 
@@ -427,7 +429,11 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     dirLight.position.set(180, 120, 220);
     scene.add(dirLight);
 
-    // Canvas equirectangular para la textura única del planeta
+    // Canvas base cacheado + canvas visible equirectangular (sin mipmaps para subida GPU instantánea)
+    const baseCanvas = document.createElement('canvas');
+    baseCanvas.width = profile.textureWidth;
+    baseCanvas.height = profile.textureHeight;
+
     const textureCanvas = document.createElement('canvas');
     textureCanvas.width = profile.textureWidth;
     textureCanvas.height = profile.textureHeight;
@@ -439,9 +445,9 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
 
     const texture = new CanvasTexture(textureCanvas);
     texture.colorSpace = SRGBColorSpace;
-    texture.minFilter = LinearMipmapLinearFilter;
+    texture.generateMipmaps = false;
+    texture.minFilter = LinearFilter;
     texture.magFilter = LinearFilter;
-    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
     // Canvas oculto para picking O(1) por Color-ID
     const pickCanvas = document.createElement('canvas');
@@ -491,9 +497,9 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     const controls = new OrbitControls(camera, canvas);
     controls.enablePan = false;
     controls.enableDamping = true;
-    controls.dampingFactor = 0.09;
-    controls.rotateSpeed = 0.68;
-    controls.zoomSpeed = 0.92;
+    controls.dampingFactor = 0.12;
+    controls.rotateSpeed = 0.85;
+    controls.zoomSpeed = 1.05;
     controls.minDistance = GLOBE_RADIUS * 1.18;
     controls.maxDistance = GLOBE_RADIUS * 4.6;
 
@@ -530,19 +536,16 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       const ctx = lCanvas.getContext('2d');
       if (!ctx) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, profile.maxPixelRatio);
+      // Mantener el overlay de etiquetas en DPR 1 para evitar rasterización costosa en pantallas HiDPI
       const cssW = lCanvas.clientWidth;
       const cssH = lCanvas.clientHeight;
       if (cssW <= 0 || cssH <= 0) return;
 
-      const targetW = Math.round(cssW * dpr);
-      const targetH = Math.round(cssH * dpr);
-      if (lCanvas.width !== targetW || lCanvas.height !== targetH) {
-        lCanvas.width = targetW;
-        lCanvas.height = targetH;
+      if (lCanvas.width !== cssW || lCanvas.height !== cssH) {
+        lCanvas.width = cssW;
+        lCanvas.height = cssH;
       }
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
       drawnLabelsRef.current = [];
 
@@ -595,7 +598,12 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         }
 
         ctx.font = font;
-        const tw = ctx.measureText(text).width;
+        const cacheKey = `${font}|${text}`;
+        let tw = labelWidthCacheRef.current.get(cacheKey);
+        if (tw === undefined) {
+          tw = ctx.measureText(text).width;
+          labelWidthCacheRef.current.set(cacheKey, tw);
+        }
         const th = 14;
 
         // Anticolisión en pantalla 2D
@@ -750,7 +758,9 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         }
       }
 
-      // 2) Raycast contra la esfera única -> UV -> píxel en pickCanvas O(1)
+      // 2) Raycast contra la esfera única -> UV -> lectura directa en RAM O(1) (0 llamadas getImageData)
+      const pickBuf = pickBufferRef.current;
+      if (!pickBuf) return null;
       ndc.x = (sx / rect.width) * 2 - 1;
       ndc.y = -(sy / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
@@ -764,8 +774,8 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         pickCanvas.height - 1,
         Math.max(0, Math.floor((1 - v) * pickCanvas.height)),
       );
-      const pixel = pickCtx.getImageData(px, py, 1, 1).data;
-      const idx = pixel[0] + (pixel[1] << 8) - 1;
+      const off = (py * pickCanvas.width + px) * 4;
+      const idx = pickBuf[off] + (pickBuf[off + 1] << 8) - 1;
       const feature = countriesRef.current[idx];
       if (!feature) return null;
       return { kind: 'country' as const, feature };
@@ -857,6 +867,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       camera,
       controls,
       globeMesh,
+      baseCanvas,
       textureCanvas,
       texture,
       pickCanvas,
@@ -912,7 +923,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     };
   }, [profile, controllerRef, onWebGLError]);
 
-  // 1) Pintar el mapa oculto de Color-ID UNA SOLA VEZ cuando carga countries-atlas.geojson
+  // 1) Pintar el mapa oculto de Color-ID UNA SOLA VEZ y copiarlo a RAM (Uint8ClampedArray)
   useEffect(() => {
     const eng = engineRef.current;
     if (!ready || !eng || countries.length === 0) return;
@@ -935,23 +946,24 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       pathGen(countries[i] as never);
       pickCtx.fill();
     }
+    pickBufferRef.current = pickCtx.getImageData(0, 0, w, h).data;
   }, [ready, countries]);
 
-  // 2) Repintar la textura única del planeta (~15 ms) cuando cambia vista, selección, tema, fronteras o hidrografía
+  // 2a) Pintar el mapa base en `baseCanvas` SOLO cuando cambian capas globales (NO al seleccionar país)
+  const [baseVersion, setBaseVersion] = useState(0);
   useEffect(() => {
     const eng = engineRef.current;
     if (!ready || !eng) return;
 
-    const { textureCanvas, texture, requestRender } = eng;
-    const ctx = textureCanvas.getContext('2d');
+    const { baseCanvas } = eng;
+    const ctx = baseCanvas.getContext('2d');
     if (!ctx) return;
 
-    const w = textureCanvas.width;
-    const h = textureCanvas.height;
+    const w = baseCanvas.width;
+    const h = baseCanvas.height;
     const proj = geoEquirectangular().fitSize([w, h], { type: 'Sphere' });
     const pathGen = geoPath(proj, ctx);
 
-    // Fondo oceánico o textura física satelital
     if (viewMode === 'physical' && physicalImg) {
       ctx.drawImage(physicalImg, 0, 0, w, h);
     } else {
@@ -962,7 +974,6 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Retícula geográfica discreta
       ctx.beginPath();
       pathGen(geoGraticule().step([30, 30])() as never);
       ctx.strokeStyle = 'rgba(128, 150, 172, 0.28)';
@@ -970,34 +981,28 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       ctx.stroke();
     }
 
-    const selectedIso3 = selectedPlace?.iso3?.toUpperCase() || null;
     const scaleFactor = w / 2048;
 
-    // Países e islas
     for (const f of countries) {
       const iso3 = f.properties.iso3?.toUpperCase();
-      const isSelected = Boolean(selectedIso3 && iso3 === selectedIso3);
       const isThemeMatch = Boolean(themeIsoSet && iso3 && themeIsoSet.has(iso3));
       const isPublished = Boolean(iso3 && publishedIsoSet.has(iso3));
       const isProgress = Boolean(iso3 && progressIsoSet.has(iso3));
 
       let fill: string | null = null;
       if (viewMode === 'physical') {
-        if (isSelected) fill = 'rgba(29, 59, 88, 0.56)';
-        else if (isThemeMatch) fill = 'rgba(29, 59, 88, 0.48)';
+        if (isThemeMatch) fill = 'rgba(29, 59, 88, 0.48)';
         else if (!themeIsoSet && isPublished) fill = 'rgba(45, 90, 60, 0.42)';
         else if (!themeIsoSet && isProgress) fill = 'rgba(138, 101, 35, 0.34)';
       } else {
-        if (isSelected) fill = '#274d70';
-        else if (isThemeMatch) fill = '#8eb8d9';
+        if (isThemeMatch) fill = '#8eb8d9';
         else if (!themeIsoSet && isPublished) fill = '#c2dcc5';
         else if (!themeIsoSet && isProgress) fill = '#efe3c4';
         else fill = getPoliticalCountryFill(iso3 || f.properties.id);
       }
 
       let stroke: string | null = null;
-      if (isSelected) stroke = viewMode === 'physical' ? '#ffffff' : '#13283c';
-      else if (isThemeMatch) stroke = viewMode === 'physical' ? '#e3f1fc' : '#1d3b58';
+      if (isThemeMatch) stroke = viewMode === 'physical' ? '#e3f1fc' : '#1d3b58';
       else if (!themeIsoSet && isPublished) stroke = viewMode === 'physical' ? '#d8f0dc' : '#1f6b43';
       else if (showBorders) stroke = viewMode === 'physical' ? 'rgba(255,255,255,0.45)' : '#948f83';
 
@@ -1009,12 +1014,11 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       }
       if (stroke) {
         ctx.strokeStyle = stroke;
-        ctx.lineWidth = (isSelected ? 1.8 : 0.9) * scaleFactor;
+        ctx.lineWidth = 0.9 * scaleFactor;
         ctx.stroke();
       }
     }
 
-    // Capa opcional de hidrografía (lagos y ríos directamente en la textura -> 0 draw calls extra)
     if (showHydrology && hydrology) {
       ctx.fillStyle = viewMode === 'physical' ? 'rgba(147, 205, 250, 0.5)' : '#c7dff2';
       ctx.strokeStyle = viewMode === 'physical' ? 'rgba(191, 226, 255, 0.75)' : '#7ba6cb';
@@ -1036,7 +1040,6 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       }
     }
 
-    // Marcadores discretos de artículos publicados / en investigación sobre la textura
     const activeArticles = articles.filter((a) =>
       activeTheme
         ? a.historicalThemes.includes(activeTheme)
@@ -1062,8 +1065,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       ctx.fill();
     }
 
-    texture.needsUpdate = true;
-    requestRender();
+    setBaseVersion((v) => v + 1);
   }, [
     ready,
     countries,
@@ -1073,12 +1075,44 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     showBorders,
     showHydrology,
     hydrology,
-    selectedPlace,
     publishedIsoSet,
     progressIsoSet,
     themeIsoSet,
     activeTheme,
   ]);
+
+  // 2b) Composición ultrarrápida (<2 ms): copiar baseCanvas + resaltar solo el país seleccionado
+  useEffect(() => {
+    const eng = engineRef.current;
+    if (!ready || !eng) return;
+
+    const { baseCanvas, textureCanvas, texture, requestRender } = eng;
+    const ctx = textureCanvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.drawImage(baseCanvas, 0, 0);
+
+    const selectedIso3 = selectedPlace?.iso3?.toUpperCase() || null;
+    if (selectedIso3) {
+      const feat = countries.find((c) => c.properties.iso3?.toUpperCase() === selectedIso3);
+      if (feat) {
+        const w = textureCanvas.width;
+        const h = textureCanvas.height;
+        const proj = geoEquirectangular().fitSize([w, h], { type: 'Sphere' });
+        const pathGen = geoPath(proj, ctx);
+        ctx.beginPath();
+        pathGen(feat as never);
+        ctx.fillStyle = viewMode === 'physical' ? 'rgba(29, 59, 88, 0.56)' : '#274d70';
+        ctx.fill();
+        ctx.strokeStyle = viewMode === 'physical' ? '#ffffff' : '#13283c';
+        ctx.lineWidth = 1.8 * (w / 2048);
+        ctx.stroke();
+      }
+    }
+
+    texture.needsUpdate = true;
+    requestRender();
+  }, [ready, baseVersion, selectedPlace, countries, viewMode]);
 
   // 3) Actualizar arcos 3D (conexiones históricas, regla de distancia, rutas históricas) y pines A/B
   useEffect(() => {

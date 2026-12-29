@@ -91,7 +91,7 @@ export const AtlasApp: React.FC<AtlasAppProps> = ({ articles, baseUrl }) => {
   const [showHydrology, setShowHydrology] = useState(false);
   const [hydrology, setHydrology] = useState<HydrologyDataset | null>(null);
   const [showHistoricalRoutes, setShowHistoricalRoutes] = useState(false);
-  const [showConnections, setShowConnections] = useState(true);
+  const [showConnections, setShowConnections] = useState(false);
   const [activeTheme, setActiveTheme] = useState('');
   const [measureMode, setMeasureMode] = useState(false);
   const [measurePoints, setMeasurePoints] = useState<MeasurePoint[]>([]);

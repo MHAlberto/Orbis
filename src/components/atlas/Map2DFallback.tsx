@@ -69,6 +69,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const viewportGroupRef = useRef<SVGGElement>(null);
 
   const [viewport, setViewport] = useState({ width: 1200, height: 600 });
   const [viewportMeasured, setViewportMeasured] = useState(false);
@@ -106,28 +107,65 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
   });
 
   const transformRef = useRef(transform);
-  transformRef.current = transform;
   const rafRef = useRef<number | null>(null);
+  const commitTimerRef = useRef<number | null>(null);
   const pendingTransformRef = useRef<{ x: number; y: number; k: number } | null>(null);
+
+  const commitTransform = useCallback(
+    (updater: { x: number; y: number; k: number } | ((prev: { x: number; y: number; k: number }) => { x: number; y: number; k: number })) => {
+      setTransform((prev) => {
+        const base = transformRef.current;
+        const next = typeof updater === 'function' ? updater(base) : updater;
+        transformRef.current = next;
+        if (viewportGroupRef.current) {
+          viewportGroupRef.current.setAttribute(
+            'transform',
+            `translate(${next.x}, ${next.y}) scale(${next.k})`,
+          );
+        }
+        return next.x === prev.x && next.y === prev.y && next.k === prev.k ? prev : next;
+      });
+    },
+    [],
+  );
 
   const cancelPendingRaf = useCallback(() => {
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
+    if (commitTimerRef.current !== null) {
+      window.clearTimeout(commitTimerRef.current);
+      commitTimerRef.current = null;
+    }
     pendingTransformRef.current = null;
   }, []);
 
+  /**
+   * Mutación directa del `transform` en el DOM durante arrastre/rueda/pellizco:
+   * 0 re-renders de React sobre los 242 <path> mientras el usuario mueve el mapa (60/120 FPS).
+   * Cuando el gesto se detiene (~110 ms), sincroniza el estado de React para actualizar etiquetas.
+   */
   const scheduleTransform = useCallback((next: { x: number; y: number; k: number }) => {
+    transformRef.current = next;
     pendingTransformRef.current = next;
-    if (rafRef.current !== null) return;
-    rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      if (pendingTransformRef.current) {
-        setTransform(pendingTransformRef.current);
-        pendingTransformRef.current = null;
-      }
-    });
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        const t = pendingTransformRef.current;
+        if (t && viewportGroupRef.current) {
+          viewportGroupRef.current.setAttribute(
+            'transform',
+            `translate(${t.x}, ${t.y}) scale(${t.k})`,
+          );
+        }
+      });
+    }
+    if (commitTimerRef.current !== null) window.clearTimeout(commitTimerRef.current);
+    commitTimerRef.current = window.setTimeout(() => {
+      commitTimerRef.current = null;
+      setTransform(transformRef.current);
+    }, 110);
   }, []);
 
   useEffect(() => {
@@ -185,7 +223,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
   // Reajustar encuadre al cambiar tamaño de pantalla (p. ej. rotar el móvil)
   useEffect(() => {
-    setTransform((prev) => {
+    commitTransform((prev) => {
       const k = Math.max(prev.k, minZoom);
       if (prev.k === 1 && prev.x === 0 && prev.y === 0) {
         const initX = (viewport.width - MAP_WIDTH * minZoom) / 2;
@@ -194,7 +232,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       }
       return clamp(prev.x, prev.y, k);
     });
-  }, [minZoom, viewport, clamp]);
+  }, [minZoom, viewport, clamp, commitTransform]);
 
   const projection = useMemo(
     () => geoEquirectangular().fitSize([MAP_WIDTH, MAP_HEIGHT], { type: 'Sphere' }),
@@ -311,9 +349,9 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       const targetK = Math.min(maxZoom, minZoom * mult);
       const nextX = viewport.width / 2 - pt[0] * targetK;
       const nextY = viewport.height / 2 - pt[1] * targetK;
-      setTransform(clamp(nextX, nextY, targetK));
+      commitTransform(clamp(nextX, nextY, targetK));
     },
-    [projection, minZoom, maxZoom, viewport, clamp, cancelPendingRaf],
+    [projection, minZoom, maxZoom, viewport, clamp, cancelPendingRaf, commitTransform],
   );
 
   const focusPlace2DRef = useRef(focusPlace2D);
@@ -323,7 +361,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     controllerRef.current = {
       zoomIn: () => {
         cancelPendingRaf();
-        setTransform((prev) => {
+        commitTransform((prev) => {
           const k = Math.min(maxZoom, prev.k * 1.4);
           const ratio = k / prev.k;
           const x = viewport.width / 2 - (viewport.width / 2 - prev.x) * ratio;
@@ -333,7 +371,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       },
       zoomOut: () => {
         cancelPendingRaf();
-        setTransform((prev) => {
+        commitTransform((prev) => {
           const k = Math.max(minZoom, prev.k / 1.4);
           const ratio = k / prev.k;
           const x = viewport.width / 2 - (viewport.width / 2 - prev.x) * ratio;
@@ -345,14 +383,14 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
         cancelPendingRaf();
         const initX = (viewport.width - MAP_WIDTH * minZoom) / 2;
         const initY = (viewport.height - MAP_HEIGHT * minZoom) / 2;
-        setTransform(clamp(initX, initY, minZoom));
+        commitTransform(clamp(initX, initY, minZoom));
       },
       focusPlace: focusPlace2D,
     };
     return () => {
       controllerRef.current = null;
     };
-  }, [controllerRef, focusPlace2D, clamp, minZoom, maxZoom, viewport, cancelPendingRaf]);
+  }, [controllerRef, focusPlace2D, clamp, minZoom, maxZoom, viewport, cancelPendingRaf, commitTransform]);
 
   // Enfocar una vez que el viewport real está medido y solo cuando cambia selectedPlace (no al redimensionar)
   useEffect(() => {
@@ -367,31 +405,29 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     focusPlace2DRef.current(selectedPlace);
   }, [selectedPlace, viewportMeasured]);
 
-  // Rueda del ratón no pasiva centrada en el cursor
+  // Rueda del ratón no pasiva centrada en el cursor (mutación directa en DOM a 60/120 FPS)
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      cancelPendingRaf();
       const rect = svg.getBoundingClientRect();
       const cx = e.clientX - rect.left;
       const cy = e.clientY - rect.top;
       const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
 
-      setTransform((prev) => {
-        const nextK = Math.max(minZoom, Math.min(maxZoom, prev.k * factor));
-        const ratio = nextK / prev.k;
-        const nextX = cx - (cx - prev.x) * ratio;
-        const nextY = cy - (cy - prev.y) * ratio;
-        return clamp(nextX, nextY, nextK);
-      });
+      const prev = transformRef.current;
+      const nextK = Math.max(minZoom, Math.min(maxZoom, prev.k * factor));
+      const ratio = nextK / prev.k;
+      const nextX = cx - (cx - prev.x) * ratio;
+      const nextY = cy - (cy - prev.y) * ratio;
+      scheduleTransform(clamp(nextX, nextY, nextK));
     };
 
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
-  }, [minZoom, maxZoom, clamp, cancelPendingRaf]);
+  }, [minZoom, maxZoom, clamp, scheduleTransform]);
 
   // Factor relativo de zoom respecto a la vista completa (para etiquetas progresivas coherentes en móvil y escritorio)
   const relativeZoom = Math.max(1, transform.k / Math.max(0.01, minZoom));
@@ -671,7 +707,10 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
         role="img"
         aria-label="Mapa geográfico interactivo en dos dimensiones"
       >
-        <g transform={`translate(${transform.x}, ${transform.y}) scale(${transform.k})`}>
+        <g
+          ref={viewportGroupRef}
+          transform={`translate(${transformRef.current.x}, ${transformRef.current.y}) scale(${transformRef.current.k})`}
+        >
           {viewMode === 'physical' ? (
             <image
               href={withBase('/textures/earth-physical.webp', baseUrl)}
@@ -688,7 +727,8 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                 d={graticulePath}
                 fill="none"
                 stroke="#d6e1eb"
-                strokeWidth={0.6 / transform.k}
+                strokeWidth={0.75}
+                vectorEffect="non-scaling-stroke"
               />
             </>
           )}
@@ -742,7 +782,8 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                 d={d}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={(isSelected ? 1.4 : 0.7) / transform.k}
+                strokeWidth={isSelected ? 1.5 : 0.75}
+                vectorEffect="non-scaling-stroke"
                 aria-label={feature.properties.name}
                 className="cursor-pointer hover:brightness-95"
                 onMouseEnter={() =>
@@ -772,7 +813,8 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                   d={d}
                   fill={viewMode === 'physical' ? 'rgba(147, 205, 250, 0.45)' : '#c7dff2'}
                   stroke={viewMode === 'physical' ? 'rgba(191, 226, 255, 0.7)' : '#7ba6cb'}
-                  strokeWidth={0.5 / transform.k}
+                  strokeWidth={0.65}
+                  vectorEffect="non-scaling-stroke"
                 />
               ))}
               {hydroPaths2D.rivers.map((d, i) => (
@@ -781,7 +823,8 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                   d={d}
                   fill="none"
                   stroke={viewMode === 'physical' ? 'rgba(147, 205, 250, 0.8)' : '#5d90bd'}
-                  strokeWidth={0.7 / transform.k}
+                  strokeWidth={0.95}
+                  vectorEffect="non-scaling-stroke"
                   strokeLinecap="round"
                 />
               ))}
@@ -797,8 +840,9 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                   d={seg.d}
                   fill="none"
                   stroke={seg.color}
-                  strokeWidth={1.6 / transform.k}
-                  strokeDasharray={`${5 / transform.k} ${3 / transform.k}`}
+                  strokeWidth={1.7}
+                  vectorEffect="non-scaling-stroke"
+                  strokeDasharray="6 4"
                   opacity={viewMode === 'physical' ? 0.92 : 0.78}
                 />
               ))}
@@ -822,12 +866,9 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                         ? '#a7f3d0'
                         : '#1d3b58'
                   }
-                  strokeWidth={(arc.kind === 'measure' ? 2.1 : 1.35) / transform.k}
-                  strokeDasharray={
-                    arc.kind === 'measure'
-                      ? `${5 / transform.k} ${3 / transform.k}`
-                      : `${3.5 / transform.k} ${2.5 / transform.k}`
-                  }
+                  strokeWidth={arc.kind === 'measure' ? 2.2 : 1.4}
+                  vectorEffect="non-scaling-stroke"
+                  strokeDasharray={arc.kind === 'measure' ? '6 4' : '4 3'}
                   opacity={arc.kind === 'measure' ? 0.95 : 0.75}
                 />
               ))}
